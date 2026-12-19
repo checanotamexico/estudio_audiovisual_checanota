@@ -43,19 +43,26 @@ create table public.distribution_jobs (
 );
 
 create or replace function public.prevent_unsigned_publication()
-returns trigger language plpgsql as $$
+returns trigger
+language plpgsql
+as $$
 declare
-  ep public.episodes;
-  sig public.publication_signatures;
+  episode_status public.episode_status;
+  signed_hash text;
 begin
-  select * into ep from public.episodes where id = new.episode_id;
-  select * into sig from public.publication_signatures where episode_id = new.episode_id;
+  select status into episode_status
+  from public.episodes
+  where id = new.episode_id;
 
-  if ep.status <> 'approved' then
+  select artifact_sha256 into signed_hash
+  from public.publication_signatures
+  where episode_id = new.episode_id;
+
+  if episode_status <> 'approved' then
     raise exception 'PUBLICATION_BLOCKED: episode is not approved';
   end if;
 
-  if sig.id is null or sig.artifact_sha256 <> new.artifact_sha256 then
+  if signed_hash is null or signed_hash <> new.artifact_sha256 then
     raise exception 'PUBLICATION_BLOCKED: invalid or missing SHA-256 signature';
   end if;
 
