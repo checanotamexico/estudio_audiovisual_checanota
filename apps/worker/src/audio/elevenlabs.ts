@@ -9,6 +9,7 @@ export type SpeechRequest = {
 export type SpeechResult = {
   audio: Uint8Array;
   contentType: string;
+  requestId?: string;
 };
 
 const dispatcher = new Agent({
@@ -74,6 +75,7 @@ export async function synthesizeSpeech(
       return {
         audio: new Uint8Array(await response.arrayBuffer()),
         contentType: response.headers.get("content-type") ?? "audio/mpeg",
+        requestId: response.headers.get("request-id") ?? response.headers.get("x-request-id") ?? undefined,
       };
     } catch (error: unknown) {
       lastError = error;
