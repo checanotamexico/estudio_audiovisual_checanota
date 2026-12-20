@@ -12,7 +12,7 @@ async function main() {
   });
 
   const script = await new LocalScriptGenerator().generate([news]);
-  const catalog = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { character_key: "anchor_01", voice_id: "test-voice", model_id: "test-model", is_active: true }, error: null }) }) }) }) } as any;
+  const catalog = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { character_key: "anchor_01", voice_id: "test-voice", model_id: "test-model", is_active: true, validated_at: "2026-12-20T00:00:00.000Z" }, error: null }) }) }) }) } as any;
   const plan = await createAudioPlan(script, catalog);
 
   const fakeGenerator: AudioGenerator = async () => ({
@@ -20,7 +20,7 @@ async function main() {
     contentType: "audio/mpeg",
   });
 
-  const generated = await generateAudioPlan(plan, fakeGenerator);
+  const generated = await generateAudioPlan(plan, fakeGenerator, catalog);
 
   if (generated.length !== 8) {
     throw new Error(`TEST FAILED: audios esperados: 8, obtenidos: ${generated.length}`);

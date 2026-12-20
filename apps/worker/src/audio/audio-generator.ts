@@ -4,6 +4,7 @@ import {
 } from "./character-audio.js";
 import type { AudioPlanItem } from "./audio-plan.js";
 import type { SpeechResult } from "./elevenlabs.js";
+import type { VoiceCatalogReader } from "./voices.js";
 
 export type GeneratedAudioItem = AudioPlanItem & {
   audio: Uint8Array;
@@ -13,6 +14,7 @@ export type GeneratedAudioItem = AudioPlanItem & {
 export async function generateAudioPlan(
   plan: AudioPlanItem[],
   generator?: AudioGenerator,
+  catalog?: VoiceCatalogReader,
 ): Promise<GeneratedAudioItem[]> {
   if (plan.length === 0) {
     throw new Error("AUDIO_GENERATION_FAILED: empty audio plan");
@@ -25,7 +27,7 @@ export async function generateAudioPlan(
       item.character,
       item.text,
       generator,
-      undefined,
+      catalog,
     );
 
     if (result.audio.length === 0) {
