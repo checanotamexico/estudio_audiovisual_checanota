@@ -11,6 +11,7 @@ export async function validateRenderedEpisode(
   filePath: string,
   assetsValid = true,
   lipSyncValid = true,
+  profile: "720p" | "1080p" = "720p",
 ): Promise<EpisodeQaResult> {
   const metrics = await probeMedia(filePath);
   const maxSilenceSeconds = await detectMaxSilenceSeconds(filePath);
@@ -24,8 +25,11 @@ export async function validateRenderedEpisode(
     failures.push("duration_must_be_between_840_and_960_seconds");
   }
 
-  if (metrics.width !== 1280 || metrics.height !== 720) {
-    failures.push("resolution_must_be_1280x720");
+  const expectedWidth = profile === "1080p" ? 1920 : 1280;
+  const expectedHeight = profile === "1080p" ? 1080 : 720;
+
+  if (metrics.width !== expectedWidth || metrics.height !== expectedHeight) {
+    failures.push(`resolution_must_be_${expectedWidth}x${expectedHeight}`);
   }
 
   if (metrics.fps < 23 || metrics.fps > 31) {

@@ -15,24 +15,28 @@ export function assertValidR2Key(key: string): void {
 
 function required(name: string): string {
   const value = process.env[name];
-
   if (!value) {
     throw new Error(`R2_CONFIG_MISSING: ${name}`);
   }
-
   return value;
 }
 
-const bucket = required("R2_BUCKET_NAME");
+let cachedClient: S3Client | null = null;
 
-const client = new S3Client({
-  region: "auto",
-  endpoint: required("R2_ENDPOINT"),
-  credentials: {
-    accessKeyId: required("R2_ACCESS_KEY_ID"),
-    secretAccessKey: required("R2_SECRET_ACCESS_KEY"),
-  },
-});
+function getR2Client(): { client: S3Client; bucket: string } {
+  const bucket = required("R2_BUCKET_NAME");
+  if (!cachedClient) {
+    cachedClient = new S3Client({
+      region: "auto",
+      endpoint: required("R2_ENDPOINT"),
+      credentials: {
+        accessKeyId: required("R2_ACCESS_KEY_ID"),
+        secretAccessKey: required("R2_SECRET_ACCESS_KEY"),
+      },
+    });
+  }
+  return { client: cachedClient, bucket };
+}
 
 export async function putObject(
   key: string,
@@ -40,6 +44,7 @@ export async function putObject(
   contentType: string,
 ): Promise<void> {
   assertValidR2Key(key);
+  const { client, bucket } = getR2Client();
   await client.send(
     new PutObjectCommand({
       Bucket: bucket,
@@ -52,6 +57,7 @@ export async function putObject(
 
 export async function deleteObject(key: string): Promise<void> {
   assertValidR2Key(key);
+  const { client, bucket } = getR2Client();
   await client.send(
     new DeleteObjectCommand({
       Bucket: bucket,

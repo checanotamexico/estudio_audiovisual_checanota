@@ -1,4 +1,4 @@
-﻿import { execFile } from "node:child_process";
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -6,10 +6,13 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
+export type RenderProfile = "720p" | "1080p";
+
 export type EpisodeRenderInput = {
   audioPath: string;
   outputPath: string;
   durationSeconds: number;
+  profile?: RenderProfile;
   backgroundPath?: string;
   characterLoopPath?: string;
   headline?: string;
@@ -23,6 +26,7 @@ export type EpisodeRenderResult = {
   width: number;
   height: number;
   fps: number;
+  profile: RenderProfile;
 };
 
 function resolveSystemFont(): string | null {
@@ -61,6 +65,11 @@ export async function renderEpisode(
     throw new Error("RENDER_INVALID: duration must be positive");
   }
 
+  const profile: RenderProfile = input.profile ?? "720p";
+  const width = profile === "1080p" ? 1920 : 1280;
+  const height = profile === "1080p" ? 1080 : 720;
+  const scaleFactor = profile === "1080p" ? 1.5 : 1;
+
   const bgColor = input.isMourning ? "0x18181b" : "0x0f172a";
   const bannerColor = input.isMourning ? "0x3f3f46" : "0x1d4ed8";
   const safeHeadline = escapeDrawtext(input.headline ?? "EL MICHINOTICIERO - EDICION DIARIA");
@@ -75,7 +84,7 @@ export async function renderEpisode(
   if (hasCustomBg && input.backgroundPath) {
     args.push("-loop", "1", "-i", input.backgroundPath);
   } else {
-    args.push("-f", "lavfi", "-i", `color=c=${bgColor}:s=1280x720:r=30`);
+    args.push("-f", "lavfi", "-i", `color=c=${bgColor}:s=${width}x${height}:r=30`);
   }
 
   if (hasCharacterLoop && input.characterLoopPath) {
@@ -87,30 +96,41 @@ export async function renderEpisode(
   const audioInputIdx = hasCharacterLoop ? 2 : 1;
 
   const filters: string[] = [
-    "[0:v]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,fps=30[bg]",
+    `[0:v]scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=30[bg]`,
   ];
 
   let currentVideo = "[bg]";
+  const charSize = Math.round(480 * scaleFactor);
+  const boxSize = Math.round(400 * scaleFactor);
+  const boxX = Math.round((width - boxSize) / 2);
+  const boxY = Math.round(120 * scaleFactor);
 
   if (hasCharacterLoop) {
-    filters.push("[1:v]scale=480:480:force_original_aspect_ratio=decrease[char]");
-    filters.push(`${currentVideo}[char]overlay=(W-w)/2:(H-h)/2-20[stage]`);
+    filters.push(`[1:v]scale=${charSize}:${charSize}:force_original_aspect_ratio=decrease[char]`);
+    filters.push(`${currentVideo}[char]overlay=(W-w)/2:(H-h)/2-${Math.round(20 * scaleFactor)}[stage]`);
     currentVideo = "[stage]";
   } else {
-    filters.push(`${currentVideo}drawbox=x=440:y=120:w=400:h=400:color=0x1e293b@0.95:t=fill[stage]`);
+    filters.push(`${currentVideo}drawbox=x=${boxX}:y=${boxY}:w=${boxSize}:h=${boxSize}:color=0x1e293b@0.95:t=fill[stage]`);
     currentVideo = "[stage]";
   }
 
+  const topBarH = Math.round(56 * scaleFactor);
+  const ltX = Math.round(64 * scaleFactor);
+  const ltY = Math.round(568 * scaleFactor);
+  const ltW = Math.round(1152 * scaleFactor);
+  const ltH = Math.round(88 * scaleFactor);
+  const accentW = Math.round(12 * scaleFactor);
+
   const graphicChain = [
-    `${currentVideo}drawbox=x=0:y=0:w=1280:h=56:color=${bannerColor}@0.92:t=fill`,
-    "drawbox=x=64:y=568:w=1152:h=88:color=0x020617@0.88:t=fill",
-    `drawbox=x=64:y=568:w=12:h=88:color=${bannerColor}:t=fill`,
+    `${currentVideo}drawbox=x=0:y=0:w=${width}:h=${topBarH}:color=${bannerColor}@0.92:t=fill`,
+    `drawbox=x=${ltX}:y=${ltY}:w=${ltW}:h=${ltH}:color=0x020617@0.88:t=fill`,
+    `drawbox=x=${ltX}:y=${ltY}:w=${accentW}:h=${ltH}:color=${bannerColor}:t=fill`,
   ];
 
   if (fontFile) {
     graphicChain.push(
-      `drawtext=fontfile='${fontFile}':text='EL MICHINOTICIERO | ${safeCharacter}':x=24:y=18:fontsize=22:fontcolor=white`,
-      `drawtext=fontfile='${fontFile}':text='${safeHeadline}':x=92:y=598:fontsize=24:fontcolor=white`,
+      `drawtext=fontfile='${fontFile}':text='EL MICHINOTICIERO | ${safeCharacter}':x=${Math.round(24 * scaleFactor)}:y=${Math.round(18 * scaleFactor)}:fontsize=${Math.round(22 * scaleFactor)}:fontcolor=white`,
+      `drawtext=fontfile='${fontFile}':text='${safeHeadline}':x=${Math.round(92 * scaleFactor)}:y=${Math.round(598 * scaleFactor)}:fontsize=${Math.round(24 * scaleFactor)}:fontcolor=white`,
     );
   }
 
@@ -144,8 +164,9 @@ export async function renderEpisode(
   return {
     outputPath: input.outputPath,
     artifactSha256,
-    width: 1280,
-    height: 720,
+    width,
+    height,
     fps: 30,
+    profile,
   };
 }
