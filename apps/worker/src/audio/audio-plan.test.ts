@@ -10,7 +10,7 @@ async function main() {
   });
 
   const script = await new LocalScriptGenerator().generate([news]);
-  const catalog = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { character_key: "anchor_01", voice_id: "test-voice", model_id: "test-model", is_active: true, validated_at: "2026-12-20T00:00:00.000Z" }, error: null }) }) }) }) } as any;
+  const catalog = { from: () => ({ select: () => ({ eq: (_field: string, key: string) => ({ maybeSingle: async () => ({ data: { character_key: key, voice_id: `test-${key}`, model_id: "test-model", is_active: true, validated_at: "2026-12-20T00:00:00.000Z" }, error: null }) }) }) }) } as any;
   const plan = await createAudioPlan(script, catalog);
 
   if (plan.length !== 8) {
@@ -19,6 +19,10 @@ async function main() {
 
   if (plan.some((item) => !item.voiceId || !item.text)) {
     throw new Error("TEST FAILED: plan con datos incompletos");
+  }
+
+  if (plan.some((item) => !script.segments[item.segmentNumber - 1].dialogue.some((line) => line.character === item.character && line.text === item.text))) {
+    throw new Error("TEST FAILED: línea asignada al personaje incorrecto");
   }
 
   console.log("TEST PASSED: plan de audio creado");
