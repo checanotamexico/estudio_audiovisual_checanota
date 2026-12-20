@@ -1,14 +1,18 @@
-import { execFile } from "node:child_process";
-import {
-  createServer,
-  type IncomingMessage,
-  type ServerResponse,
-} from "node:http";
-import { promisify } from "node:util";
-import { validateEpisode, type QaInput } from "./qa.js";
+import { createClient } from "@supabase/supabase-js";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { randomUUID } from "node:crypto";
 
-const execFileAsync = promisify(execFile);
 const port = Number(process.env.PORT ?? 4000);
+const workerSecret = process.env.WORKER_SECRET;
+const supabaseUrl = process.env.SUPABASE_URL;
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+const supabase =
+  supabaseUrl && serviceRoleKey
+    ? createClient(supabaseUrl, serviceRoleKey, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      })
+    : null;
 
 function sendJson(
   response: ServerResponse,
@@ -21,27 +25,20 @@ function sendJson(
   response.end(JSON.stringify(body));
 }
 
-async function readJson(request: IncomingMessage): Promise<unknown> {
+async function readJson(request: IncomingMessage): Promise<Record<string, unknown>> {
   const chunks: Buffer[] = [];
 
   for await (const chunk of request) {
     chunks.push(Buffer.from(chunk));
   }
 
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-}
+  const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
 
-async function checkFfmpeg() {
-  try {
-    const { stdout } = await execFileAsync("ffmpeg", ["-version"]);
-
-    return {
-      ok: true,
-      version: stdout.split(/\r?\n/)[0] ?? "",
-    };
-  } catch {
-    return { ok: false, version: null };
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new Error("invalid_json_body");
   }
+
+  return body as Record<string, unknown>;
 }
 
 const server = createServer(
@@ -56,29 +53,77 @@ const server = createServer(
         return;
       }
 
-      if (request.method === "GET" && request.url === "/health/ffmpeg") {
-        const ffmpeg = await checkFfmpeg();
+      if (request.method === "POST" && request.url === "/jobs/start") {
+        if (!workerSecret || request.headers["x-worker-secret"] !== workerSecret) {
+          sendJson(response, 401, {
+            ok: false,
+            error: "unauthorized",
+          });
+          return;
+        }
 
-        sendJson(response, ffmpeg.ok ? 200 : 503, {
-          ok: ffmpeg.ok,
-          service: "el-michinoticiero-worker",
-          ffmpeg,
+        if (!supabase) {
+          sendJson(response, 500, {
+            ok: false,
+            error: "missing_supabase_configuration",
+          });
+          return;
+        }
+
+        const body = await readJson(request);
+        const jobType = body.jobType;
+        const idempotencyKey = body.idempotencyKey;
+        const provider = body.provider;
+        const operation = body.operation;
+
+        if (
+          typeof jobType !== "string" ||
+          typeof idempotencyKey !== "string" ||
+          typeof provider !== "string" ||
+          typeof operation !== "string"
+        ) {
+          sendJson(response, 400, {
+            ok: false,
+            error: "jobType, idempotencyKey, provider and operation are required",
+          });
+          return;
+        }
+
+        const requestId =
+          typeof body.requestId === "string" ? body.requestId : randomUUID();
+
+        const { data, error } = await supabase.rpc("start_job", {
+          p_job_type: jobType,
+          p_idempotency_key: idempotencyKey,
+          p_request_id: requestId,
+          p_provider: provider,
+          p_operation: operation,
+          p_model: typeof body.model === "string" ? body.model : null,
+          p_episode_id:
+            typeof body.episodeId === "string" ? body.episodeId : null,
+        });
+
+        if (error) {
+          sendJson(response, 500, {
+            ok: false,
+            requestId,
+            error: error.message,
+          });
+          return;
+        }
+
+        sendJson(response, 200, {
+          ok: true,
+          requestId,
+          job: Array.isArray(data) ? data[0] : data,
         });
         return;
       }
 
-      if (request.method === "POST" && request.url === "/qa/validate") {
-        const input = (await readJson(request)) as QaInput;
-        const result = validateEpisode(input);
-
-        sendJson(response, result.passed ? 200 : 422, {
-          ok: result.passed,
-          qa: result,
-        });
-        return;
-      }
-
-      sendJson(response, 404, { ok: false, error: "not_found" });
+      sendJson(response, 404, {
+        ok: false,
+        error: "not_found",
+      });
     } catch {
       sendJson(response, 400, {
         ok: false,
