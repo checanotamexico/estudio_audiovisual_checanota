@@ -1,5 +1,5 @@
 ﻿-- Permisos de lectura para revisores autenticados.
--- RLS permanece habilitado y las políticas siguen aplicándose.
+-- RLS permanece habilitado.
 
 grant usage on schema public to authenticated;
 
