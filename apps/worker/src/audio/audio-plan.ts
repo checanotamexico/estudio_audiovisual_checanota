@@ -1,57 +1,17 @@
-import type { EpisodeScript, ScriptSegment } from "../pipeline/script.js";
-import {
-  CHARACTER_VOICES,
-  validateVoiceCatalog,
-  type CharacterName,
-} from "./voices.js";
+import type { EpisodeScript } from "../pipeline/script.js";
+import { getVoiceForCharacter, type CharacterKey, type VoiceCatalogReader } from "./voices.js";
 
-export type AudioPlanItem = {
-  segmentNumber: number;
-  character: CharacterName;
-  voiceId: string;
-  text: string;
-  durationSeconds: number;
-};
+export type AudioPlanItem = { segmentNumber: number; character: CharacterKey; voiceId: string; modelId: string; text: string; durationSeconds: number };
 
-function validateCharacter(value: string): CharacterName {
-  if (!(value in CHARACTER_VOICES)) {
-    throw new Error(`AUDIO_PLAN_INVALID: unknown character: ${value}`);
-  }
-
-  return value as CharacterName;
-}
-
-export function createAudioPlan(
-  script: EpisodeScript,
-): AudioPlanItem[] {
-  validateVoiceCatalog();
-
+export async function createAudioPlan(script: EpisodeScript, catalog?: VoiceCatalogReader): Promise<AudioPlanItem[]> {
   const plan: AudioPlanItem[] = [];
-
   for (const segment of script.segments) {
-    const characters = segment.characters;
-
-    if (characters.length === 0) {
-      throw new Error(
-        `AUDIO_PLAN_INVALID: segment ${segment.number} has no characters`,
-      );
-    }
-
-    const durationPerCharacter =
-      segment.durationSeconds / characters.length;
-
-    for (const character of characters) {
-      const validCharacter = validateCharacter(character);
-
-      plan.push({
-        segmentNumber: segment.number,
-        character: validCharacter,
-        voiceId: CHARACTER_VOICES[validCharacter],
-        text: segment.text,
-        durationSeconds: durationPerCharacter,
-      });
+    if (segment.characters.length === 0) throw new Error(`AUDIO_PLAN_INVALID: segment ${segment.number} has no characters`);
+    const duration = segment.durationSeconds / segment.characters.length;
+    for (const character of segment.characters) {
+      const voice = await getVoiceForCharacter(character, catalog);
+      plan.push({ segmentNumber: segment.number, character: voice.character_key, voiceId: voice.voice_id, modelId: voice.model_id, text: segment.text, durationSeconds: duration });
     }
   }
-
   return plan;
 }

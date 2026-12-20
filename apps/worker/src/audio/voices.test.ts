@@ -1,15 +1,3 @@
-import { CHARACTER_VOICES, validateVoiceCatalog } from "./voices.js";
-
-validateVoiceCatalog();
-
-if (Object.keys(CHARACTER_VOICES).length !== 8) {
-  throw new Error("TEST FAILED: catálogo incompleto");
-}
-
-console.log("TEST PASSED: catálogo de 8 voces validado");
-console.log(
-  Object.entries(CHARACTER_VOICES).map(([character, voiceId]) => ({
-    character,
-    configured: Boolean(voiceId),
-  })),
-);
+import { CHARACTER_KEYS } from "./voices.js";
+if (CHARACTER_KEYS.length !== 8) throw new Error("TEST FAILED: expected 8 stable character keys");
+console.log("TEST PASSED: stable voice keys");

@@ -25,6 +25,7 @@ export async function generateAudioPlan(
       item.character,
       item.text,
       generator,
+      undefined,
     );
 
     if (result.audio.length === 0) {

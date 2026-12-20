@@ -10,7 +10,8 @@ async function main() {
   });
 
   const script = await new LocalScriptGenerator().generate([news]);
-  const plan = createAudioPlan(script);
+  const catalog = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { character_key: "anchor_01", voice_id: "test-voice", model_id: "test-model", is_active: true }, error: null }) }) }) }) } as any;
+  const plan = await createAudioPlan(script, catalog);
 
   if (plan.length !== 8) {
     throw new Error(`TEST FAILED: elementos esperados: 8, obtenidos: ${plan.length}`);

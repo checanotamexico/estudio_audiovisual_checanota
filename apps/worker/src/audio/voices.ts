@@ -1,39 +1,23 @@
-export const CHARACTER_VOICES = {
-  "Michi Uno":  "pxGHiVl2LzEGISY8DEjS",
-  "Michi Dos": "vS8gx61s3wgJ2GfbZS9e",
-  "Michi Tres": "a15741q1YXGyUPWVqhnI",
-  "Michi Cuatro": "xEghm3A7XnMx6PRjNkrq",
-  "Michi Cinco": "dcJb2yl7Kmp8FyWq8nON",
-  "Michi Seis": "HZFCxk6ltvlvoqHUkt7C",
-  "Michi Siete": "QJPdSXYrFtHhXDnDxHFA",
-  "Michi Ocho": "8ATCrd1TLpRypiJABl8g",
-} as const;
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-export function validateVoiceCatalog(): void {
-  const characters = Object.keys(CHARACTER_VOICES);
-  const voiceIds = Object.values(CHARACTER_VOICES);
+export const CHARACTER_KEYS = ["anchor_01", "anchor_02", "reporter_01", "reporter_02", "analyst_01", "comic_01", "guest_01", "narrator_01"] as const;
+export type CharacterKey = (typeof CHARACTER_KEYS)[number];
+export type VoiceCatalogReader = Pick<SupabaseClient, "from">;
 
-  if (characters.length !== 8) {
-    throw new Error("VOICE_CATALOG_INVALID: exactly 8 characters are required");
-  }
-
-  if (new Set(characters).size !== 8) {
-    throw new Error("VOICE_CATALOG_INVALID: duplicate character");
-  }
-
-  if (
-    voiceIds.some(
-      (voiceId) => !voiceId.trim() || voiceId !== voiceId.trim(),
-    )
-  ) {
-    throw new Error(
-      "VOICE_CATALOG_INVALID: every voice ID must be non-empty and trimmed",
-    );
-  }
-
-  if (new Set(voiceIds).size !== 8) {
-    throw new Error("VOICE_CATALOG_INVALID: duplicate voice ID");
-  }
+export function createWorkerSupabaseClient(): VoiceCatalogReader {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("VOICE_CATALOG_CONFIG_MISSING");
+  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
-export type CharacterName = keyof typeof CHARACTER_VOICES;
+export async function getVoiceForCharacter(characterKey: string, client?: VoiceCatalogReader) {
+  if (!CHARACTER_KEYS.includes(characterKey as CharacterKey)) throw new Error(`VOICE_CATALOG_NOT_FOUND: ${characterKey}`);
+  const db = client ?? createWorkerSupabaseClient();
+  const { data, error } = await db.from("voice_catalog").select("character_key, voice_id, model_id, is_active").eq("character_key", characterKey).maybeSingle();
+  if (error) throw new Error("VOICE_CATALOG_LOOKUP_FAILED");
+  if (!data) throw new Error(`VOICE_CATALOG_NOT_FOUND: ${characterKey}`);
+  if (!data.is_active) throw new Error(`VOICE_CATALOG_INACTIVE: ${characterKey}`);
+  if (typeof data.voice_id !== "string" || !data.voice_id.trim()) throw new Error(`VOICE_CATALOG_MISSING_ID: ${characterKey}`);
+  return data as { character_key: CharacterKey; voice_id: string; model_id: string; is_active: boolean };
+}

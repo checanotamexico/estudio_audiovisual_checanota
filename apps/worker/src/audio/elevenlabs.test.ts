@@ -1,13 +1,12 @@
 import "dotenv/config";
 import { existsSync, unlinkSync, writeFileSync } from "node:fs";
 import { synthesizeSpeech } from "./elevenlabs.js";
-import { CHARACTER_VOICES } from "./voices.js";
 
 const outputPath = "elevenlabs-smoke-test.mp3";
 
 async function main() {
   try {
-    const voiceId = CHARACTER_VOICES["Michi Uno"];
+    const voiceId = "test-voice";
 
     const result = await synthesizeSpeech({
       text: "Prueba breve de audio para El Michinoticiero.",

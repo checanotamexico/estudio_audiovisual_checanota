@@ -1,45 +1,11 @@
-import {
-  CHARACTER_VOICES,
-  validateVoiceCatalog,
-  type CharacterName,
-} from "./voices.js";
-import {
-  synthesizeSpeech,
-  type SpeechResult,
-} from "./elevenlabs.js";
+import { getVoiceForCharacter, type VoiceCatalogReader } from "./voices.js";
+import { synthesizeSpeech, type SpeechResult } from "./elevenlabs.js";
 
-export type AudioGenerator = (
-  text: string,
-  voiceId: string,
-) => Promise<SpeechResult>;
+export type AudioGenerator = (text: string, voiceId: string, modelId?: string) => Promise<SpeechResult>;
 
-function requireCharacter(value: string): CharacterName {
-  if (!(value in CHARACTER_VOICES)) {
-    throw new Error(`AUDIO_INVALID: unknown character: ${value}`);
-  }
-
-  return value as CharacterName;
-}
-
-export async function generateCharacterAudio(
-  character: string,
-  text: string,
-  generator: AudioGenerator = (inputText, voiceId) =>
-    synthesizeSpeech({
-      text: inputText,
-      voiceId,
-    }),
-): Promise<SpeechResult> {
-  validateVoiceCatalog();
-
-  const validCharacter = requireCharacter(character);
+export async function generateCharacterAudio(character: string, text: string, generator: AudioGenerator = (t, v, m) => synthesizeSpeech({ text: t, voiceId: v, modelId: m }), catalog?: VoiceCatalogReader): Promise<SpeechResult> {
   const normalizedText = text.trim();
-
-  if (!normalizedText) {
-    throw new Error("AUDIO_INVALID: text is required");
-  }
-
-  const voiceId = CHARACTER_VOICES[validCharacter];
-
-  return generator(normalizedText, voiceId);
+  if (!normalizedText) throw new Error("AUDIO_INVALID: text is required");
+  const voice = await getVoiceForCharacter(character, catalog);
+  return generator(normalizedText, voice.voice_id, voice.model_id);
 }

@@ -12,7 +12,8 @@ async function main() {
   });
 
   const script = await new LocalScriptGenerator().generate([news]);
-  const plan = createAudioPlan(script);
+  const catalog = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { character_key: "anchor_01", voice_id: "test-voice", model_id: "test-model", is_active: true }, error: null }) }) }) }) } as any;
+  const plan = await createAudioPlan(script, catalog);
 
   const fakeGenerator: AudioGenerator = async () => ({
     audio: new Uint8Array([1, 2, 3, 4]),
