@@ -7,10 +7,10 @@ export async function createAudioPlan(script: EpisodeScript, catalog?: VoiceCata
   const plan: AudioPlanItem[] = [];
   for (const segment of script.segments) {
     if (segment.characters.length === 0) throw new Error(`AUDIO_PLAN_INVALID: segment ${segment.number} has no characters`);
-    const duration = segment.durationSeconds / segment.characters.length;
-    for (const character of segment.characters) {
-      const voice = await getVoiceForCharacter(character, catalog);
-      plan.push({ segmentNumber: segment.number, character: voice.character_key, voiceId: voice.voice_id, modelId: voice.model_id, text: segment.text, durationSeconds: duration });
+    const totalCharacters = segment.dialogue.reduce((sum, line) => sum + line.text.length, 0);
+    for (const line of segment.dialogue) {
+      const voice = await getVoiceForCharacter(line.character, catalog);
+      plan.push({ segmentNumber: segment.number, character: voice.character_key, voiceId: voice.voice_id, modelId: voice.model_id, text: line.text, durationSeconds: segment.durationSeconds * line.text.length / totalCharacters });
     }
   }
   return plan;

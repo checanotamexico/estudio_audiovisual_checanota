@@ -1,9 +1,12 @@
+export type ScriptLine = { character: string; text: string };
+
 export type ScriptSegment = {
   number: number;
   title: string;
   text: string;
   durationSeconds: number;
   characters: string[];
+  dialogue: ScriptLine[];
 };
 
 export type EpisodeScript = {
@@ -26,6 +29,8 @@ export function validateScript(script: EpisodeScript): void {
   }
 
   const characters = new Set<string>();
+  const dialogueCharacters = new Set<string>();
+  const knownCharacters = new Set(["anchor_01", "anchor_02", "reporter_01", "reporter_02", "analyst_01", "comic_01", "guest_01", "narrator_01"]);
   let totalDuration = 0;
 
   script.segments.forEach((segment, index) => {
@@ -41,6 +46,8 @@ export function validateScript(script: EpisodeScript): void {
       throw new Error("SCRIPT_INVALID: each segment needs characters");
     }
 
+    if (segment.dialogue.length === 0) throw new Error("SCRIPT_INVALID: each segment needs dialogue");
+
     if (
       !Number.isFinite(segment.durationSeconds) ||
       segment.durationSeconds <= 0
@@ -54,6 +61,14 @@ export function validateScript(script: EpisodeScript): void {
       }
 
       characters.add(character.trim());
+      if (!knownCharacters.has(character.trim())) throw new Error(`SCRIPT_INVALID: unknown character: ${character}`);
+    }
+
+    for (const line of segment.dialogue) {
+      if (!line.character.trim() || !line.text.trim()) throw new Error("SCRIPT_INVALID: dialogue character and text are required");
+      if (!knownCharacters.has(line.character.trim())) throw new Error(`SCRIPT_INVALID: unknown character: ${line.character}`);
+      if (!segment.characters.includes(line.character.trim())) throw new Error("SCRIPT_INVALID: dialogue character must belong to segment");
+      dialogueCharacters.add(line.character.trim());
     }
 
     totalDuration += segment.durationSeconds;
@@ -62,6 +77,7 @@ export function validateScript(script: EpisodeScript): void {
   if (characters.size !== 8) {
     throw new Error("SCRIPT_INVALID: exactly 8 characters are required");
   }
+  if (dialogueCharacters.size !== 8) throw new Error("SCRIPT_INVALID: exactly 8 characters are required in dialogue");
 
   if (totalDuration < 840 || totalDuration > 960) {
     throw new Error(

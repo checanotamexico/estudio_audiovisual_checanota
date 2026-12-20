@@ -25,6 +25,7 @@ export class LocalScriptGenerator implements ScriptGenerator {
           text: firstNews.headline,
           durationSeconds: 180,
           characters: ["anchor_01", "anchor_02"],
+          dialogue: [{ character: "anchor_01", text: firstNews.headline }, { character: "anchor_02", text: firstNews.headline }],
         },
         {
           number: 2,
@@ -32,6 +33,7 @@ export class LocalScriptGenerator implements ScriptGenerator {
           text: firstNews.summary ?? firstNews.headline,
           durationSeconds: 180,
           characters: ["reporter_01", "reporter_02"],
+          dialogue: [{ character: "reporter_01", text: firstNews.summary ?? firstNews.headline }, { character: "reporter_02", text: firstNews.summary ?? firstNews.headline }],
         },
         {
           number: 3,
@@ -39,6 +41,7 @@ export class LocalScriptGenerator implements ScriptGenerator {
           text: `Contexto editorial sobre: ${firstNews.headline}`,
           durationSeconds: 180,
           characters: ["analyst_01", "comic_01"],
+          dialogue: [{ character: "analyst_01", text: `Contexto editorial sobre: ${firstNews.headline}` }, { character: "comic_01", text: `Contexto editorial sobre: ${firstNews.headline}` }],
         },
         {
           number: 4,
@@ -46,6 +49,7 @@ export class LocalScriptGenerator implements ScriptGenerator {
           text: "Análisis y comentarios del equipo editorial.",
           durationSeconds: 180,
           characters: ["guest_01"],
+          dialogue: [{ character: "guest_01", text: "Análisis y comentarios del equipo editorial." }],
         },
         {
           number: 5,
@@ -53,6 +57,7 @@ export class LocalScriptGenerator implements ScriptGenerator {
           text: "Resumen final y despedida del noticiero.",
           durationSeconds: 180,
           characters: ["narrator_01"],
+          dialogue: [{ character: "narrator_01", text: "Resumen final y despedida del noticiero." }],
         },
       ],
     };
