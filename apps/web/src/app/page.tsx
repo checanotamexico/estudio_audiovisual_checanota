@@ -1,4 +1,5 @@
-﻿import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { connection } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase-server";
 
 type Episode = {
   id: string;
@@ -8,6 +9,7 @@ type Episode = {
 };
 
 export default async function Home() {
+  await connection();
   const supabase = await createSupabaseServerClient();
 
   const { data: episodes, error } = await supabase
@@ -29,8 +31,8 @@ export default async function Home() {
             El Michinoticiero
           </h1>
           <p className="mt-3 max-w-2xl text-slate-400">
-            Panel de control del noticiero diario. Ningún episodio se
-            distribuirá sin QA aprobado y firma humana.
+            Panel de control del noticiero diario. NingÃƒÆ’Ã‚Âºn episodio se
+            distribuirÃƒÆ’Ã‚Â¡ sin QA aprobado y firma humana.
           </p>
         </header>
 
@@ -50,7 +52,7 @@ export default async function Home() {
 
           {!error && episodeList.length === 0 && (
             <p className="mt-5 rounded-lg border border-slate-800 bg-slate-950 p-4 text-slate-400">
-              Todavía no hay episodios registrados.
+              TodavÃƒÆ’Ã‚Â­a no hay episodios registrados.
             </p>
           )}
 
@@ -60,7 +62,7 @@ export default async function Home() {
                 <thead className="border-b border-slate-700 text-slate-400">
                   <tr>
                     <th className="px-3 py-3">Fecha</th>
-                    <th className="px-3 py-3">Título</th>
+                    <th className="px-3 py-3">TÃƒÆ’Ã‚Â­tulo</th>
                     <th className="px-3 py-3">Estado</th>
                   </tr>
                 </thead>
@@ -69,7 +71,7 @@ export default async function Home() {
                     <tr key={episode.id} className="border-b border-slate-800">
                       <td className="px-3 py-3">{episode.episode_date}</td>
                       <td className="px-3 py-3">
-                        {episode.title ?? "Sin título"}
+                        {episode.title ?? "Sin tÃƒÆ’Ã‚Â­tulo"}
                       </td>
                       <td className="px-3 py-3 text-orange-300">
                         {episode.status}
@@ -83,7 +85,7 @@ export default async function Home() {
         </section>
 
         <footer className="mt-8 text-sm text-slate-500">
-          MVP v1.0 · Producción en 720p · Publicación protegida por firma
+          MVP v1.0 Ãƒâ€šÃ‚Â· ProducciÃƒÆ’Ã‚Â³n en 720p Ãƒâ€šÃ‚Â· PublicaciÃƒÆ’Ã‚Â³n protegida por firma
         </footer>
       </div>
     </main>
