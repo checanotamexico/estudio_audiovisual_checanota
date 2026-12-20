@@ -1,16 +1,25 @@
 import "dotenv/config";
 import { existsSync, unlinkSync, writeFileSync } from "node:fs";
 import { synthesizeSpeech } from "./elevenlabs.js";
+import { getVoiceForCharacter } from "./voices.js";
 
 const outputPath = "elevenlabs-smoke-test.mp3";
 
 async function main() {
   try {
-    const voiceId = "test-voice";
+    let voiceId = process.env.ELEVENLABS_VOICE_ID;
+    let modelId = process.env.ELEVENLABS_MODEL;
+
+    if (!voiceId) {
+      const catalogVoice = await getVoiceForCharacter("anchor_01", undefined, true);
+      voiceId = catalogVoice.voice_id;
+      modelId = catalogVoice.model_id || modelId;
+    }
 
     const result = await synthesizeSpeech({
       text: "Prueba breve de audio para El Michinoticiero.",
       voiceId,
+      modelId,
     });
 
     if (result.audio.length === 0) {

@@ -4,6 +4,15 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 
+export const ALLOWED_R2_PREFIXES = ["maestros/", "intermedios/", "finales/"] as const;
+
+export function assertValidR2Key(key: string): void {
+  const valid = ALLOWED_R2_PREFIXES.some((prefix) => key.startsWith(prefix));
+  if (!valid || key.includes("..")) {
+    throw new Error(`R2_INVALID_PREFIX: key must start with maestros/, intermedios/, or finales/ (got "${key}")`);
+  }
+}
+
 function required(name: string): string {
   const value = process.env[name];
 
@@ -30,6 +39,7 @@ export async function putObject(
   body: string | Uint8Array,
   contentType: string,
 ): Promise<void> {
+  assertValidR2Key(key);
   await client.send(
     new PutObjectCommand({
       Bucket: bucket,
@@ -41,6 +51,7 @@ export async function putObject(
 }
 
 export async function deleteObject(key: string): Promise<void> {
+  assertValidR2Key(key);
   await client.send(
     new DeleteObjectCommand({
       Bucket: bucket,

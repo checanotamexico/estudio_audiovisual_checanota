@@ -2,6 +2,7 @@ import {
   generateCharacterAudio,
   type AudioGenerator,
 } from "./character-audio.js";
+import type { VoiceCatalogReader } from "./voices.js";
 
 const calls: Array<{ text: string; voiceId: string }> = [];
 
@@ -14,11 +15,31 @@ const fakeGenerator: AudioGenerator = async (text, voiceId) => {
   };
 };
 
+const fakeCatalog = {
+  from: () => ({
+    select: () => ({
+      eq: () => ({
+        maybeSingle: async () => ({
+          data: {
+            character_key: "anchor_01",
+            voice_id: "voice-anchor-01",
+            model_id: "eleven_multilingual_v2",
+            is_active: true,
+            validated_at: "2026-12-19T00:00:00.000Z",
+          },
+          error: null,
+        }),
+      }),
+    }),
+  }),
+} as unknown as VoiceCatalogReader;
+
 async function main() {
   const result = await generateCharacterAudio(
-    "Michi Uno",
+    "anchor_01",
     "  Texto de prueba.  ",
     fakeGenerator,
+    fakeCatalog,
   );
 
   if (result.contentType !== "audio/mpeg") {
@@ -33,13 +54,13 @@ async function main() {
     throw new Error("TEST FAILED: el texto no fue normalizado");
   }
 
-  if (!calls[0].voiceId) {
+  if (calls[0].voiceId !== "voice-anchor-01") {
     throw new Error("TEST FAILED: no se envió el identificador de voz");
   }
 
   console.log("TEST PASSED: servicio de audio por personaje");
   console.log({
-    character: "Michi Uno",
+    character: "anchor_01",
     audioBytes: result.audio.length,
     configuredVoice: Boolean(calls[0].voiceId),
   });

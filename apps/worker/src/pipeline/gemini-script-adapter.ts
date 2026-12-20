@@ -13,6 +13,30 @@ function required(name: string): string {
   return value;
 }
 
+export function buildGeminiRules(news: NormalizedNewsItem[]): string[] {
+  const hasMourning = news.some((item) => {
+    const ev = item.metadata?.evaluation as { isMourning?: boolean } | undefined;
+    return Boolean(ev?.isMourning);
+  });
+
+  const rules = [
+    "Devuelve únicamente JSON válido.",
+    "Usa exactamente 5 segmentos.",
+    "Usa exactamente 8 personajes distintos en todo el episodio.",
+    "La duración total debe estar entre 840 y 960 segundos.",
+    "No inventes hechos que no aparezcan en las noticias.",
+    "Prioriza noticias locales del Estado de México (local_edomex) en el primer segmento.",
+  ];
+
+  if (hasMourning) {
+    rules.push(
+      "ALERTA LUCTUOSA ACTIVA: Existe al menos una noticia de fallecimiento o tragedia. Aplica tono estrictamente sobrio, respetuoso y sin humor ni sátira en los segmentos luctuosos.",
+    );
+  }
+
+  return rules;
+}
+
 export class GeminiScriptGenerator {
   private readonly client = new GoogleGenAI({
     apiKey: required("GEMINI_API_KEY"),
@@ -30,13 +54,7 @@ export class GeminiScriptGenerator {
       model: this.model,
       contents: JSON.stringify({
         task: "Genera el guion diario de El Michinoticiero.",
-        rules: [
-          "Devuelve únicamente JSON válido.",
-          "Usa exactamente 5 segmentos.",
-          "Usa exactamente 8 personajes distintos en todo el episodio.",
-          "La duración total debe estar entre 840 y 960 segundos.",
-          "No inventes hechos que no aparezcan en las noticias.",
-        ],
+        rules: buildGeminiRules(news),
         news,
       }),
       config: {
