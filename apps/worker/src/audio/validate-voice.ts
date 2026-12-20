@@ -12,7 +12,7 @@ function mask(value: string | undefined): string | undefined {
 }
 
 export async function validateVoice(characterKey: string) {
-  const voice = await getVoiceForCharacter(characterKey);
+  const voice = await getVoiceForCharacter(characterKey, undefined, true);
   const started = performance.now();
   const result = await synthesizeSpeech({ text: VALIDATION_TEXT, voiceId: voice.voice_id, modelId: voice.model_id });
   const durationMs = Math.round(performance.now() - started);

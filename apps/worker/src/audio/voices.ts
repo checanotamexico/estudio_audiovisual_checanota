@@ -11,13 +11,13 @@ export function createWorkerSupabaseClient(): VoiceCatalogReader {
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
-export async function getVoiceForCharacter(characterKey: string, client?: VoiceCatalogReader) {
+export async function getVoiceForCharacter(characterKey: string, client?: VoiceCatalogReader, allowInactive = false) {
   if (!CHARACTER_KEYS.includes(characterKey as CharacterKey)) throw new Error(`VOICE_CATALOG_NOT_FOUND: ${characterKey}`);
   const db = client ?? createWorkerSupabaseClient();
   const { data, error } = await db.from("voice_catalog").select("character_key, voice_id, model_id, is_active").eq("character_key", characterKey).maybeSingle();
   if (error) throw new Error("VOICE_CATALOG_LOOKUP_FAILED");
   if (!data) throw new Error(`VOICE_CATALOG_NOT_FOUND: ${characterKey}`);
-  if (!data.is_active) throw new Error(`VOICE_CATALOG_INACTIVE: ${characterKey}`);
+  if (!data.is_active && !allowInactive) throw new Error(`VOICE_CATALOG_INACTIVE: ${characterKey}`);
   if (typeof data.voice_id !== "string" || !data.voice_id.trim()) throw new Error(`VOICE_CATALOG_MISSING_ID: ${characterKey}`);
   return data as { character_key: CharacterKey; voice_id: string; model_id: string; is_active: boolean };
 }
