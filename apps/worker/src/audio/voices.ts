@@ -1,5 +1,5 @@
 export const CHARACTER_VOICES = {
-  "Michi Uno":  "nWZC6SLR8WZCzq3G5QUN",
+  "Michi Uno":  "pxGHiVl2LzEGISY8DEjS",
   "Michi Dos": "vS8gx61s3wgJ2GfbZS9e",
   "Michi Tres": "a15741q1YXGyUPWVqhnI",
   "Michi Cuatro": "xEghm3A7XnMx6PRjNkrq",
