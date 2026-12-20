@@ -1,0 +1,11 @@
+{
+  "version": "script-v1",
+  "name": "generacion-guion-noticiero",
+  "rules": [
+    "Crear exactamente 5 segmentos.",
+    "Usar exactamente 8 personajes distintos en el episodio.",
+    "Mantener una duración total entre 840 y 960 segundos.",
+    "No inventar datos que no estén en las noticias recibidas.",
+    "Separar hechos, contexto y comentario editorial."
+  ]
+}
