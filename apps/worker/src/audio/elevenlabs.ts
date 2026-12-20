@@ -1,3 +1,5 @@
+import { Agent, fetch } from "undici";
+
 export type SpeechRequest = {
   text: string;
   voiceId?: string;
@@ -8,6 +10,12 @@ export type SpeechResult = {
   audio: Uint8Array;
   contentType: string;
 };
+
+const dispatcher = new Agent({
+  connect: {
+    timeout: 30000,
+  },
+});
 
 function required(name: string): string {
   const value = process.env[name];
@@ -35,29 +43,66 @@ export async function synthesizeSpeech(
     process.env.ELEVENLABS_MODEL ??
     "eleven_multilingual_v2";
 
-  const response = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`,
-    {
-      method: "POST",
-      headers: {
-        accept: "audio/mpeg",
-        "content-type": "application/json",
-        "xi-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        text,
-        model_id: modelId,
-      }),
-    },
-  );
+  let lastError: unknown;
 
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`AUDIO_GENERATION_FAILED: ${response.status} ${detail}`);
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(
+        `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`,
+        {
+          method: "POST",
+          dispatcher,
+          headers: {
+            accept: "audio/mpeg",
+            "content-type": "application/json",
+            "xi-api-key": apiKey,
+          },
+          body: JSON.stringify({
+            text,
+            model_id: modelId,
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(
+          `AUDIO_GENERATION_FAILED: ${response.status} ${detail}`,
+        );
+      }
+
+      return {
+        audio: new Uint8Array(await response.arrayBuffer()),
+        contentType: response.headers.get("content-type") ?? "audio/mpeg",
+      };
+    } catch (error: unknown) {
+      lastError = error;
+
+      if (
+        error instanceof Error &&
+        error.message.startsWith("AUDIO_GENERATION_FAILED:")
+      ) {
+        throw error;
+      }
+
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+      }
+    }
   }
 
-  return {
-    audio: new Uint8Array(await response.arrayBuffer()),
-    contentType: response.headers.get("content-type") ?? "audio/mpeg",
+  const failure = lastError as {
+    cause?: {
+      code?: string;
+      message?: string;
+    };
   };
+
+  throw new Error(
+    `AUDIO_REQUEST_FAILED: ${
+      lastError instanceof Error ? lastError.message : "unknown"
+    }; cause=${failure.cause?.code ?? "none"}:${
+      failure.cause?.message ?? "none"
+    }`,
+  );
 }
