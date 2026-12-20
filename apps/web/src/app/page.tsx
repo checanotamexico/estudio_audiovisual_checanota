@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { ApproveButton } from "@/app/episodes/ApproveButton";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 
 type Episode = {
@@ -10,6 +11,7 @@ type Episode = {
 
 export default async function Home() {
   await connection();
+
   const supabase = await createSupabaseServerClient();
 
   const { data: episodes, error } = await supabase
@@ -24,25 +26,17 @@ export default async function Home() {
     <main className="min-h-screen bg-slate-950 px-6 py-10 text-slate-100">
       <div className="mx-auto max-w-6xl">
         <header className="mb-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.25em] text-orange-400">
+          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-400">
             Estudio audiovisual automatizado
           </p>
-          <h1 className="text-4xl font-bold tracking-tight">
-            El Michinoticiero
-          </h1>
-          <p className="mt-3 max-w-2xl text-slate-400">
-            Panel de control del noticiero diario. NingÃƒÆ’Ã‚Âºn episodio se
-            distribuirÃƒÆ’Ã‚Â¡ sin QA aprobado y firma humana.
+          <h1 className="mt-2 text-4xl font-bold">El Michinoticiero</h1>
+          <p className="mt-3 text-slate-400">
+            Ningún episodio se distribuirá sin QA aprobado y firma humana.
           </p>
         </header>
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-xl font-semibold">Episodios</h2>
-            <span className="rounded-full bg-slate-800 px-3 py-1 text-sm text-slate-300">
-              {episodeList.length} registrados
-            </span>
-          </div>
+          <h2 className="text-xl font-semibold">Episodios</h2>
 
           {error && (
             <p className="mt-5 rounded-lg border border-red-900 bg-red-950/40 p-4 text-sm text-red-300">
@@ -52,7 +46,7 @@ export default async function Home() {
 
           {!error && episodeList.length === 0 && (
             <p className="mt-5 rounded-lg border border-slate-800 bg-slate-950 p-4 text-slate-400">
-              TodavÃƒÆ’Ã‚Â­a no hay episodios registrados.
+              Todavía no hay episodios registrados.
             </p>
           )}
 
@@ -62,8 +56,9 @@ export default async function Home() {
                 <thead className="border-b border-slate-700 text-slate-400">
                   <tr>
                     <th className="px-3 py-3">Fecha</th>
-                    <th className="px-3 py-3">TÃƒÆ’Ã‚Â­tulo</th>
+                    <th className="px-3 py-3">Título</th>
                     <th className="px-3 py-3">Estado</th>
+                    <th className="px-3 py-3">Acción</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -71,10 +66,17 @@ export default async function Home() {
                     <tr key={episode.id} className="border-b border-slate-800">
                       <td className="px-3 py-3">{episode.episode_date}</td>
                       <td className="px-3 py-3">
-                        {episode.title ?? "Sin tÃƒÆ’Ã‚Â­tulo"}
+                        {episode.title ?? "Sin título"}
                       </td>
                       <td className="px-3 py-3 text-orange-300">
                         {episode.status}
+                      </td>
+                      <td className="px-3 py-3">
+                        {episode.status === "pending_approval" ? (
+                          <ApproveButton episodeId={episode.id} />
+                        ) : (
+                          <span className="text-slate-500">Sin acción</span>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -83,10 +85,6 @@ export default async function Home() {
             </div>
           )}
         </section>
-
-        <footer className="mt-8 text-sm text-slate-500">
-          MVP v1.0 Ãƒâ€šÃ‚Â· ProducciÃƒÆ’Ã‚Â³n en 720p Ãƒâ€šÃ‚Â· PublicaciÃƒÆ’Ã‚Â³n protegida por firma
-        </footer>
       </div>
     </main>
   );
