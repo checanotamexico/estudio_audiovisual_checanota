@@ -35,3 +35,5 @@ export function validateVoiceCatalog(): void {
     throw new Error("VOICE_CATALOG_INVALID: duplicate voice ID");
   }
 }
+
+export type CharacterName = keyof typeof CHARACTER_VOICES;
