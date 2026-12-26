@@ -1,0 +1,442 @@
+[
+  {
+    "kind": "function",
+    "name": "approve_episode",
+    "detail": "c7c811a13438c1bbc18314654f2c3902"
+  },
+  {
+    "kind": "function",
+    "name": "hold_unapproved_episodes",
+    "detail": "64c1c164bca9bd281b49e82c2772c28d"
+  },
+  {
+    "kind": "function",
+    "name": "is_admin",
+    "detail": "48bd5948b5b85c14fdcdafbf203d31f7"
+  },
+  {
+    "kind": "function",
+    "name": "prevent_unsigned_publication",
+    "detail": "d7356ff9c532a1f514c562c866c2b5a4"
+  },
+  {
+    "kind": "function",
+    "name": "queue_distribution",
+    "detail": "a001e890e5bfad54d13a62a4f9acf89d"
+  },
+  {
+    "kind": "function",
+    "name": "require_human_approval",
+    "detail": "f66f1c0ef5c4e6961da0c22ccc063f3d"
+  },
+  {
+    "kind": "function",
+    "name": "sign_episode",
+    "detail": "2834670e3a7512fb11b80d5a2cbe6386"
+  },
+  {
+    "kind": "function",
+    "name": "start_job",
+    "detail": "80acf5197d77896db45eddc652df62fa"
+  },
+  {
+    "kind": "function",
+    "name": "validate_episode_status_transition",
+    "detail": "1b0fa139d47b4466859ca92920892b6c"
+  },
+  {
+    "kind": "grant",
+    "name": "audit_logs:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "audit_logs:authenticated",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "audit_logs:service_role",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "characters:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "characters:authenticated",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "characters:service_role",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "cost_ledger:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "cost_ledger:authenticated",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "cost_ledger:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "distribution_jobs:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "distribution_jobs:authenticated",
+    "detail": "REFERENCES,SELECT,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "distribution_jobs:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episode_approvals:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episode_approvals:authenticated",
+    "detail": "REFERENCES,SELECT,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episode_approvals:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episode_scripts:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episode_scripts:authenticated",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episode_scripts:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episodes:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episodes:authenticated",
+    "detail": "REFERENCES,SELECT,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episodes:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "job_runs:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "job_runs:authenticated",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "job_runs:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "media_assets:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "media_assets:authenticated",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "media_assets:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "news_items:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "news_items:authenticated",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "news_items:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "profiles:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "profiles:authenticated",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "profiles:service_role",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "publication_signatures:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "publication_signatures:authenticated",
+    "detail": "REFERENCES,SELECT,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "publication_signatures:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "qa_results:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "qa_results:authenticated",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "qa_results:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "render_jobs:anon",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "render_jobs:authenticated",
+    "detail": "REFERENCES,TRIGGER,TRUNCATE"
+  },
+  {
+    "kind": "grant",
+    "name": "render_jobs:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "voice_catalog:service_role",
+    "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+  },
+  {
+    "kind": "policy",
+    "name": "audit_logs:authenticated insert audit_logs",
+    "detail": "INSERT/{authenticated}/((( SELECT auth.uid() AS uid) = actor_id) OR (actor_id IS NULL))"
+  },
+  {
+    "kind": "policy",
+    "name": "audit_logs:authenticated read audit_logs",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "characters:authenticated read characters",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "cost_ledger:authenticated read cost_ledger",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "distribution_jobs:authenticated read distributions",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "episode_approvals:admins insert approvals",
+    "detail": "INSERT/{authenticated}/is_admin()"
+  },
+  {
+    "kind": "policy",
+    "name": "episode_approvals:authenticated read approvals",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "episode_scripts:authenticated read episode_scripts",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "episodes:authenticated read episodes",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "job_runs:authenticated read job_runs",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "media_assets:authenticated read media_assets",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "news_items:authenticated read news_items",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "profiles:users read own profile",
+    "detail": "SELECT/{authenticated}/((( SELECT auth.uid() AS uid) = id) OR is_admin())"
+  },
+  {
+    "kind": "policy",
+    "name": "publication_signatures:admins insert signatures",
+    "detail": "INSERT/{authenticated}/is_admin()"
+  },
+  {
+    "kind": "policy",
+    "name": "publication_signatures:authenticated read publication_signature",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "qa_results:authenticated read qa_results",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "render_jobs:authenticated read render_jobs",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "policy",
+    "name": "voice_catalog:authenticated read voice_catalog",
+    "detail": "SELECT/{authenticated}/true"
+  },
+  {
+    "kind": "table",
+    "name": "audit_logs",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "characters",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "cost_ledger",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "distribution_jobs",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "episode_approvals",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "episode_scripts",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "episodes",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "job_runs",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "media_assets",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "news_items",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "profiles",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "publication_signatures",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "qa_results",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "render_jobs",
+    "detail": "true"
+  },
+  {
+    "kind": "table",
+    "name": "voice_catalog",
+    "detail": "true"
+  },
+  {
+    "kind": "trigger",
+    "name": "enforce_unsigned_publication",
+    "detail": "CREATE TRIGGER enforce_unsigned_publication BEFORE INSERT OR UPDATE ON public.distribution_jobs FOR EACH ROW EXECUTE FUNCTION prevent_unsigned_publication()"
+  },
+  {
+    "kind": "trigger",
+    "name": "require_human_approval_on_episode",
+    "detail": "CREATE TRIGGER require_human_approval_on_episode BEFORE INSERT OR UPDATE OF status ON public.episodes FOR EACH ROW EXECUTE FUNCTION require_human_approval()"
+  },
+  {
+    "kind": "trigger",
+    "name": "validate_episode_status_transition",
+    "detail": "CREATE TRIGGER validate_episode_status_transition BEFORE UPDATE OF status ON public.episodes FOR EACH ROW EXECUTE FUNCTION validate_episode_status_transition()"
+  }
+]

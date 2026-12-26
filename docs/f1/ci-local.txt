@@ -1,0 +1,101 @@
+F1 local / Node 24.13.0 / Windows
+worker: npm ci, npm run build, npm run lint (TypeScript), npm test
+web: npm ci, npm run lint, npm test, npm run build
+Integraciones omitidas: elevenlabs, persistence, trigger-guard, r2, pilot-suite
+Web
+
+> web@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ R2 hashes all chunks and rejects an altered object (349.7628ms)
+✔ approve 401 (200.0958ms)
+✔ approve 403 (58.5296ms)
+✔ hold 401 (53.0487ms)
+✔ hold 403 (48.8486ms)
+✔ sign 401 (43.9282ms)
+✔ sign 403 (54.0405ms)
+✔ missing (56.6042ms)
+✔ unapproved (66.5986ms)
+✔ hash (64.2517ms)
+✔ R2 mismatch (106.0453ms)
+✔ valid (99.5379ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4813.0177
+
+> web@0.1.0 lint
+> eslint
+
+
+> web@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 1282ms
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 85s
+  Running TypeScript ...
+  Finished TypeScript in 68s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/6) ...
+  Generating static pages using 3 workers (1/6) 
+  Generating static pages using 3 workers (2/6) 
+  Generating static pages using 3 workers (4/6) 
+✓ Generating static pages using 3 workers (6/6) in 1319ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/episodes/[id]/approve
+├ ƒ /api/episodes/[id]/hold
+├ ƒ /api/episodes/[id]/sign
+├ ƒ /costs
+├ ƒ /episodes/[id]
+└ ○ /login
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+Worker
+✔ src\audio\audio-generator.test.ts (4889.8466ms)
+✔ src\audio\audio-plan.test.ts (3493.714ms)
+✔ src\audio\character-audio.test.ts (4742.5898ms)
+✔ src\audio\voices-validation.test.ts (3246.7345ms)
+✔ src\audio\voices.test.ts (2440.4953ms)
+✔ src\distribution\distribution.test.ts (4013.5362ms)
+✔ src\pipeline\editorial.test.ts (3413.1187ms)
+✔ src\pipeline\news.test.ts (1882.8177ms)
+✔ src\pipeline\script-adapter.test.ts (2293.0414ms)
+✔ src\pipeline\script.test.ts (2248.4677ms)
+✔ src\pipeline\vertical.test.ts (3678.0843ms)
+✔ src\qa\episode-qa.test.ts (6918.8355ms)
+✔ src\qa\media-probe.test.ts (4982.1563ms)
+✔ src\qa\silence-probe.test.ts (6746.0336ms)
+✔ src\render\episode-renderer.test.ts (12251.4732ms)
+✔ src\render\ffmpeg.test.ts (5095.1868ms)
+✔ src\render\manifest.test.ts (1901.213ms)
+✔ src\render\production-1080p.test.ts (19895.8944ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42704.5778

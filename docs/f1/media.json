@@ -1,0 +1,7 @@
+{
+  "fixture": "local FFmpeg",
+  "count": 1,
+  "before": "20980d05cdc5a00e22d12d861ea8230132f238966115055e0b12a092b3526f08",
+  "after": "20980d05cdc5a00e22d12d861ea8230132f238966115055e0b12a092b3526f08",
+  "elapsedMs": 17.703599999999824
+}

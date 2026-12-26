@@ -20,6 +20,11 @@ export async function POST(request: Request, context: RouteContext) {
     );
   }
 
+  const { data: profile } = await supabaseServer.from("profiles")
+    .select("role,is_active").eq("id", user.id).single();
+  if (!profile?.is_active || profile.role !== "admin")
+    return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 

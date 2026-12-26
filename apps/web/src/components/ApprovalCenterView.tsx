@@ -30,7 +30,12 @@ interface ApprovalCenterViewProps {
   onOpenSignModal: () => void;
 }
 
-export function ApprovalCenterView({
+export function ApprovalCenterView(props: ApprovalCenterViewProps) {
+  const key = [props.episode.sha256, props.initialSeekSec, props.episode.qaPassed].join(':');
+  return <ApprovalPlayer key={key} {...props} />;
+}
+
+function ApprovalPlayer({
   episode,
   allVersions,
   capsules,
@@ -43,21 +48,14 @@ export function ApprovalCenterView({
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSec, setCurrentSec] = useState(initialSeekSec ?? 0);
   const [copiedHash, setCopiedHash] = useState(false);
-  const [activeDrawer, setActiveDrawer] = useState<'none' | 'qa' | 'versions'>('none');
+  const [activeDrawer, setActiveDrawer] = useState<'none' | 'qa' | 'versions'>(
+    typeof initialSeekSec === 'number' && !episode.qaPassed ? 'qa' : 'none'
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const hashMatches = episode.sha256 === episode.r2Sha256;
   const isApproved = Boolean(episode.signature);
   const canSign = episode.qaPassed && hashMatches && !isApproved;
-
-  useEffect(() => {
-    if (typeof initialSeekSec === 'number') {
-      setCurrentSec(initialSeekSec);
-      if (!episode.qaPassed) {
-        setActiveDrawer('qa');
-      }
-    }
-  }, [initialSeekSec, episode.qaPassed]);
 
   // Playback timer
   useEffect(() => {
