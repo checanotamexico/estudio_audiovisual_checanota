@@ -4,10 +4,15 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsx --test src/**/*.test.ts",
+    "test": "node tests.mjs",
+    "test:integration": "node tests.mjs integration",
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "dev": "tsx watch --env-file=.env src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
+    "editorial:research": "node dist/cli/editorial.js research",
+    "editorial:cutoff": "node dist/cli/editorial.js cutoff",
+    "editorial:dossier": "node dist/cli/editorial.js dossier",
     "validate:voice": "tsx --env-file=.env src/audio/validate-voice.ts"
   },
   "keywords": [],

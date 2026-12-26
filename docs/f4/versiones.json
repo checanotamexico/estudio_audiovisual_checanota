@@ -1,0 +1,58 @@
+[
+  {
+    "revision": 1,
+    "status": "approved",
+    "hash": "04365c396227e24c5c26217c7f348c96aa0067149e1cd69d650e0abe58ed2382",
+    "qa": true,
+    "signed": true
+  },
+  {
+    "revision": 1,
+    "status": "held",
+    "hash": "04365c396227e24c5c26217c7f348c96aa0067149e1cd69d650e0abe58ed2382",
+    "qa": true,
+    "signed": false
+  },
+  {
+    "revision": 1,
+    "status": "approved",
+    "hash": "04365c396227e24c5c26217c7f348c96aa0067149e1cd69d650e0abe58ed2382",
+    "qa": true,
+    "signed": true
+  },
+  {
+    "revision": 1,
+    "status": "held",
+    "hash": "04365c396227e24c5c26217c7f348c96aa0067149e1cd69d650e0abe58ed2382",
+    "qa": true,
+    "signed": false
+  },
+  {
+    "revision": 1,
+    "status": "approved",
+    "hash": "04365c396227e24c5c26217c7f348c96aa0067149e1cd69d650e0abe58ed2382",
+    "qa": true,
+    "signed": true
+  },
+  {
+    "revision": 2,
+    "status": "rendering",
+    "hash": null,
+    "qa": null,
+    "signed": false
+  },
+  {
+    "revision": 2,
+    "status": "qa_failed",
+    "hash": "386f69dfa9fd490b6ef942c35dbd4b2572aaa0d2f1c0270e0571e3d0d8086a38",
+    "qa": false,
+    "signed": false
+  },
+  {
+    "revision": 3,
+    "status": "rendering",
+    "hash": null,
+    "qa": null,
+    "signed": false
+  }
+]

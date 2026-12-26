@@ -1,0 +1,10 @@
+{
+  "path": "webhooks/providers/test",
+  "statuses": [
+    401,
+    200,
+    200
+  ],
+  "rows": 1,
+  "verified": true
+}

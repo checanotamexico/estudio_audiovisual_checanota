@@ -1,0 +1,33 @@
+{
+  "verifiedAt": "2026-12-26T20:56:40.305Z",
+  "episodeCounts": {
+    "2026-12-27": 1,
+    "2026-12-28": 1
+  },
+  "nonexistentSourceRefRejected": "EDITORIAL_INVALID_REFERENCE: unknown source_id \"src_inexistente_f2\" in segment 1",
+  "researchReplay": {
+    "episodeId": "7ecbc00b-f93f-4108-a676-1a91f8c8d653",
+    "jobRunId": "f62eedcd-73bd-4996-8851-33d8f5fa7df1",
+    "idempotentReplay": true,
+    "attempt": 2
+  },
+  "absenceAutoPublishBlocked": {
+    "publishTransitionError": "EDITORIAL_HOLD_ACTIVE",
+    "queueDistributionError": "PUBLISH_BLOCKED"
+  },
+  "cutoffAbsenceRetry": {
+    "episodeId": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+    "jobRunId": "6b204c29-0c8f-47e8-a4fa-6bd70f2092ed",
+    "idempotentReplay": true,
+    "editorialHold": true,
+    "status": "held"
+  },
+  "timingsMs": {
+    "corridaA_research": 423,
+    "corridaA_humanSelection": 364,
+    "corridaA_cutoff": 93,
+    "corridaB_research": 415,
+    "corridaB_cutoff": 72,
+    "corridaB_cutoffRetry": 39
+  }
+}

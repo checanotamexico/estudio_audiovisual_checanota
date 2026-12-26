@@ -1,0 +1,68 @@
+{
+  "sourceF2Dossier": "docs/f2/corrida-gemini-real.json",
+  "sourceF2Words": 2186,
+  "sourceF2EstimatedSeconds": 918.81,
+  "durationSeconds": 900.021354,
+  "videoDurationSeconds": 900,
+  "audioDurationSeconds": 900.021333,
+  "audioCodec": "aac",
+  "audioSampleRate": 48000,
+  "loudness": {
+    "integratedLufs": -16,
+    "loudnessRangeLu": 0.1,
+    "truePeakDbtp": -11.6
+  },
+  "maxSilenceSeconds": 0,
+  "srtCueCount": 193,
+  "syncCheck": {
+    "verified": true,
+    "avSyncDriftSeconds": 0.0213,
+    "avStartOffsetSeconds": 0.0214,
+    "maxAllowedDriftSeconds": 0.25,
+    "passed": true,
+    "recordedAt": "2026-12-26T22:12:33.885Z"
+  },
+  "safeZoneCheck": {
+    "verified": true,
+    "width": 1280,
+    "height": 720,
+    "titleSafeMarginPct": 5,
+    "elementsChecked": [
+      {
+        "name": "top_banner",
+        "x": 64,
+        "y": 36,
+        "w": 1152,
+        "h": 52,
+        "withinTitleSafe": true
+      },
+      {
+        "name": "character_stage",
+        "x": 480,
+        "y": 130,
+        "w": 320,
+        "h": 320,
+        "withinTitleSafe": true
+      },
+      {
+        "name": "lower_third_cintillo",
+        "x": 64,
+        "y": 516,
+        "w": 1152,
+        "h": 76,
+        "withinTitleSafe": true
+      },
+      {
+        "name": "subtitle_box",
+        "x": 96,
+        "y": 608,
+        "w": 1088,
+        "h": 68,
+        "withinTitleSafe": true
+      }
+    ],
+    "violations": [],
+    "passed": true,
+    "recordedAt": "2026-12-26T22:12:33.884Z"
+  }
+}

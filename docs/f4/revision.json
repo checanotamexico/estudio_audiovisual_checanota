@@ -1,0 +1,138 @@
+[
+  {
+    "path": "episodes",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/hold",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/release",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/approve",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/approvals/final",
+    "status": 201,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/hold",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/release",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/approve",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/approvals/final",
+    "status": 201,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/regenerate",
+    "status": 202,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/approve",
+    "status": 409,
+    "actor": "guardia",
+    "code": "QA_BLOCKED"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/distribution/publish",
+    "status": 409,
+    "actor": "respaldo",
+    "code": "PUBLISH_BLOCKED"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/approvals/final",
+    "status": 409,
+    "actor": "guardia",
+    "code": "VERSION_NOT_CURRENT"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/regenerate",
+    "status": 202,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/approve",
+    "status": 409,
+    "actor": "guardia",
+    "code": "QA_BLOCKED"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/distribution/publish",
+    "status": 409,
+    "actor": "respaldo",
+    "code": "PUBLISH_BLOCKED"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/approvals/final",
+    "status": 409,
+    "actor": "guardia",
+    "code": "VERSION_NOT_CURRENT"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "guardia"
+  }
+]

@@ -1,0 +1,1456 @@
+{
+  "episode": {
+    "id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+    "episode_date": "2026-12-28",
+    "status": "held",
+    "title": "El Michinoticiero · Edición 2026-12-28 (recommended)",
+    "master_sha256": null,
+    "created_at": "2026-12-26T20:56:38.503022+00:00",
+    "updated_at": "2026-12-26T20:56:39.131+00:00",
+    "editorial_selection_mode": "auto_absence",
+    "editorial_hold": true,
+    "editorial_hold_reason": "EDITORIAL_ABSENCE_0430: sin selección humana al corte de las 04:30 America/Mexico_City; avance automático con retención obligatoria durante producción y QA",
+    "editorial_cutoff_at": "2026-12-28T10:30:00+00:00",
+    "editorial_selected_by": null,
+    "editorial_selected_at": null,
+    "panel_version": "53f0af75-a6eb-4605-b5b1-2ebb33b78de9",
+    "panel_revision": 1
+  },
+  "newsItems": [
+    {
+      "id": "b19b1138-fed2-4e64-8e15-0c0884a93daa",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "source_url": "https://edomex.gob.mx/noticias/movilidad-toluca-2026-12-28",
+      "headline": "Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28)",
+      "summary": "Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca.",
+      "published_at": "2026-12-28T08:00:00+00:00",
+      "collected_at": "2026-12-26T20:56:38.545601+00:00",
+      "content_hash": "a67f57da65f1daac74fdf24ddc7ff8a689a390283677f56a066f0465b449e762",
+      "metadata": {
+        "tone": "cercano",
+        "newsId": "news_a67f57da65f1",
+        "sources": [
+          {
+            "url": "https://edomex.gob.mx/noticias/movilidad-toluca-2026-12-28",
+            "domain": "edomex.gob.mx",
+            "sourceId": "src_22bb01a1dc5a",
+            "publisher": "Gobierno del Estado de México",
+            "accessedAt": "2026-12-28T09:00:00.000Z",
+            "sourceType": "primary",
+            "publishedAt": "2026-12-28T08:00:00.000Z",
+            "originAgency": null,
+            "supportsClaim": true
+          },
+          {
+            "url": "https://eluniversal.com.mx/edomex/movilidad-2026-12-28",
+            "domain": "eluniversal.com.mx",
+            "sourceId": "src_322b0b95b0c0",
+            "publisher": "El Universal",
+            "accessedAt": "2026-12-28T09:00:00.000Z",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-28T08:15:00.000Z",
+            "originAgency": null,
+            "supportsClaim": true
+          }
+        ],
+        "isTragic": false,
+        "evaluation": {
+          "tone": "informativo_agil",
+          "region": "local_edomex",
+          "allowHumor": true,
+          "isMourning": false,
+          "sourceDomain": "edomex.gob.mx",
+          "editorialScore": 100,
+          "verifiedSource": true
+        },
+        "editorialRegion": "edomex",
+        "prohibitedElements": [],
+        "verificationStatus": "verified",
+        "recommendedCharacter": "reporter_01"
+      }
+    },
+    {
+      "id": "caeabb1a-277d-41c7-b5c2-7ca04e5aa85b",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "source_url": "https://cultura.edomex.gob.mx/comunicado-luto-2026-12-28",
+      "headline": "Fallece cronista cultural de Toluca tras accidente vial (2026-12-28)",
+      "summary": "La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario.",
+      "published_at": "2026-12-28T07:30:00+00:00",
+      "collected_at": "2026-12-26T20:56:38.545601+00:00",
+      "content_hash": "daa30c7157cb957f951388460defd892c26b875f0b0c313ab08e3d2cc8230788",
+      "metadata": {
+        "tone": "sobrio",
+        "newsId": "news_daa30c7157cb",
+        "sources": [
+          {
+            "url": "https://cultura.edomex.gob.mx/comunicado-luto-2026-12-28",
+            "domain": "cultura.edomex.gob.mx",
+            "sourceId": "src_490f39fae6fb",
+            "publisher": "Secretaría de Cultura Edomex",
+            "accessedAt": "2026-12-28T09:00:00.000Z",
+            "sourceType": "primary",
+            "publishedAt": "2026-12-28T07:30:00.000Z",
+            "originAgency": null,
+            "supportsClaim": true
+          }
+        ],
+        "isTragic": true,
+        "evaluation": {
+          "tone": "sobrio",
+          "region": "local_edomex",
+          "allowHumor": false,
+          "isMourning": true,
+          "sourceDomain": "cultura.edomex.gob.mx",
+          "editorialScore": 100,
+          "verifiedSource": true
+        },
+        "editorialRegion": "edomex",
+        "prohibitedElements": [
+          "humor",
+          "muletilla",
+          "especulacion",
+          "lenguaje_grafico"
+        ],
+        "verificationStatus": "verified",
+        "recommendedCharacter": "anchor_01"
+      }
+    },
+    {
+      "id": "58a09116-28fe-4d61-b75b-189e6b1c65af",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "source_url": "https://metro.cdmx.gob.mx/comunicados/operativo-2026-12-28",
+      "headline": "Metro CDMX amplía horario por operativo invernal (2026-12-28)",
+      "summary": "El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México.",
+      "published_at": "2026-12-28T07:45:00+00:00",
+      "collected_at": "2026-12-26T20:56:38.545601+00:00",
+      "content_hash": "af47427c4c89e5537333610a6db9e2022b8db1d7f74c45e19a314bc4a3ac5d82",
+      "metadata": {
+        "tone": "cercano",
+        "newsId": "news_af47427c4c89",
+        "sources": [
+          {
+            "url": "https://metro.cdmx.gob.mx/comunicados/operativo-2026-12-28",
+            "domain": "metro.cdmx.gob.mx",
+            "sourceId": "src_4087e002ebcd",
+            "publisher": "Metro CDMX",
+            "accessedAt": "2026-12-28T09:00:00.000Z",
+            "sourceType": "primary",
+            "publishedAt": "2026-12-28T07:45:00.000Z",
+            "originAgency": null,
+            "supportsClaim": true
+          }
+        ],
+        "isTragic": false,
+        "evaluation": {
+          "tone": "informativo_agil",
+          "region": "nacional",
+          "allowHumor": true,
+          "isMourning": false,
+          "sourceDomain": "metro.cdmx.gob.mx",
+          "editorialScore": 100,
+          "verifiedSource": true
+        },
+        "editorialRegion": "cdmx",
+        "prohibitedElements": [],
+        "verificationStatus": "verified",
+        "recommendedCharacter": "reporter_01"
+      }
+    },
+    {
+      "id": "d9fbaf6e-5592-40b9-8e47-eb558328cf35",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "source_url": "https://banxico.org.mx/publicaciones/inflacion-2026-12-28",
+      "headline": "Banxico publica indicadores trimestrales de inflación en México (2026-12-28)",
+      "summary": "El banco central difundió la actualización de precios y expectativas económicas.",
+      "published_at": "2026-12-28T06:30:00+00:00",
+      "collected_at": "2026-12-26T20:56:38.545601+00:00",
+      "content_hash": "976176fcd0a6c7e724c9ec3ebefb92c52f3a502daa2df30db419209958231ec0",
+      "metadata": {
+        "tone": "analitico",
+        "newsId": "news_976176fcd0a6",
+        "sources": [
+          {
+            "url": "https://banxico.org.mx/publicaciones/inflacion-2026-12-28",
+            "domain": "banxico.org.mx",
+            "sourceId": "src_3b668021130c",
+            "publisher": "Banco de México",
+            "accessedAt": "2026-12-28T09:00:00.000Z",
+            "sourceType": "primary",
+            "publishedAt": "2026-12-28T06:30:00.000Z",
+            "originAgency": null,
+            "supportsClaim": true
+          }
+        ],
+        "isTragic": false,
+        "evaluation": {
+          "tone": "informativo_agil",
+          "region": "nacional",
+          "allowHumor": true,
+          "isMourning": false,
+          "sourceDomain": "banxico.org.mx",
+          "editorialScore": 100,
+          "verifiedSource": true
+        },
+        "editorialRegion": "national",
+        "prohibitedElements": [],
+        "verificationStatus": "verified",
+        "recommendedCharacter": "analyst_01"
+      }
+    },
+    {
+      "id": "7476708f-f9ec-40eb-b304-52ae762695e6",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "source_url": "https://queretaro.gob.mx/cultura/feria-2026-12-28",
+      "headline": "Feria artesanal comunitaria en Querétaro (2026-12-28)",
+      "summary": "Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios.",
+      "published_at": "2026-12-28T07:00:00+00:00",
+      "collected_at": "2026-12-26T20:56:38.545601+00:00",
+      "content_hash": "80966f21318d1b6ba53445bfbc4695dfb4a70da80da6adf62ec9687697f4f77b",
+      "metadata": {
+        "tone": "cercano",
+        "newsId": "news_80966f21318d",
+        "sources": [
+          {
+            "url": "https://queretaro.gob.mx/cultura/feria-2026-12-28",
+            "domain": "queretaro.gob.mx",
+            "sourceId": "src_192772f56958",
+            "publisher": "Gobierno de Querétaro",
+            "accessedAt": "2026-12-28T09:00:00.000Z",
+            "sourceType": "primary",
+            "publishedAt": "2026-12-28T07:00:00.000Z",
+            "originAgency": null,
+            "supportsClaim": true
+          }
+        ],
+        "isTragic": false,
+        "evaluation": {
+          "tone": "informativo_agil",
+          "region": "internacional",
+          "allowHumor": true,
+          "isMourning": false,
+          "sourceDomain": "queretaro.gob.mx",
+          "editorialScore": 95,
+          "verifiedSource": true
+        },
+        "editorialRegion": "queretaro",
+        "prohibitedElements": [],
+        "verificationStatus": "verified",
+        "recommendedCharacter": "guest_01"
+      }
+    }
+  ],
+  "editorialSelections": [
+    {
+      "id": "c25b7949-4c75-4909-9fd5-bbc000253484",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "version": 1,
+      "mode": "recommended",
+      "selected_news_ids": [
+        "b19b1138-fed2-4e64-8e15-0c0884a93daa",
+        "caeabb1a-277d-41c7-b5c2-7ca04e5aa85b",
+        "58a09116-28fe-4d61-b75b-189e6b1c65af",
+        "d9fbaf6e-5592-40b9-8e47-eb558328cf35",
+        "7476708f-f9ec-40eb-b304-52ae762695e6"
+      ],
+      "rejected_news_ids": [],
+      "decided_by": null,
+      "decision_reason": "Selección recomendada 03:00 America/Mexico_City (5 verificadas, 2 rechazadas).",
+      "hold_applied": false,
+      "request_id": "392bbd46-05e4-4520-806f-540556ad67f2",
+      "metadata": {
+        "regions": [
+          "edomex",
+          "edomex",
+          "cdmx",
+          "national",
+          "queretaro"
+        ],
+        "hasMourning": true,
+        "rejectedProposals": [
+          {
+            "reason": "NEWS_UNVERIFIED_SOURCE: unsupported protocol \"javascript:\"",
+            "headline": "Nota con protocolo inválido (2026-12-28)",
+            "sourceUrl": "javascript:alert(1)"
+          },
+          {
+            "reason": "SOURCE_UNVERIFIED: solo fuentes de rumor o comentario sin respaldo primario ni secundario",
+            "headline": "Rumor sin fuente primaria (2026-12-28)",
+            "sourceUrl": "https://redes.example.com/rumor-2026-12-28"
+          }
+        ]
+      },
+      "created_at": "2026-12-26T20:56:38.572558+00:00"
+    },
+    {
+      "id": "9b7436e6-2e54-43b3-8c14-9a35417c2745",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "version": 2,
+      "mode": "auto_absence",
+      "selected_news_ids": [
+        "b19b1138-fed2-4e64-8e15-0c0884a93daa",
+        "caeabb1a-277d-41c7-b5c2-7ca04e5aa85b",
+        "58a09116-28fe-4d61-b75b-189e6b1c65af",
+        "d9fbaf6e-5592-40b9-8e47-eb558328cf35",
+        "7476708f-f9ec-40eb-b304-52ae762695e6"
+      ],
+      "rejected_news_ids": [],
+      "decided_by": null,
+      "decision_reason": "EDITORIAL_ABSENCE_0430: sin selección humana al corte de las 04:30 America/Mexico_City; avance automático con retención obligatoria durante producción y QA",
+      "hold_applied": true,
+      "request_id": "1eac5021-8634-40ff-9fe3-468f6c8b1acf",
+      "metadata": {
+        "cutoffAt": "2026-12-28T10:30:00.000Z"
+      },
+      "created_at": "2026-12-26T20:56:38.990133+00:00"
+    }
+  ],
+  "scripts": [
+    {
+      "id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "version": 1,
+      "content": {
+        "title": "El Michinoticiero · Edición 2026-12-28 (recommended)",
+        "version": "script-v2",
+        "segments": [
+          {
+            "text": "Buenos días. Iniciamos la edición del 2026-12-28 de El Michinoticiero con una información verificada que abordamos con sobriedad y respeto editorial. De acuerdo con el comunicado oficial difundido por Secretaría de Cultura Edomex, se confirmó el siguiente hecho: Fallece cronista cultural de Toluca tras accidente vial (2026-12-28). La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario. En este espacio mantenemos el compromiso de distinguir con precisión los hechos confirmados de cualquier versión no comprobada. Hasta el corte de las cuatro treinta de la mañana, hora del centro de México, la información verificada proviene directamente de Secretaría de Cultura Edomex, sin que existan datos adicionales confirmados sobre investigaciones en curso ni elementos que ameriten especulación. Para la audiencia de la región edomex, reiteramos que toda actualización será informada únicamente cuando exista confirmación documental de las autoridades competentes. Acompañamos con respeto a familiares, colegas y a la comunidad afectada, evitando cualquier adjetivo innecesario, rumor o detalle gráfico. Recordamos que el expediente editorial de esta edición conserva la referencia exacta de consulta y la fecha de publicación del documento oficial para transparencia total ante nuestra audiencia. Gracias, Gatalina. En complemento estricto a esta cobertura de servicio público para la fecha 2026-12-28, revisamos únicamente la información oficial y verificable disponible para la población de edomex. A partir de lo reportado por Secretaría de Cultura Edomex respecto a Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), recordamos a quienes transitan o realizan actividades en la zona mantener atención exclusiva a los canales institucionales de comunicación y a los avisos verificados de protección civil, movilidad y servicios comunitarios. En el bloque informativo de hoy evitamos cualquier comentario festivo o muletilla en respeto a esta nota luctuosa. Asimismo, dejamos constancia de que cualquier dato aún pendiente de confirmación por parte de Secretaría de Cultura Edomex se mantendrá marcado como información en desarrollo hasta recibir una nueva actualización verificada. En los siguientes segmentos continuaremos con el reporte regional, el análisis económico y la verificación de fuentes, manteniendo el rigor documental que guía cada emisión de El Michinoticiero. Seguimos con el desarrollo puntual de la agenda informativa confirmada para hoy. Antes de pasar al siguiente bloque, reiteramos los puntos confirmados hasta el cierre editorial de este segmento 1: el titular documentado por Secretaría de Cultura Edomex señala que Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), y el resumen oficial indica que La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario.. Ningún dato adicional fuera de las fuentes registradas ha sido incorporado a este guion. Agradecemos a nuestra audiencia por acompañarnos con atención y respeto; damos paso ahora a la cobertura urbana y de servicios en el siguiente segmento del noticiero.",
+            "tone": "sobrio",
+            "title": "Apertura y nota luctuosa verificada",
+            "claims": [
+              {
+                "text": "Fallece cronista cultural de Toluca tras accidente vial (2026-12-28)",
+                "type": "fact",
+                "character": "anchor_01",
+                "sourceIds": [
+                  "src_490f39fae6fb"
+                ]
+              }
+            ],
+            "number": 1,
+            "newsIds": [
+              "news_daa30c7157cb"
+            ],
+            "dialogue": [
+              {
+                "text": "Buenos días. Iniciamos la edición del 2026-12-28 de El Michinoticiero con una información verificada que abordamos con sobriedad y respeto editorial. De acuerdo con el comunicado oficial difundido por Secretaría de Cultura Edomex, se confirmó el siguiente hecho: Fallece cronista cultural de Toluca tras accidente vial (2026-12-28). La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario. En este espacio mantenemos el compromiso de distinguir con precisión los hechos confirmados de cualquier versión no comprobada. Hasta el corte de las cuatro treinta de la mañana, hora del centro de México, la información verificada proviene directamente de Secretaría de Cultura Edomex, sin que existan datos adicionales confirmados sobre investigaciones en curso ni elementos que ameriten especulación. Para la audiencia de la región edomex, reiteramos que toda actualización será informada únicamente cuando exista confirmación documental de las autoridades competentes. Acompañamos con respeto a familiares, colegas y a la comunidad afectada, evitando cualquier adjetivo innecesario, rumor o detalle gráfico. Recordamos que el expediente editorial de esta edición conserva la referencia exacta de consulta y la fecha de publicación del documento oficial para transparencia total ante nuestra audiencia.",
+                "character": "anchor_01"
+              },
+              {
+                "text": "Gracias, Gatalina. En complemento estricto a esta cobertura de servicio público para la fecha 2026-12-28, revisamos únicamente la información oficial y verificable disponible para la población de edomex. A partir de lo reportado por Secretaría de Cultura Edomex respecto a Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), recordamos a quienes transitan o realizan actividades en la zona mantener atención exclusiva a los canales institucionales de comunicación y a los avisos verificados de protección civil, movilidad y servicios comunitarios. En el bloque informativo de hoy evitamos cualquier comentario festivo o muletilla en respeto a esta nota luctuosa. Asimismo, dejamos constancia de que cualquier dato aún pendiente de confirmación por parte de Secretaría de Cultura Edomex se mantendrá marcado como información en desarrollo hasta recibir una nueva actualización verificada. En los siguientes segmentos continuaremos con el reporte regional, el análisis económico y la verificación de fuentes, manteniendo el rigor documental que guía cada emisión de El Michinoticiero. Seguimos con el desarrollo puntual de la agenda informativa confirmada para hoy.",
+                "character": "anchor_02"
+              },
+              {
+                "text": "Antes de pasar al siguiente bloque, reiteramos los puntos confirmados hasta el cierre editorial de este segmento 1: el titular documentado por Secretaría de Cultura Edomex señala que Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), y el resumen oficial indica que La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario.. Ningún dato adicional fuera de las fuentes registradas ha sido incorporado a este guion. Agradecemos a nuestra audiencia por acompañarnos con atención y respeto; damos paso ahora a la cobertura urbana y de servicios en el siguiente segmento del noticiero.",
+                "character": "anchor_01"
+              }
+            ],
+            "isTragic": true,
+            "characters": [
+              "anchor_01",
+              "anchor_02"
+            ],
+            "durationSeconds": 180,
+            "primaryCharacter": "anchor_01"
+          },
+          {
+            "text": "Entramos al segmento 2 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en cobertura en calle y movilidad regional. La nota verificada que analizamos corresponde a la región edomex y está respaldada directamente por Gobierno del Estado de México y El Universal: Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Gobierno del Estado de México. Así es, y complementando desde agenda comunitaria y seguimiento urbano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Gobierno del Estado de México difunde un anuncio como Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en edomex. Retomando exclusivamente lo documentado en Gobierno del Estado de México y El Universal, sabemos que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial. Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 2, recapitulamos los datos confirmados: la fuente Gobierno del Estado de México documentó que Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), precisando que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en edomex conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial. Para concluir este bloque 2 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Gobierno del Estado de México y El Universal en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+            "tone": "cercano",
+            "title": "Cobertura regional y reporte en calle",
+            "claims": [
+              {
+                "text": "Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca.",
+                "type": "fact",
+                "character": "reporter_01",
+                "sourceIds": [
+                  "src_22bb01a1dc5a",
+                  "src_322b0b95b0c0"
+                ]
+              }
+            ],
+            "number": 2,
+            "newsIds": [
+              "news_a67f57da65f1"
+            ],
+            "dialogue": [
+              {
+                "text": "Entramos al segmento 2 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en cobertura en calle y movilidad regional. La nota verificada que analizamos corresponde a la región edomex y está respaldada directamente por Gobierno del Estado de México y El Universal: Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Gobierno del Estado de México.",
+                "character": "reporter_01"
+              },
+              {
+                "text": "Así es, y complementando desde agenda comunitaria y seguimiento urbano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Gobierno del Estado de México difunde un anuncio como Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en edomex. Retomando exclusivamente lo documentado en Gobierno del Estado de México y El Universal, sabemos que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial.",
+                "character": "reporter_02"
+              },
+              {
+                "text": "Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 2, recapitulamos los datos confirmados: la fuente Gobierno del Estado de México documentó que Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), precisando que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en edomex conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial.",
+                "character": "reporter_01"
+              },
+              {
+                "text": "Para concluir este bloque 2 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Gobierno del Estado de México y El Universal en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+                "character": "reporter_02"
+              }
+            ],
+            "isTragic": false,
+            "characters": [
+              "reporter_01",
+              "reporter_02"
+            ],
+            "durationSeconds": 180,
+            "primaryCharacter": "reporter_01"
+          },
+          {
+            "text": "Entramos al segmento 3 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en análisis económico e institucional. La nota verificada que analizamos corresponde a la región cdmx y está respaldada directamente por Metro CDMX: Metro CDMX amplía horario por operativo invernal (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Metro CDMX. Así es, y complementando desde conversación pública e impacto cotidiano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Metro CDMX difunde un anuncio como Metro CDMX amplía horario por operativo invernal (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en cdmx. Retomando exclusivamente lo documentado en Metro CDMX, sabemos que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial. Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 3, recapitulamos los datos confirmados: la fuente Metro CDMX documentó que Metro CDMX amplía horario por operativo invernal (2026-12-28), precisando que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en cdmx conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial. Para concluir este bloque 3 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Metro CDMX en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+            "tone": "analitico",
+            "title": "Contexto nacional y análisis",
+            "claims": [
+              {
+                "text": "Metro CDMX amplía horario por operativo invernal (2026-12-28)",
+                "type": "statement",
+                "character": "analyst_01",
+                "sourceIds": [
+                  "src_4087e002ebcd"
+                ]
+              }
+            ],
+            "number": 3,
+            "newsIds": [
+              "news_af47427c4c89"
+            ],
+            "dialogue": [
+              {
+                "text": "Entramos al segmento 3 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en análisis económico e institucional. La nota verificada que analizamos corresponde a la región cdmx y está respaldada directamente por Metro CDMX: Metro CDMX amplía horario por operativo invernal (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Metro CDMX.",
+                "character": "analyst_01"
+              },
+              {
+                "text": "Así es, y complementando desde conversación pública e impacto cotidiano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Metro CDMX difunde un anuncio como Metro CDMX amplía horario por operativo invernal (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en cdmx. Retomando exclusivamente lo documentado en Metro CDMX, sabemos que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial.",
+                "character": "comic_01"
+              },
+              {
+                "text": "Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 3, recapitulamos los datos confirmados: la fuente Metro CDMX documentó que Metro CDMX amplía horario por operativo invernal (2026-12-28), precisando que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en cdmx conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial.",
+                "character": "analyst_01"
+              },
+              {
+                "text": "Para concluir este bloque 3 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Metro CDMX en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+                "character": "comic_01"
+              }
+            ],
+            "isTragic": false,
+            "characters": [
+              "analyst_01",
+              "comic_01"
+            ],
+            "durationSeconds": 180,
+            "primaryCharacter": "analyst_01"
+          },
+          {
+            "text": "Continuamos en el segmento 4 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de vida comunitaria y servicios regionales. La información verificada que encabeza este espacio proviene de Banco de México y corresponde a la cobertura de national: Banxico publica indicadores trimestrales de inflación en México (2026-12-28). De acuerdo con el reporte documentado, El banco central difundió la actualización de precios y expectativas económicas. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Banco de México, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad. En una segunda lectura editorial sobre Banxico publica indicadores trimestrales de inflación en México (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Banco de México: El banco central difundió la actualización de precios y expectativas económicas. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en national, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades. Para cerrar este segmento 4, resumimos los puntos clave verificados para hoy 2026-12-28: Banxico publica indicadores trimestrales de inflación en México (2026-12-28), respaldado por Banco de México, con el detalle central de que El banco central difundió la actualización de precios y expectativas económicas. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+            "tone": "cercano",
+            "title": "Vida local y comunidad",
+            "claims": [
+              {
+                "text": "Banxico publica indicadores trimestrales de inflación en México (2026-12-28)",
+                "type": "fact",
+                "character": "guest_01",
+                "sourceIds": [
+                  "src_3b668021130c"
+                ]
+              }
+            ],
+            "number": 4,
+            "newsIds": [
+              "news_976176fcd0a6"
+            ],
+            "dialogue": [
+              {
+                "text": "Continuamos en el segmento 4 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de vida comunitaria y servicios regionales. La información verificada que encabeza este espacio proviene de Banco de México y corresponde a la cobertura de national: Banxico publica indicadores trimestrales de inflación en México (2026-12-28). De acuerdo con el reporte documentado, El banco central difundió la actualización de precios y expectativas económicas. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Banco de México, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad.",
+                "character": "guest_01"
+              },
+              {
+                "text": "En una segunda lectura editorial sobre Banxico publica indicadores trimestrales de inflación en México (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Banco de México: El banco central difundió la actualización de precios y expectativas económicas. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en national, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades.",
+                "character": "guest_01"
+              },
+              {
+                "text": "Para cerrar este segmento 4, resumimos los puntos clave verificados para hoy 2026-12-28: Banxico publica indicadores trimestrales de inflación en México (2026-12-28), respaldado por Banco de México, con el detalle central de que El banco central difundió la actualización de precios y expectativas económicas. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+                "character": "guest_01"
+              }
+            ],
+            "isTragic": false,
+            "characters": [
+              "guest_01"
+            ],
+            "durationSeconds": 180,
+            "primaryCharacter": "guest_01"
+          },
+          {
+            "text": "Continuamos en el segmento 5 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de verificación documental y cierre editorial. La información verificada que encabeza este espacio proviene de Gobierno de Querétaro y corresponde a la cobertura de queretaro: Feria artesanal comunitaria en Querétaro (2026-12-28). De acuerdo con el reporte documentado, Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Gobierno de Querétaro, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad. En una segunda lectura editorial sobre Feria artesanal comunitaria en Querétaro (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Gobierno de Querétaro: Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en queretaro, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades. Para cerrar este segmento 5, resumimos los puntos clave verificados para hoy 2026-12-28: Feria artesanal comunitaria en Querétaro (2026-12-28), respaldado por Gobierno de Querétaro, con el detalle central de que Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+            "tone": "informativo",
+            "title": "Verificación y cierre editorial",
+            "claims": [
+              {
+                "text": "Feria artesanal comunitaria en Querétaro (2026-12-28)",
+                "type": "fact",
+                "character": "narrator_01",
+                "sourceIds": [
+                  "src_192772f56958"
+                ]
+              }
+            ],
+            "number": 5,
+            "newsIds": [
+              "news_80966f21318d"
+            ],
+            "dialogue": [
+              {
+                "text": "Continuamos en el segmento 5 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de verificación documental y cierre editorial. La información verificada que encabeza este espacio proviene de Gobierno de Querétaro y corresponde a la cobertura de queretaro: Feria artesanal comunitaria en Querétaro (2026-12-28). De acuerdo con el reporte documentado, Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Gobierno de Querétaro, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad.",
+                "character": "narrator_01"
+              },
+              {
+                "text": "En una segunda lectura editorial sobre Feria artesanal comunitaria en Querétaro (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Gobierno de Querétaro: Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en queretaro, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades.",
+                "character": "narrator_01"
+              },
+              {
+                "text": "Para cerrar este segmento 5, resumimos los puntos clave verificados para hoy 2026-12-28: Feria artesanal comunitaria en Querétaro (2026-12-28), respaldado por Gobierno de Querétaro, con el detalle central de que Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+                "character": "narrator_01"
+              }
+            ],
+            "isTragic": false,
+            "characters": [
+              "narrator_01"
+            ],
+            "durationSeconds": 180,
+            "primaryCharacter": "narrator_01"
+          }
+        ]
+      },
+      "prompt_version": "script-v2",
+      "status": "draft",
+      "created_at": "2026-12-26T20:56:38.601615+00:00",
+      "is_current": true,
+      "selection_mode": "recommended",
+      "total_duration_seconds": 900,
+      "model": "gemini-2.5-flash",
+      "input_hash": "c3cec8a9add4826e851de7441a2c44bf1b41a9cdb7943257334e661715eb71ff",
+      "output_hash": "dc651d6ed77027dec0251ad9d9bf3e64d9d005af85fe2e2e384e04e91d60c59e",
+      "tone_summary": {
+        "segment_1": {
+          "tone": "sobrio",
+          "isTragic": true,
+          "durationSeconds": 180,
+          "primaryCharacter": "anchor_01"
+        },
+        "segment_2": {
+          "tone": "cercano",
+          "isTragic": false,
+          "durationSeconds": 180,
+          "primaryCharacter": "reporter_01"
+        },
+        "segment_3": {
+          "tone": "analitico",
+          "isTragic": false,
+          "durationSeconds": 180,
+          "primaryCharacter": "analyst_01"
+        },
+        "segment_4": {
+          "tone": "cercano",
+          "isTragic": false,
+          "durationSeconds": 180,
+          "primaryCharacter": "guest_01"
+        },
+        "segment_5": {
+          "tone": "informativo",
+          "isTragic": false,
+          "durationSeconds": 180,
+          "primaryCharacter": "narrator_01"
+        }
+      },
+      "metadata": {
+        "usage": {
+          "inputTokens": 1106,
+          "outputTokens": 7669,
+          "estimatedCostUsd": 0.004767
+        },
+        "promptId": "P-01-04-editorial-script",
+        "requestId": "392bbd46-05e4-4520-806f-540556ad67f2",
+        "durationEstimate": {
+          "perSegment": [
+            {
+              "words": 456,
+              "number": 1,
+              "declaredSeconds": 180,
+              "estimatedSeconds": 195.61
+            },
+            {
+              "words": 421,
+              "number": 2,
+              "declaredSeconds": 180,
+              "estimatedSeconds": 170.94
+            },
+            {
+              "words": 371,
+              "number": 3,
+              "declaredSeconds": 180,
+              "estimatedSeconds": 153.4
+            },
+            {
+              "words": 404,
+              "number": 4,
+              "declaredSeconds": 180,
+              "estimatedSeconds": 176.42
+            },
+            {
+              "words": 398,
+              "number": 5,
+              "declaredSeconds": 180,
+              "estimatedSeconds": 166.95
+            }
+          ],
+          "totalWords": 2050,
+          "perCharacter": {
+            "comic_01": {
+              "words": 170,
+              "estimatedSeconds": 66.15
+            },
+            "guest_01": {
+              "words": 404,
+              "estimatedSeconds": 174.92
+            },
+            "anchor_01": {
+              "words": 287,
+              "estimatedSeconds": 124.13
+            },
+            "anchor_02": {
+              "words": 169,
+              "estimatedSeconds": 69.98
+            },
+            "analyst_01": {
+              "words": 201,
+              "estimatedSeconds": 85.75
+            },
+            "narrator_01": {
+              "words": 398,
+              "estimatedSeconds": 165.45
+            },
+            "reporter_01": {
+              "words": 229,
+              "estimatedSeconds": 93.6
+            },
+            "reporter_02": {
+              "words": 192,
+              "estimatedSeconds": 75.84
+            }
+          },
+          "declaredDurationSeconds": 900,
+          "estimatedDurationSeconds": 863.32
+        },
+        "providerAttempts": 1
+      }
+    }
+  ],
+  "currentScriptId": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+  "segments": [
+    {
+      "id": "ea16b3b8-cf72-4e33-8669-863bb9547b73",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "segment_number": 1,
+      "title": "Apertura y nota luctuosa verificada",
+      "primary_character": "anchor_01",
+      "characters": [
+        "anchor_01",
+        "anchor_02"
+      ],
+      "tone": "sobrio",
+      "is_tragic": true,
+      "duration_seconds": 180,
+      "text": "Buenos días. Iniciamos la edición del 2026-12-28 de El Michinoticiero con una información verificada que abordamos con sobriedad y respeto editorial. De acuerdo con el comunicado oficial difundido por Secretaría de Cultura Edomex, se confirmó el siguiente hecho: Fallece cronista cultural de Toluca tras accidente vial (2026-12-28). La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario. En este espacio mantenemos el compromiso de distinguir con precisión los hechos confirmados de cualquier versión no comprobada. Hasta el corte de las cuatro treinta de la mañana, hora del centro de México, la información verificada proviene directamente de Secretaría de Cultura Edomex, sin que existan datos adicionales confirmados sobre investigaciones en curso ni elementos que ameriten especulación. Para la audiencia de la región edomex, reiteramos que toda actualización será informada únicamente cuando exista confirmación documental de las autoridades competentes. Acompañamos con respeto a familiares, colegas y a la comunidad afectada, evitando cualquier adjetivo innecesario, rumor o detalle gráfico. Recordamos que el expediente editorial de esta edición conserva la referencia exacta de consulta y la fecha de publicación del documento oficial para transparencia total ante nuestra audiencia. Gracias, Gatalina. En complemento estricto a esta cobertura de servicio público para la fecha 2026-12-28, revisamos únicamente la información oficial y verificable disponible para la población de edomex. A partir de lo reportado por Secretaría de Cultura Edomex respecto a Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), recordamos a quienes transitan o realizan actividades en la zona mantener atención exclusiva a los canales institucionales de comunicación y a los avisos verificados de protección civil, movilidad y servicios comunitarios. En el bloque informativo de hoy evitamos cualquier comentario festivo o muletilla en respeto a esta nota luctuosa. Asimismo, dejamos constancia de que cualquier dato aún pendiente de confirmación por parte de Secretaría de Cultura Edomex se mantendrá marcado como información en desarrollo hasta recibir una nueva actualización verificada. En los siguientes segmentos continuaremos con el reporte regional, el análisis económico y la verificación de fuentes, manteniendo el rigor documental que guía cada emisión de El Michinoticiero. Seguimos con el desarrollo puntual de la agenda informativa confirmada para hoy. Antes de pasar al siguiente bloque, reiteramos los puntos confirmados hasta el cierre editorial de este segmento 1: el titular documentado por Secretaría de Cultura Edomex señala que Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), y el resumen oficial indica que La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario.. Ningún dato adicional fuera de las fuentes registradas ha sido incorporado a este guion. Agradecemos a nuestra audiencia por acompañarnos con atención y respeto; damos paso ahora a la cobertura urbana y de servicios en el siguiente segmento del noticiero.",
+      "dialogue": [
+        {
+          "text": "Buenos días. Iniciamos la edición del 2026-12-28 de El Michinoticiero con una información verificada que abordamos con sobriedad y respeto editorial. De acuerdo con el comunicado oficial difundido por Secretaría de Cultura Edomex, se confirmó el siguiente hecho: Fallece cronista cultural de Toluca tras accidente vial (2026-12-28). La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario. En este espacio mantenemos el compromiso de distinguir con precisión los hechos confirmados de cualquier versión no comprobada. Hasta el corte de las cuatro treinta de la mañana, hora del centro de México, la información verificada proviene directamente de Secretaría de Cultura Edomex, sin que existan datos adicionales confirmados sobre investigaciones en curso ni elementos que ameriten especulación. Para la audiencia de la región edomex, reiteramos que toda actualización será informada únicamente cuando exista confirmación documental de las autoridades competentes. Acompañamos con respeto a familiares, colegas y a la comunidad afectada, evitando cualquier adjetivo innecesario, rumor o detalle gráfico. Recordamos que el expediente editorial de esta edición conserva la referencia exacta de consulta y la fecha de publicación del documento oficial para transparencia total ante nuestra audiencia.",
+          "character": "anchor_01"
+        },
+        {
+          "text": "Gracias, Gatalina. En complemento estricto a esta cobertura de servicio público para la fecha 2026-12-28, revisamos únicamente la información oficial y verificable disponible para la población de edomex. A partir de lo reportado por Secretaría de Cultura Edomex respecto a Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), recordamos a quienes transitan o realizan actividades en la zona mantener atención exclusiva a los canales institucionales de comunicación y a los avisos verificados de protección civil, movilidad y servicios comunitarios. En el bloque informativo de hoy evitamos cualquier comentario festivo o muletilla en respeto a esta nota luctuosa. Asimismo, dejamos constancia de que cualquier dato aún pendiente de confirmación por parte de Secretaría de Cultura Edomex se mantendrá marcado como información en desarrollo hasta recibir una nueva actualización verificada. En los siguientes segmentos continuaremos con el reporte regional, el análisis económico y la verificación de fuentes, manteniendo el rigor documental que guía cada emisión de El Michinoticiero. Seguimos con el desarrollo puntual de la agenda informativa confirmada para hoy.",
+          "character": "anchor_02"
+        },
+        {
+          "text": "Antes de pasar al siguiente bloque, reiteramos los puntos confirmados hasta el cierre editorial de este segmento 1: el titular documentado por Secretaría de Cultura Edomex señala que Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), y el resumen oficial indica que La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario.. Ningún dato adicional fuera de las fuentes registradas ha sido incorporado a este guion. Agradecemos a nuestra audiencia por acompañarnos con atención y respeto; damos paso ahora a la cobertura urbana y de servicios en el siguiente segmento del noticiero.",
+          "character": "anchor_01"
+        }
+      ],
+      "source_news_ids": [
+        "caeabb1a-277d-41c7-b5c2-7ca04e5aa85b"
+      ],
+      "created_at": "2026-12-26T20:56:38.630852+00:00"
+    },
+    {
+      "id": "3baf1fae-c00d-4f3c-85de-6ce885021b8f",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "segment_number": 2,
+      "title": "Cobertura regional y reporte en calle",
+      "primary_character": "reporter_01",
+      "characters": [
+        "reporter_01",
+        "reporter_02"
+      ],
+      "tone": "cercano",
+      "is_tragic": false,
+      "duration_seconds": 180,
+      "text": "Entramos al segmento 2 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en cobertura en calle y movilidad regional. La nota verificada que analizamos corresponde a la región edomex y está respaldada directamente por Gobierno del Estado de México y El Universal: Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Gobierno del Estado de México. Así es, y complementando desde agenda comunitaria y seguimiento urbano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Gobierno del Estado de México difunde un anuncio como Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en edomex. Retomando exclusivamente lo documentado en Gobierno del Estado de México y El Universal, sabemos que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial. Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 2, recapitulamos los datos confirmados: la fuente Gobierno del Estado de México documentó que Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), precisando que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en edomex conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial. Para concluir este bloque 2 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Gobierno del Estado de México y El Universal en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+      "dialogue": [
+        {
+          "text": "Entramos al segmento 2 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en cobertura en calle y movilidad regional. La nota verificada que analizamos corresponde a la región edomex y está respaldada directamente por Gobierno del Estado de México y El Universal: Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Gobierno del Estado de México.",
+          "character": "reporter_01"
+        },
+        {
+          "text": "Así es, y complementando desde agenda comunitaria y seguimiento urbano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Gobierno del Estado de México difunde un anuncio como Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en edomex. Retomando exclusivamente lo documentado en Gobierno del Estado de México y El Universal, sabemos que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial.",
+          "character": "reporter_02"
+        },
+        {
+          "text": "Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 2, recapitulamos los datos confirmados: la fuente Gobierno del Estado de México documentó que Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), precisando que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en edomex conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial.",
+          "character": "reporter_01"
+        },
+        {
+          "text": "Para concluir este bloque 2 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Gobierno del Estado de México y El Universal en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+          "character": "reporter_02"
+        }
+      ],
+      "source_news_ids": [
+        "b19b1138-fed2-4e64-8e15-0c0884a93daa"
+      ],
+      "created_at": "2026-12-26T20:56:38.713174+00:00"
+    },
+    {
+      "id": "ff116f2c-1348-443e-8918-a01a73137173",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "segment_number": 3,
+      "title": "Contexto nacional y análisis",
+      "primary_character": "analyst_01",
+      "characters": [
+        "analyst_01",
+        "comic_01"
+      ],
+      "tone": "analitico",
+      "is_tragic": false,
+      "duration_seconds": 180,
+      "text": "Entramos al segmento 3 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en análisis económico e institucional. La nota verificada que analizamos corresponde a la región cdmx y está respaldada directamente por Metro CDMX: Metro CDMX amplía horario por operativo invernal (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Metro CDMX. Así es, y complementando desde conversación pública e impacto cotidiano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Metro CDMX difunde un anuncio como Metro CDMX amplía horario por operativo invernal (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en cdmx. Retomando exclusivamente lo documentado en Metro CDMX, sabemos que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial. Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 3, recapitulamos los datos confirmados: la fuente Metro CDMX documentó que Metro CDMX amplía horario por operativo invernal (2026-12-28), precisando que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en cdmx conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial. Para concluir este bloque 3 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Metro CDMX en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+      "dialogue": [
+        {
+          "text": "Entramos al segmento 3 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en análisis económico e institucional. La nota verificada que analizamos corresponde a la región cdmx y está respaldada directamente por Metro CDMX: Metro CDMX amplía horario por operativo invernal (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Metro CDMX.",
+          "character": "analyst_01"
+        },
+        {
+          "text": "Así es, y complementando desde conversación pública e impacto cotidiano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Metro CDMX difunde un anuncio como Metro CDMX amplía horario por operativo invernal (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en cdmx. Retomando exclusivamente lo documentado en Metro CDMX, sabemos que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial.",
+          "character": "comic_01"
+        },
+        {
+          "text": "Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 3, recapitulamos los datos confirmados: la fuente Metro CDMX documentó que Metro CDMX amplía horario por operativo invernal (2026-12-28), precisando que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en cdmx conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial.",
+          "character": "analyst_01"
+        },
+        {
+          "text": "Para concluir este bloque 3 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Metro CDMX en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+          "character": "comic_01"
+        }
+      ],
+      "source_news_ids": [
+        "58a09116-28fe-4d61-b75b-189e6b1c65af"
+      ],
+      "created_at": "2026-12-26T20:56:38.753393+00:00"
+    },
+    {
+      "id": "7047dd59-bf30-47ad-b252-bc5576094368",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "segment_number": 4,
+      "title": "Vida local y comunidad",
+      "primary_character": "guest_01",
+      "characters": [
+        "guest_01"
+      ],
+      "tone": "cercano",
+      "is_tragic": false,
+      "duration_seconds": 180,
+      "text": "Continuamos en el segmento 4 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de vida comunitaria y servicios regionales. La información verificada que encabeza este espacio proviene de Banco de México y corresponde a la cobertura de national: Banxico publica indicadores trimestrales de inflación en México (2026-12-28). De acuerdo con el reporte documentado, El banco central difundió la actualización de precios y expectativas económicas. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Banco de México, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad. En una segunda lectura editorial sobre Banxico publica indicadores trimestrales de inflación en México (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Banco de México: El banco central difundió la actualización de precios y expectativas económicas. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en national, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades. Para cerrar este segmento 4, resumimos los puntos clave verificados para hoy 2026-12-28: Banxico publica indicadores trimestrales de inflación en México (2026-12-28), respaldado por Banco de México, con el detalle central de que El banco central difundió la actualización de precios y expectativas económicas. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+      "dialogue": [
+        {
+          "text": "Continuamos en el segmento 4 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de vida comunitaria y servicios regionales. La información verificada que encabeza este espacio proviene de Banco de México y corresponde a la cobertura de national: Banxico publica indicadores trimestrales de inflación en México (2026-12-28). De acuerdo con el reporte documentado, El banco central difundió la actualización de precios y expectativas económicas. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Banco de México, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad.",
+          "character": "guest_01"
+        },
+        {
+          "text": "En una segunda lectura editorial sobre Banxico publica indicadores trimestrales de inflación en México (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Banco de México: El banco central difundió la actualización de precios y expectativas económicas. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en national, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades.",
+          "character": "guest_01"
+        },
+        {
+          "text": "Para cerrar este segmento 4, resumimos los puntos clave verificados para hoy 2026-12-28: Banxico publica indicadores trimestrales de inflación en México (2026-12-28), respaldado por Banco de México, con el detalle central de que El banco central difundió la actualización de precios y expectativas económicas. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+          "character": "guest_01"
+        }
+      ],
+      "source_news_ids": [
+        "d9fbaf6e-5592-40b9-8e47-eb558328cf35"
+      ],
+      "created_at": "2026-12-26T20:56:38.79116+00:00"
+    },
+    {
+      "id": "f7c6b79b-511f-4380-a8c4-1e237e7bcf63",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "segment_number": 5,
+      "title": "Verificación y cierre editorial",
+      "primary_character": "narrator_01",
+      "characters": [
+        "narrator_01"
+      ],
+      "tone": "informativo",
+      "is_tragic": false,
+      "duration_seconds": 180,
+      "text": "Continuamos en el segmento 5 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de verificación documental y cierre editorial. La información verificada que encabeza este espacio proviene de Gobierno de Querétaro y corresponde a la cobertura de queretaro: Feria artesanal comunitaria en Querétaro (2026-12-28). De acuerdo con el reporte documentado, Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Gobierno de Querétaro, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad. En una segunda lectura editorial sobre Feria artesanal comunitaria en Querétaro (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Gobierno de Querétaro: Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en queretaro, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades. Para cerrar este segmento 5, resumimos los puntos clave verificados para hoy 2026-12-28: Feria artesanal comunitaria en Querétaro (2026-12-28), respaldado por Gobierno de Querétaro, con el detalle central de que Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+      "dialogue": [
+        {
+          "text": "Continuamos en el segmento 5 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de verificación documental y cierre editorial. La información verificada que encabeza este espacio proviene de Gobierno de Querétaro y corresponde a la cobertura de queretaro: Feria artesanal comunitaria en Querétaro (2026-12-28). De acuerdo con el reporte documentado, Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Gobierno de Querétaro, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad.",
+          "character": "narrator_01"
+        },
+        {
+          "text": "En una segunda lectura editorial sobre Feria artesanal comunitaria en Querétaro (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Gobierno de Querétaro: Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en queretaro, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades.",
+          "character": "narrator_01"
+        },
+        {
+          "text": "Para cerrar este segmento 5, resumimos los puntos clave verificados para hoy 2026-12-28: Feria artesanal comunitaria en Querétaro (2026-12-28), respaldado por Gobierno de Querétaro, con el detalle central de que Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+          "character": "narrator_01"
+        }
+      ],
+      "source_news_ids": [
+        "7476708f-f9ec-40eb-b304-52ae762695e6"
+      ],
+      "created_at": "2026-12-26T20:56:38.828081+00:00"
+    }
+  ],
+  "currentSegments": [
+    {
+      "id": "ea16b3b8-cf72-4e33-8669-863bb9547b73",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "segment_number": 1,
+      "title": "Apertura y nota luctuosa verificada",
+      "primary_character": "anchor_01",
+      "characters": [
+        "anchor_01",
+        "anchor_02"
+      ],
+      "tone": "sobrio",
+      "is_tragic": true,
+      "duration_seconds": 180,
+      "text": "Buenos días. Iniciamos la edición del 2026-12-28 de El Michinoticiero con una información verificada que abordamos con sobriedad y respeto editorial. De acuerdo con el comunicado oficial difundido por Secretaría de Cultura Edomex, se confirmó el siguiente hecho: Fallece cronista cultural de Toluca tras accidente vial (2026-12-28). La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario. En este espacio mantenemos el compromiso de distinguir con precisión los hechos confirmados de cualquier versión no comprobada. Hasta el corte de las cuatro treinta de la mañana, hora del centro de México, la información verificada proviene directamente de Secretaría de Cultura Edomex, sin que existan datos adicionales confirmados sobre investigaciones en curso ni elementos que ameriten especulación. Para la audiencia de la región edomex, reiteramos que toda actualización será informada únicamente cuando exista confirmación documental de las autoridades competentes. Acompañamos con respeto a familiares, colegas y a la comunidad afectada, evitando cualquier adjetivo innecesario, rumor o detalle gráfico. Recordamos que el expediente editorial de esta edición conserva la referencia exacta de consulta y la fecha de publicación del documento oficial para transparencia total ante nuestra audiencia. Gracias, Gatalina. En complemento estricto a esta cobertura de servicio público para la fecha 2026-12-28, revisamos únicamente la información oficial y verificable disponible para la población de edomex. A partir de lo reportado por Secretaría de Cultura Edomex respecto a Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), recordamos a quienes transitan o realizan actividades en la zona mantener atención exclusiva a los canales institucionales de comunicación y a los avisos verificados de protección civil, movilidad y servicios comunitarios. En el bloque informativo de hoy evitamos cualquier comentario festivo o muletilla en respeto a esta nota luctuosa. Asimismo, dejamos constancia de que cualquier dato aún pendiente de confirmación por parte de Secretaría de Cultura Edomex se mantendrá marcado como información en desarrollo hasta recibir una nueva actualización verificada. En los siguientes segmentos continuaremos con el reporte regional, el análisis económico y la verificación de fuentes, manteniendo el rigor documental que guía cada emisión de El Michinoticiero. Seguimos con el desarrollo puntual de la agenda informativa confirmada para hoy. Antes de pasar al siguiente bloque, reiteramos los puntos confirmados hasta el cierre editorial de este segmento 1: el titular documentado por Secretaría de Cultura Edomex señala que Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), y el resumen oficial indica que La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario.. Ningún dato adicional fuera de las fuentes registradas ha sido incorporado a este guion. Agradecemos a nuestra audiencia por acompañarnos con atención y respeto; damos paso ahora a la cobertura urbana y de servicios en el siguiente segmento del noticiero.",
+      "dialogue": [
+        {
+          "text": "Buenos días. Iniciamos la edición del 2026-12-28 de El Michinoticiero con una información verificada que abordamos con sobriedad y respeto editorial. De acuerdo con el comunicado oficial difundido por Secretaría de Cultura Edomex, se confirmó el siguiente hecho: Fallece cronista cultural de Toluca tras accidente vial (2026-12-28). La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario. En este espacio mantenemos el compromiso de distinguir con precisión los hechos confirmados de cualquier versión no comprobada. Hasta el corte de las cuatro treinta de la mañana, hora del centro de México, la información verificada proviene directamente de Secretaría de Cultura Edomex, sin que existan datos adicionales confirmados sobre investigaciones en curso ni elementos que ameriten especulación. Para la audiencia de la región edomex, reiteramos que toda actualización será informada únicamente cuando exista confirmación documental de las autoridades competentes. Acompañamos con respeto a familiares, colegas y a la comunidad afectada, evitando cualquier adjetivo innecesario, rumor o detalle gráfico. Recordamos que el expediente editorial de esta edición conserva la referencia exacta de consulta y la fecha de publicación del documento oficial para transparencia total ante nuestra audiencia.",
+          "character": "anchor_01"
+        },
+        {
+          "text": "Gracias, Gatalina. En complemento estricto a esta cobertura de servicio público para la fecha 2026-12-28, revisamos únicamente la información oficial y verificable disponible para la población de edomex. A partir de lo reportado por Secretaría de Cultura Edomex respecto a Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), recordamos a quienes transitan o realizan actividades en la zona mantener atención exclusiva a los canales institucionales de comunicación y a los avisos verificados de protección civil, movilidad y servicios comunitarios. En el bloque informativo de hoy evitamos cualquier comentario festivo o muletilla en respeto a esta nota luctuosa. Asimismo, dejamos constancia de que cualquier dato aún pendiente de confirmación por parte de Secretaría de Cultura Edomex se mantendrá marcado como información en desarrollo hasta recibir una nueva actualización verificada. En los siguientes segmentos continuaremos con el reporte regional, el análisis económico y la verificación de fuentes, manteniendo el rigor documental que guía cada emisión de El Michinoticiero. Seguimos con el desarrollo puntual de la agenda informativa confirmada para hoy.",
+          "character": "anchor_02"
+        },
+        {
+          "text": "Antes de pasar al siguiente bloque, reiteramos los puntos confirmados hasta el cierre editorial de este segmento 1: el titular documentado por Secretaría de Cultura Edomex señala que Fallece cronista cultural de Toluca tras accidente vial (2026-12-28), y el resumen oficial indica que La Secretaría de Cultura del Estado de México confirmó el deceso y decretó luto comunitario.. Ningún dato adicional fuera de las fuentes registradas ha sido incorporado a este guion. Agradecemos a nuestra audiencia por acompañarnos con atención y respeto; damos paso ahora a la cobertura urbana y de servicios en el siguiente segmento del noticiero.",
+          "character": "anchor_01"
+        }
+      ],
+      "source_news_ids": [
+        "caeabb1a-277d-41c7-b5c2-7ca04e5aa85b"
+      ],
+      "created_at": "2026-12-26T20:56:38.630852+00:00"
+    },
+    {
+      "id": "3baf1fae-c00d-4f3c-85de-6ce885021b8f",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "segment_number": 2,
+      "title": "Cobertura regional y reporte en calle",
+      "primary_character": "reporter_01",
+      "characters": [
+        "reporter_01",
+        "reporter_02"
+      ],
+      "tone": "cercano",
+      "is_tragic": false,
+      "duration_seconds": 180,
+      "text": "Entramos al segmento 2 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en cobertura en calle y movilidad regional. La nota verificada que analizamos corresponde a la región edomex y está respaldada directamente por Gobierno del Estado de México y El Universal: Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Gobierno del Estado de México. Así es, y complementando desde agenda comunitaria y seguimiento urbano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Gobierno del Estado de México difunde un anuncio como Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en edomex. Retomando exclusivamente lo documentado en Gobierno del Estado de México y El Universal, sabemos que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial. Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 2, recapitulamos los datos confirmados: la fuente Gobierno del Estado de México documentó que Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), precisando que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en edomex conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial. Para concluir este bloque 2 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Gobierno del Estado de México y El Universal en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+      "dialogue": [
+        {
+          "text": "Entramos al segmento 2 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en cobertura en calle y movilidad regional. La nota verificada que analizamos corresponde a la región edomex y está respaldada directamente por Gobierno del Estado de México y El Universal: Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Gobierno del Estado de México.",
+          "character": "reporter_01"
+        },
+        {
+          "text": "Así es, y complementando desde agenda comunitaria y seguimiento urbano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Gobierno del Estado de México difunde un anuncio como Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en edomex. Retomando exclusivamente lo documentado en Gobierno del Estado de México y El Universal, sabemos que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial.",
+          "character": "reporter_02"
+        },
+        {
+          "text": "Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 2, recapitulamos los datos confirmados: la fuente Gobierno del Estado de México documentó que Obras de movilidad en San Mateo Atenco y Toluca (2026-12-28), precisando que Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en edomex conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial.",
+          "character": "reporter_01"
+        },
+        {
+          "text": "Para concluir este bloque 2 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Gobierno del Estado de México y El Universal en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+          "character": "reporter_02"
+        }
+      ],
+      "source_news_ids": [
+        "b19b1138-fed2-4e64-8e15-0c0884a93daa"
+      ],
+      "created_at": "2026-12-26T20:56:38.713174+00:00"
+    },
+    {
+      "id": "ff116f2c-1348-443e-8918-a01a73137173",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "segment_number": 3,
+      "title": "Contexto nacional y análisis",
+      "primary_character": "analyst_01",
+      "characters": [
+        "analyst_01",
+        "comic_01"
+      ],
+      "tone": "analitico",
+      "is_tragic": false,
+      "duration_seconds": 180,
+      "text": "Entramos al segmento 3 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en análisis económico e institucional. La nota verificada que analizamos corresponde a la región cdmx y está respaldada directamente por Metro CDMX: Metro CDMX amplía horario por operativo invernal (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Metro CDMX. Así es, y complementando desde conversación pública e impacto cotidiano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Metro CDMX difunde un anuncio como Metro CDMX amplía horario por operativo invernal (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en cdmx. Retomando exclusivamente lo documentado en Metro CDMX, sabemos que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial. Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 3, recapitulamos los datos confirmados: la fuente Metro CDMX documentó que Metro CDMX amplía horario por operativo invernal (2026-12-28), precisando que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en cdmx conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial. Para concluir este bloque 3 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Metro CDMX en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+      "dialogue": [
+        {
+          "text": "Entramos al segmento 3 de El Michinoticiero en esta edición del 2026-12-28, enfocándonos en análisis económico e institucional. La nota verificada que analizamos corresponde a la región cdmx y está respaldada directamente por Metro CDMX: Metro CDMX amplía horario por operativo invernal (2026-12-28). De acuerdo con la información oficial consultada para este corte editorial, El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Lo relevante de este reporte es que ofrece información concreta y verificable para la ciudadanía, separando los hechos comprobados de cualquier especulación en redes sociales. En nuestro expediente de fuentes quedó registrada la fecha de publicación y el acceso íntegro al documento de Metro CDMX.",
+          "character": "analyst_01"
+        },
+        {
+          "text": "Así es, y complementando desde conversación pública e impacto cotidiano, vale la pena subrayar el alcance práctico que tiene esta actualización para nuestra audiencia del 2026-12-28. Cuando Metro CDMX difunde un anuncio como Metro CDMX amplía horario por operativo invernal (2026-12-28), el impacto cotidiano se refleja en la organización de traslados, tiempos de atención y seguimiento de servicios en cdmx. Retomando exclusivamente lo documentado en Metro CDMX, sabemos que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Mantenernos estrictamente apegados a esa evidencia nos permite explicar el contexto con claridad, sin rellenar tiempo ni atribuir declaraciones que no consten en el registro oficial.",
+          "character": "comic_01"
+        },
+        {
+          "text": "Exactamente. Y para quienes se incorporan en este momento a la transmisión del segmento 3, recapitulamos los datos confirmados: la fuente Metro CDMX documentó que Metro CDMX amplía horario por operativo invernal (2026-12-28), precisando que El Sistema de Transporte Colectivo informó horarios y estaciones en Ciudad de México. Todo dato que aún no haya sido confirmado por instancias oficiales permanece fuera del bloque factual y se marca como seguimiento pendiente. De esta manera, la cobertura en cdmx conserva utilidad pública, precisión documental y trazabilidad completa en nuestro sistema editorial.",
+          "character": "analyst_01"
+        },
+        {
+          "text": "Para concluir este bloque 3 antes de pasar al siguiente segmento de la escaleta, recordamos a la audiencia consultar únicamente los canales verificados de Metro CDMX en caso de requerir actualizaciones durante el transcurso del día 2026-12-28. Con estos datos confirmados cerramos la intervención y devolvemos la señal al estudio central de El Michinoticiero para continuar con la agenda verificada de hoy.",
+          "character": "comic_01"
+        }
+      ],
+      "source_news_ids": [
+        "58a09116-28fe-4d61-b75b-189e6b1c65af"
+      ],
+      "created_at": "2026-12-26T20:56:38.753393+00:00"
+    },
+    {
+      "id": "7047dd59-bf30-47ad-b252-bc5576094368",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "segment_number": 4,
+      "title": "Vida local y comunidad",
+      "primary_character": "guest_01",
+      "characters": [
+        "guest_01"
+      ],
+      "tone": "cercano",
+      "is_tragic": false,
+      "duration_seconds": 180,
+      "text": "Continuamos en el segmento 4 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de vida comunitaria y servicios regionales. La información verificada que encabeza este espacio proviene de Banco de México y corresponde a la cobertura de national: Banxico publica indicadores trimestrales de inflación en México (2026-12-28). De acuerdo con el reporte documentado, El banco central difundió la actualización de precios y expectativas económicas. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Banco de México, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad. En una segunda lectura editorial sobre Banxico publica indicadores trimestrales de inflación en México (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Banco de México: El banco central difundió la actualización de precios y expectativas económicas. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en national, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades. Para cerrar este segmento 4, resumimos los puntos clave verificados para hoy 2026-12-28: Banxico publica indicadores trimestrales de inflación en México (2026-12-28), respaldado por Banco de México, con el detalle central de que El banco central difundió la actualización de precios y expectativas económicas. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+      "dialogue": [
+        {
+          "text": "Continuamos en el segmento 4 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de vida comunitaria y servicios regionales. La información verificada que encabeza este espacio proviene de Banco de México y corresponde a la cobertura de national: Banxico publica indicadores trimestrales de inflación en México (2026-12-28). De acuerdo con el reporte documentado, El banco central difundió la actualización de precios y expectativas económicas. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Banco de México, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad.",
+          "character": "guest_01"
+        },
+        {
+          "text": "En una segunda lectura editorial sobre Banxico publica indicadores trimestrales de inflación en México (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Banco de México: El banco central difundió la actualización de precios y expectativas económicas. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en national, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades.",
+          "character": "guest_01"
+        },
+        {
+          "text": "Para cerrar este segmento 4, resumimos los puntos clave verificados para hoy 2026-12-28: Banxico publica indicadores trimestrales de inflación en México (2026-12-28), respaldado por Banco de México, con el detalle central de que El banco central difundió la actualización de precios y expectativas económicas. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+          "character": "guest_01"
+        }
+      ],
+      "source_news_ids": [
+        "d9fbaf6e-5592-40b9-8e47-eb558328cf35"
+      ],
+      "created_at": "2026-12-26T20:56:38.79116+00:00"
+    },
+    {
+      "id": "f7c6b79b-511f-4380-a8c4-1e237e7bcf63",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "segment_number": 5,
+      "title": "Verificación y cierre editorial",
+      "primary_character": "narrator_01",
+      "characters": [
+        "narrator_01"
+      ],
+      "tone": "informativo",
+      "is_tragic": false,
+      "duration_seconds": 180,
+      "text": "Continuamos en el segmento 5 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de verificación documental y cierre editorial. La información verificada que encabeza este espacio proviene de Gobierno de Querétaro y corresponde a la cobertura de queretaro: Feria artesanal comunitaria en Querétaro (2026-12-28). De acuerdo con el reporte documentado, Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Gobierno de Querétaro, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad. En una segunda lectura editorial sobre Feria artesanal comunitaria en Querétaro (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Gobierno de Querétaro: Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en queretaro, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades. Para cerrar este segmento 5, resumimos los puntos clave verificados para hoy 2026-12-28: Feria artesanal comunitaria en Querétaro (2026-12-28), respaldado por Gobierno de Querétaro, con el detalle central de que Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+      "dialogue": [
+        {
+          "text": "Continuamos en el segmento 5 de El Michinoticiero correspondiente al 2026-12-28, desde la perspectiva de verificación documental y cierre editorial. La información verificada que encabeza este espacio proviene de Gobierno de Querétaro y corresponde a la cobertura de queretaro: Feria artesanal comunitaria en Querétaro (2026-12-28). De acuerdo con el reporte documentado, Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Para entender el alcance real de esta información sin añadir datos no confirmados, es importante revisar qué establece exactamente la fuente primaria consultada antes del corte editorial de la madrugada. En primer lugar, se trata de un hecho confirmado y atribuible a Gobierno de Querétaro, con fecha de publicación verificable y registro íntegro en nuestro expediente de fuentes. Para la audiencia que sigue el noticiero desde el Estado de México, la Ciudad de México y Querétaro, este tipo de actualizaciones resultan relevantes porque impactan directamente la planeación diaria, el acceso a servicios públicos y la toma de decisiones informadas en comunidad.",
+          "character": "narrator_01"
+        },
+        {
+          "text": "En una segunda lectura editorial sobre Feria artesanal comunitaria en Querétaro (2026-12-28), conviene separar con claridad lo que constituye un hecho confirmado de lo que corresponde a contexto o seguimiento institucional. Lo confirmado hasta este momento es lo informado oficialmente por Gobierno de Querétaro: Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. No existen elementos adicionales sin verificar que debamos incorporar ni cifras proyectadas fuera del documento de origen. Cuando una noticia tiene impacto comunitario o regional en queretaro, la responsabilidad periodística consiste en ofrecer claridad sobre horarios, alcances y canales oficiales donde las personas pueden consultar actualizaciones posteriores. Por esa razón, en esta edición dejamos vinculada cada afirmación factual con su identificador de fuente dentro del expediente del episodio, de modo que tanto el equipo de guardia como la audiencia puedan auditar el origen de cada dato sin ambigüedades.",
+          "character": "narrator_01"
+        },
+        {
+          "text": "Para cerrar este segmento 5, resumimos los puntos clave verificados para hoy 2026-12-28: Feria artesanal comunitaria en Querétaro (2026-12-28), respaldado por Gobierno de Querétaro, con el detalle central de que Productores locales de Corregidora y Querétaro abrieron programa cultural y de servicios. Si a lo largo de la jornada las instancias responsables publican ampliaciones o ajustes operativos, serán incorporados en el seguimiento de la siguiente edición una vez que pasen por verificación documental. Seguimos avanzando en la escaleta de El Michinoticiero con información confirmada y transparente para toda nuestra comunidad.",
+          "character": "narrator_01"
+        }
+      ],
+      "source_news_ids": [
+        "7476708f-f9ec-40eb-b304-52ae762695e6"
+      ],
+      "created_at": "2026-12-26T20:56:38.828081+00:00"
+    }
+  ],
+  "claims": [
+    {
+      "id": "18bd0c90-8a33-46c6-bc88-276852bbc17b",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "segment_id": "ea16b3b8-cf72-4e33-8669-863bb9547b73",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "claim_order": 1,
+      "claim_type": "fact",
+      "claim_text": "Fallece cronista cultural de Toluca tras accidente vial (2026-12-28)",
+      "character_key": "anchor_01",
+      "source_refs": [
+        {
+          "url": "https://cultura.edomex.gob.mx/comunicado-luto-2026-12-28",
+          "domain": "cultura.edomex.gob.mx",
+          "newsId": "news_daa30c7157cb",
+          "sourceId": "src_490f39fae6fb",
+          "publisher": "Secretaría de Cultura Edomex",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "caeabb1a-277d-41c7-b5c2-7ca04e5aa85b",
+          "sourceType": "primary",
+          "publishedAt": "2026-12-28T07:30:00.000Z"
+        }
+      ],
+      "created_at": "2026-12-26T20:56:38.659402+00:00"
+    },
+    {
+      "id": "690d73d4-4a28-4162-8d86-99800e113770",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "segment_id": "3baf1fae-c00d-4f3c-85de-6ce885021b8f",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "claim_order": 1,
+      "claim_type": "fact",
+      "claim_text": "Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca.",
+      "character_key": "reporter_01",
+      "source_refs": [
+        {
+          "url": "https://edomex.gob.mx/noticias/movilidad-toluca-2026-12-28",
+          "domain": "edomex.gob.mx",
+          "newsId": "news_a67f57da65f1",
+          "sourceId": "src_22bb01a1dc5a",
+          "publisher": "Gobierno del Estado de México",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "b19b1138-fed2-4e64-8e15-0c0884a93daa",
+          "sourceType": "primary",
+          "publishedAt": "2026-12-28T08:00:00.000Z"
+        },
+        {
+          "url": "https://eluniversal.com.mx/edomex/movilidad-2026-12-28",
+          "domain": "eluniversal.com.mx",
+          "newsId": "news_a67f57da65f1",
+          "sourceId": "src_322b0b95b0c0",
+          "publisher": "El Universal",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "b19b1138-fed2-4e64-8e15-0c0884a93daa",
+          "sourceType": "independent_secondary",
+          "publishedAt": "2026-12-28T08:15:00.000Z"
+        }
+      ],
+      "created_at": "2026-12-26T20:56:38.732933+00:00"
+    },
+    {
+      "id": "a85e15fa-da80-4e71-92cc-96e547caa8ab",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "segment_id": "ff116f2c-1348-443e-8918-a01a73137173",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "claim_order": 1,
+      "claim_type": "statement",
+      "claim_text": "Metro CDMX amplía horario por operativo invernal (2026-12-28)",
+      "character_key": "analyst_01",
+      "source_refs": [
+        {
+          "url": "https://metro.cdmx.gob.mx/comunicados/operativo-2026-12-28",
+          "domain": "metro.cdmx.gob.mx",
+          "newsId": "news_af47427c4c89",
+          "sourceId": "src_4087e002ebcd",
+          "publisher": "Metro CDMX",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "58a09116-28fe-4d61-b75b-189e6b1c65af",
+          "sourceType": "primary",
+          "publishedAt": "2026-12-28T07:45:00.000Z"
+        }
+      ],
+      "created_at": "2026-12-26T20:56:38.771803+00:00"
+    },
+    {
+      "id": "53748fd6-6826-4f85-be83-638d6a3663c6",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "segment_id": "7047dd59-bf30-47ad-b252-bc5576094368",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "claim_order": 1,
+      "claim_type": "fact",
+      "claim_text": "Banxico publica indicadores trimestrales de inflación en México (2026-12-28)",
+      "character_key": "guest_01",
+      "source_refs": [
+        {
+          "url": "https://banxico.org.mx/publicaciones/inflacion-2026-12-28",
+          "domain": "banxico.org.mx",
+          "newsId": "news_976176fcd0a6",
+          "sourceId": "src_3b668021130c",
+          "publisher": "Banco de México",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "d9fbaf6e-5592-40b9-8e47-eb558328cf35",
+          "sourceType": "primary",
+          "publishedAt": "2026-12-28T06:30:00.000Z"
+        }
+      ],
+      "created_at": "2026-12-26T20:56:38.809346+00:00"
+    },
+    {
+      "id": "86f73662-186b-4605-8bd4-1576b0ebb146",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "segment_id": "f7c6b79b-511f-4380-a8c4-1e237e7bcf63",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "claim_order": 1,
+      "claim_type": "fact",
+      "claim_text": "Feria artesanal comunitaria en Querétaro (2026-12-28)",
+      "character_key": "narrator_01",
+      "source_refs": [
+        {
+          "url": "https://queretaro.gob.mx/cultura/feria-2026-12-28",
+          "domain": "queretaro.gob.mx",
+          "newsId": "news_80966f21318d",
+          "sourceId": "src_192772f56958",
+          "publisher": "Gobierno de Querétaro",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "7476708f-f9ec-40eb-b304-52ae762695e6",
+          "sourceType": "primary",
+          "publishedAt": "2026-12-28T07:00:00.000Z"
+        }
+      ],
+      "created_at": "2026-12-26T20:56:38.845864+00:00"
+    }
+  ],
+  "currentClaims": [
+    {
+      "id": "18bd0c90-8a33-46c6-bc88-276852bbc17b",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "segment_id": "ea16b3b8-cf72-4e33-8669-863bb9547b73",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "claim_order": 1,
+      "claim_type": "fact",
+      "claim_text": "Fallece cronista cultural de Toluca tras accidente vial (2026-12-28)",
+      "character_key": "anchor_01",
+      "source_refs": [
+        {
+          "url": "https://cultura.edomex.gob.mx/comunicado-luto-2026-12-28",
+          "domain": "cultura.edomex.gob.mx",
+          "newsId": "news_daa30c7157cb",
+          "sourceId": "src_490f39fae6fb",
+          "publisher": "Secretaría de Cultura Edomex",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "caeabb1a-277d-41c7-b5c2-7ca04e5aa85b",
+          "sourceType": "primary",
+          "publishedAt": "2026-12-28T07:30:00.000Z"
+        }
+      ],
+      "created_at": "2026-12-26T20:56:38.659402+00:00"
+    },
+    {
+      "id": "690d73d4-4a28-4162-8d86-99800e113770",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "segment_id": "3baf1fae-c00d-4f3c-85de-6ce885021b8f",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "claim_order": 1,
+      "claim_type": "fact",
+      "claim_text": "Autoridades del Estado de México publicaron el avance de obra y desvíos viales en el Valle de Toluca.",
+      "character_key": "reporter_01",
+      "source_refs": [
+        {
+          "url": "https://edomex.gob.mx/noticias/movilidad-toluca-2026-12-28",
+          "domain": "edomex.gob.mx",
+          "newsId": "news_a67f57da65f1",
+          "sourceId": "src_22bb01a1dc5a",
+          "publisher": "Gobierno del Estado de México",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "b19b1138-fed2-4e64-8e15-0c0884a93daa",
+          "sourceType": "primary",
+          "publishedAt": "2026-12-28T08:00:00.000Z"
+        },
+        {
+          "url": "https://eluniversal.com.mx/edomex/movilidad-2026-12-28",
+          "domain": "eluniversal.com.mx",
+          "newsId": "news_a67f57da65f1",
+          "sourceId": "src_322b0b95b0c0",
+          "publisher": "El Universal",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "b19b1138-fed2-4e64-8e15-0c0884a93daa",
+          "sourceType": "independent_secondary",
+          "publishedAt": "2026-12-28T08:15:00.000Z"
+        }
+      ],
+      "created_at": "2026-12-26T20:56:38.732933+00:00"
+    },
+    {
+      "id": "a85e15fa-da80-4e71-92cc-96e547caa8ab",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "segment_id": "ff116f2c-1348-443e-8918-a01a73137173",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "claim_order": 1,
+      "claim_type": "statement",
+      "claim_text": "Metro CDMX amplía horario por operativo invernal (2026-12-28)",
+      "character_key": "analyst_01",
+      "source_refs": [
+        {
+          "url": "https://metro.cdmx.gob.mx/comunicados/operativo-2026-12-28",
+          "domain": "metro.cdmx.gob.mx",
+          "newsId": "news_af47427c4c89",
+          "sourceId": "src_4087e002ebcd",
+          "publisher": "Metro CDMX",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "58a09116-28fe-4d61-b75b-189e6b1c65af",
+          "sourceType": "primary",
+          "publishedAt": "2026-12-28T07:45:00.000Z"
+        }
+      ],
+      "created_at": "2026-12-26T20:56:38.771803+00:00"
+    },
+    {
+      "id": "53748fd6-6826-4f85-be83-638d6a3663c6",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "segment_id": "7047dd59-bf30-47ad-b252-bc5576094368",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "claim_order": 1,
+      "claim_type": "fact",
+      "claim_text": "Banxico publica indicadores trimestrales de inflación en México (2026-12-28)",
+      "character_key": "guest_01",
+      "source_refs": [
+        {
+          "url": "https://banxico.org.mx/publicaciones/inflacion-2026-12-28",
+          "domain": "banxico.org.mx",
+          "newsId": "news_976176fcd0a6",
+          "sourceId": "src_3b668021130c",
+          "publisher": "Banco de México",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "d9fbaf6e-5592-40b9-8e47-eb558328cf35",
+          "sourceType": "primary",
+          "publishedAt": "2026-12-28T06:30:00.000Z"
+        }
+      ],
+      "created_at": "2026-12-26T20:56:38.809346+00:00"
+    },
+    {
+      "id": "86f73662-186b-4605-8bd4-1576b0ebb146",
+      "script_id": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+      "segment_id": "f7c6b79b-511f-4380-a8c4-1e237e7bcf63",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "claim_order": 1,
+      "claim_type": "fact",
+      "claim_text": "Feria artesanal comunitaria en Querétaro (2026-12-28)",
+      "character_key": "narrator_01",
+      "source_refs": [
+        {
+          "url": "https://queretaro.gob.mx/cultura/feria-2026-12-28",
+          "domain": "queretaro.gob.mx",
+          "newsId": "news_80966f21318d",
+          "sourceId": "src_192772f56958",
+          "publisher": "Gobierno de Querétaro",
+          "accessedAt": "2026-12-28T09:00:00.000Z",
+          "newsItemId": "7476708f-f9ec-40eb-b304-52ae762695e6",
+          "sourceType": "primary",
+          "publishedAt": "2026-12-28T07:00:00.000Z"
+        }
+      ],
+      "created_at": "2026-12-26T20:56:38.845864+00:00"
+    }
+  ],
+  "jobRuns": [
+    {
+      "id": "36b674e1-0a09-46db-bbc0-35a9ab8aca93",
+      "job_type": "editorial_research",
+      "idempotency_key": "editorial:research:2026-12-28",
+      "request_id": "392bbd46-05e4-4520-806f-540556ad67f2",
+      "status": "succeeded",
+      "attempt": 1,
+      "error_message": null,
+      "started_at": "2026-12-26T20:56:38.469181+00:00",
+      "finished_at": "2026-12-26T20:56:38.878+00:00"
+    },
+    {
+      "id": "6b204c29-0c8f-47e8-a4fa-6bd70f2092ed",
+      "job_type": "editorial_cutoff",
+      "idempotency_key": "editorial:cutoff:2026-12-28",
+      "request_id": "1eac5021-8634-40ff-9fe3-468f6c8b1acf",
+      "status": "succeeded",
+      "attempt": 1,
+      "error_message": null,
+      "started_at": "2026-12-26T20:56:38.953233+00:00",
+      "finished_at": "2026-12-26T20:56:39.021+00:00"
+    }
+  ],
+  "costLedger": [
+    {
+      "id": "03fcb7bf-4aeb-41c8-a237-62b20eb9b1a4",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "job_run_id": "36b674e1-0a09-46db-bbc0-35a9ab8aca93",
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "operation": "research_and_script",
+      "request_id": "392bbd46-05e4-4520-806f-540556ad67f2",
+      "idempotency_key": "editorial:research:2026-12-28:cost",
+      "input_units": 1106,
+      "output_units": 7669,
+      "estimated_cost": 0.004767,
+      "currency": "USD",
+      "metadata": {
+        "promptId": "P-01-04-editorial-script",
+        "elapsedMs": 415,
+        "inputHash": "c3cec8a9add4826e851de7441a2c44bf1b41a9cdb7943257334e661715eb71ff",
+        "claimCount": 5,
+        "outputHash": "dc651d6ed77027dec0251ad9d9bf3e64d9d005af85fe2e2e384e04e91d60c59e",
+        "episodeDate": "2026-12-28",
+        "segmentCount": 5,
+        "promptVersion": "script-v2",
+        "rejectedCount": 2,
+        "verifiedCount": 5
+      },
+      "created_at": "2026-12-26T20:56:38.469181+00:00"
+    },
+    {
+      "id": "59725329-2367-4729-bc8a-ebea601d1353",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "job_run_id": "6b204c29-0c8f-47e8-a4fa-6bd70f2092ed",
+      "provider": "worker",
+      "model": null,
+      "operation": "editorial_cutoff_0430",
+      "request_id": "1eac5021-8634-40ff-9fe3-468f6c8b1acf",
+      "idempotency_key": "editorial:cutoff:2026-12-28:cost",
+      "input_units": 0,
+      "output_units": 0,
+      "estimated_cost": 0,
+      "currency": "USD",
+      "metadata": {
+        "outcome": "auto_advanced_with_hold",
+        "elapsedMs": 72,
+        "episodeDate": "2026-12-28",
+        "finalStatus": "scripted",
+        "editorialHold": true
+      },
+      "created_at": "2026-12-26T20:56:38.953233+00:00"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "2e3286b2-1e2b-4bed-833b-77b2f042e14f",
+      "request_id": "392bbd46-05e4-4520-806f-540556ad67f2",
+      "actor_id": null,
+      "action": "editorial_research_completed",
+      "entity_type": "episode",
+      "entity_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "metadata": {
+        "jobRunId": "36b674e1-0a09-46db-bbc0-35a9ab8aca93",
+        "scriptId": "9ee0520f-c885-4ca2-a6c6-d66740f394bc",
+        "elapsedMs": 415,
+        "episodeDate": "2026-12-28",
+        "hasMourning": true,
+        "selectionId": "c25b7949-4c75-4909-9fd5-bbc000253484",
+        "rejectedCount": 2,
+        "scriptVersion": 1,
+        "verifiedCount": 5
+      },
+      "created_at": "2026-12-26T20:56:38.935531+00:00"
+    },
+    {
+      "id": "f9a9a28b-4bad-4876-b9fe-3df0f39cc848",
+      "request_id": "1eac5021-8634-40ff-9fe3-468f6c8b1acf",
+      "actor_id": null,
+      "action": "editorial_cutoff_absence_held",
+      "entity_type": "episode",
+      "entity_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "metadata": {
+        "outcome": "auto_advanced_with_hold",
+        "jobRunId": "6b204c29-0c8f-47e8-a4fa-6bd70f2092ed",
+        "holdReason": "EDITORIAL_ABSENCE_0430: sin selección humana al corte de las 04:30 America/Mexico_City; avance automático con retención obligatoria durante producción y QA",
+        "episodeDate": "2026-12-28",
+        "finalStatus": "scripted",
+        "selectionId": "9b7436e6-2e54-43b3-8c14-9a35417c2745",
+        "editorialHold": true
+      },
+      "created_at": "2026-12-26T20:56:39.055417+00:00"
+    },
+    {
+      "id": "51b3ef63-e331-443b-bba4-c5bad228f154",
+      "request_id": "0b95c3a6-5be6-4d82-9933-d2ad4d144e08",
+      "actor_id": null,
+      "action": "production_qa_completed_hold_conserved",
+      "entity_type": "episode",
+      "entity_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "metadata": {
+        "qaResultId": "d68b6d8c-b2c4-4e3e-9636-1e673f4a4b11",
+        "finalStatus": "held",
+        "renderJobId": "fd668ee7-6e02-4b3e-94c5-3396b60b4db6",
+        "finalEditorialHold": true,
+        "observedHoldDuringQa": true,
+        "observedHoldDuringRendering": true
+      },
+      "created_at": "2026-12-26T20:56:39.141857+00:00"
+    },
+    {
+      "id": "28943e7a-aa3d-4c80-945f-9397cdcaa719",
+      "request_id": "fb5187f3-dc8a-4ea0-ad0b-99034298eab8",
+      "actor_id": null,
+      "action": "editorial_cutoff_replay",
+      "entity_type": "episode",
+      "entity_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "metadata": {
+        "status": "held",
+        "jobRunId": "6b204c29-0c8f-47e8-a4fa-6bd70f2092ed",
+        "episodeDate": "2026-12-28",
+        "editorialHold": true
+      },
+      "created_at": "2026-12-26T20:56:39.187622+00:00"
+    }
+  ],
+  "renderJobs": [
+    {
+      "id": "fd668ee7-6e02-4b3e-94c5-3396b60b4db6",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "job_run_id": null,
+      "resolution": "1280x720",
+      "status": "succeeded",
+      "output_asset_id": null,
+      "error_message": null,
+      "created_at": "2026-12-26T20:56:39.090542+00:00",
+      "finished_at": "2026-12-26T20:56:39.087+00:00",
+      "panel_version": "53f0af75-a6eb-4605-b5b1-2ebb33b78de9"
+    }
+  ],
+  "qaResults": [
+    {
+      "id": "d68b6d8c-b2c4-4e3e-9636-1e673f4a4b11",
+      "episode_id": "6b5d3a51-a027-4e02-97f1-4335df4842c9",
+      "render_job_id": "fd668ee7-6e02-4b3e-94c5-3396b60b4db6",
+      "passed": true,
+      "blocking_failures": [],
+      "metrics": {
+        "profile": "720p",
+        "durationSeconds": 900,
+        "editorialHoldConserved": true
+      },
+      "created_at": "2026-12-26T20:56:39.127624+00:00"
+    }
+  ],
+  "distributionJobs": [],
+  "integrity": {
+    "segmentCount": 5,
+    "claimCount": 5,
+    "allClaimsLinked": true,
+    "scriptVersionCount": 1,
+    "distributionJobCount": 0
+  }
+}

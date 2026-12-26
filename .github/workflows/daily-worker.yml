@@ -2,34 +2,92 @@
 
 on:
   schedule:
-    # 03:00 America/Mexico_City (09:00 UTC) - Investigacion y generacion
+    # 03:00 America/Mexico_City (09:00 UTC) - Investigacion editorial y guion
     - cron: "0 9 * * *"
-    # 04:30 America/Mexico_City (10:30 UTC) - Verificacion de corte editorial
+    # 04:30 America/Mexico_City (10:30 UTC) - Corte editorial y retencion
     - cron: "30 10 * * *"
   workflow_dispatch:
+    inputs:
+      task:
+        description: "Tarea editorial a ejecutar (research | cutoff)"
+        required: true
+        default: "research"
+        type: choice
+        options:
+          - research
+          - cutoff
+      episode_date:
+        description: "Fecha del episodio (YYYY-MM-DD en America/Mexico_City, opcional)"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: daily-worker-${{ github.event.schedule || github.event.inputs.task }}-${{ github.event.inputs.episode_date || 'today' }}
+  cancel-in-progress: false
 
 jobs:
-  run-pipeline:
+  editorial-cycle:
+    name: Ejecutar ciclo editorial (${{ github.event.schedule || github.event.inputs.task }})
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/worker
+    env:
+      TZ: America/Mexico_City
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
-      - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Install dependencies
+          cache-dependency-path: apps/worker/package-lock.json
+
+      - name: Install worker dependencies
         run: npm ci
-      - name: Build and verify worker
-        run: npm run build --prefix apps/worker && npm test --prefix apps/worker
+
+      - name: Build worker
+        run: npm run build
+
+      - name: Resolve editorial task (America/Mexico_City)
+        id: resolve
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TASK="${{ github.event.inputs.task }}"
+          elif [ "${{ github.event.schedule }}" = "0 9 * * *" ]; then
+            TASK="research"
+          elif [ "${{ github.event.schedule }}" = "30 10 * * *" ]; then
+            TASK="cutoff"
+          else
+            echo "ERROR: unrecognized schedule '${{ github.event.schedule }}'" >&2
+            exit 1
+          fi
+
+          EPISODE_DATE="${{ github.event.inputs.episode_date }}"
+          if [ -z "$EPISODE_DATE" ]; then
+            EPISODE_DATE="$(TZ=America/Mexico_City date +%F)"
+          fi
+
+          echo "task=$TASK" >> "$GITHUB_OUTPUT"
+          echo "episode_date=$EPISODE_DATE" >> "$GITHUB_OUTPUT"
+
+      - name: Run 03:00 editorial research
+        if: steps.resolve.outputs.task == 'research'
+        run: npm run editorial:research -- --date "${{ steps.resolve.outputs.episode_date }}"
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          EDITORIAL_FEED_URLS: ${{ vars.EDITORIAL_FEED_URLS }}
+
+      - name: Run 04:30 editorial cutoff
+        if: steps.resolve.outputs.task == 'cutoff'
+        run: npm run editorial:cutoff -- --date "${{ steps.resolve.outputs.episode_date }}"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

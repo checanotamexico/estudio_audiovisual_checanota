@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { NormalizedNewsItem } from "./news.js";
 import type { EpisodeScript } from "./script.js";
 
@@ -12,21 +12,29 @@ function required(name: string): string {
   return value;
 }
 
-const supabase = createClient(
-  required("SUPABASE_URL"),
-  required("SUPABASE_SERVICE_ROLE_KEY"),
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  },
-);
+let cachedClient: SupabaseClient | null = null;
+
+function getDefaultSupabaseClient(): SupabaseClient {
+  if (!cachedClient) {
+    cachedClient = createClient(
+      required("SUPABASE_URL"),
+      required("SUPABASE_SERVICE_ROLE_KEY"),
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      },
+    );
+  }
+  return cachedClient;
+}
 
 export async function saveNewsItems(
   episodeId: string,
   news: NormalizedNewsItem[],
-): Promise<void> {
+  db: SupabaseClient = getDefaultSupabaseClient(),
+): Promise<Array<{ id: string; content_hash: string; source_url: string; headline: string }>> {
   const rows = news.map((item) => ({
     episode_id: episodeId,
     source_url: item.sourceUrl,
@@ -37,7 +45,7 @@ export async function saveNewsItems(
     metadata: item.metadata,
   }));
 
-  const { error } = await supabase
+  const { error } = await db
     .from("news_items")
     .upsert(rows, {
       onConflict: "episode_id,content_hash",
@@ -47,26 +55,94 @@ export async function saveNewsItems(
   if (error) {
     throw new Error(`NEWS_PERSISTENCE_FAILED: ${error.message}`);
   }
+
+  const { data: persisted, error: selectError } = await db
+    .from("news_items")
+    .select("id, content_hash, source_url, headline")
+    .eq("episode_id", episodeId);
+
+  if (selectError) {
+    throw new Error(`NEWS_PERSISTENCE_READ_FAILED: ${selectError.message}`);
+  }
+
+  return (persisted ?? []) as Array<{
+    id: string;
+    content_hash: string;
+    source_url: string;
+    headline: string;
+  }>;
 }
 
 export async function saveEpisodeScript(
   episodeId: string,
   script: EpisodeScript,
-): Promise<void> {
-  const { error } = await supabase.from("episode_scripts").upsert(
-    {
-      episode_id: episodeId,
-      version: 1,
-      content: script,
-      prompt_version: script.version,
-      status: "draft",
-    },
-    {
-      onConflict: "episode_id",
-    },
+  options: {
+    version?: number;
+    selectionMode?: "recommended" | "human" | "auto_absence";
+    model?: string | null;
+    inputHash?: string | null;
+    outputHash?: string | null;
+    metadata?: Record<string, unknown>;
+    db?: SupabaseClient;
+  } = {},
+): Promise<{ id: string; version: number }> {
+  const db = options.db ?? getDefaultSupabaseClient();
+  const version = options.version ?? 1;
+  const totalDurationSeconds = script.segments.reduce(
+    (sum, seg) => sum + seg.durationSeconds,
+    0,
+  );
+  const toneSummary = Object.fromEntries(
+    script.segments.map((seg) => [
+      `segment_${seg.number}`,
+      {
+        primaryCharacter: seg.primaryCharacter ?? seg.characters[0],
+        tone: seg.tone ?? "informativo",
+        isTragic: Boolean(seg.isTragic),
+        durationSeconds: seg.durationSeconds,
+      },
+    ]),
   );
 
-  if (error) {
-    throw new Error(`SCRIPT_PERSISTENCE_FAILED: ${error.message}`);
+  // Demote previous current versions before promoting the new version
+  const { error: demoteError } = await db
+    .from("episode_scripts")
+    .update({ is_current: false })
+    .eq("episode_id", episodeId)
+    .neq("version", version);
+
+  if (demoteError) {
+    throw new Error(`SCRIPT_VERSION_DEMOTE_FAILED: ${demoteError.message}`);
   }
+
+  const { data, error } = await db
+    .from("episode_scripts")
+    .upsert(
+      {
+        episode_id: episodeId,
+        version,
+        is_current: true,
+        selection_mode: options.selectionMode ?? "recommended",
+        total_duration_seconds: totalDurationSeconds,
+        model: options.model ?? null,
+        input_hash: options.inputHash ?? null,
+        output_hash: options.outputHash ?? null,
+        tone_summary: toneSummary,
+        content: script,
+        prompt_version: script.version,
+        status: "draft",
+        metadata: options.metadata ?? {},
+      },
+      {
+        onConflict: "episode_id,version",
+      },
+    )
+    .select("id, version")
+    .single();
+
+  if (error || !data) {
+    throw new Error(`SCRIPT_PERSISTENCE_FAILED: ${error?.message ?? "no data"}`);
+  }
+
+  return data as { id: string; version: number };
 }

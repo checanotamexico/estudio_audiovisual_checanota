@@ -1,0 +1,481 @@
+{
+  "remoteOnly": [
+    {
+      "kind": "grant",
+      "name": "audit_logs:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "audit_logs:authenticated",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "audit_logs:service_role",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "characters:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "characters:authenticated",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "characters:service_role",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "cost_ledger:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "cost_ledger:authenticated",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "cost_ledger:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "distribution_jobs:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "distribution_jobs:authenticated",
+      "detail": "REFERENCES,SELECT,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "distribution_jobs:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episode_approvals:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episode_approvals:authenticated",
+      "detail": "REFERENCES,SELECT,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episode_approvals:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episode_scripts:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episode_scripts:authenticated",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episode_scripts:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episodes:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episodes:authenticated",
+      "detail": "REFERENCES,SELECT,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episodes:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "job_runs:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "job_runs:authenticated",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "job_runs:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "media_assets:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "media_assets:authenticated",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "media_assets:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "news_items:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "news_items:authenticated",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "news_items:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "profiles:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "profiles:authenticated",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "profiles:service_role",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "publication_signatures:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "publication_signatures:authenticated",
+      "detail": "REFERENCES,SELECT,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "publication_signatures:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "qa_results:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "qa_results:authenticated",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "qa_results:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "render_jobs:anon",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "render_jobs:authenticated",
+      "detail": "REFERENCES,TRIGGER,TRUNCATE"
+    },
+    {
+      "kind": "grant",
+      "name": "render_jobs:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "voice_catalog:service_role",
+      "detail": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    }
+  ],
+  "localOnly": [
+    {
+      "kind": "function",
+      "name": "armor",
+      "detail": "1bce182b530c0933287cdf307667e70f"
+    },
+    {
+      "kind": "function",
+      "name": "armor",
+      "detail": "f6d2959639d44048e31b0b9a869efa66"
+    },
+    {
+      "kind": "function",
+      "name": "crypt",
+      "detail": "0939715a0bd721d85d420be1aee841c7"
+    },
+    {
+      "kind": "function",
+      "name": "dearmor",
+      "detail": "d7729372e3d9336abc8d7741203a42e4"
+    },
+    {
+      "kind": "function",
+      "name": "decrypt",
+      "detail": "d7d544993f5eb2f2442a40bc9649abdf"
+    },
+    {
+      "kind": "function",
+      "name": "decrypt_iv",
+      "detail": "e16d9883f8115f21498926b02d6d68f2"
+    },
+    {
+      "kind": "function",
+      "name": "digest",
+      "detail": "f95b6d7c3e7b772aaa79cd847eca825b"
+    },
+    {
+      "kind": "function",
+      "name": "digest",
+      "detail": "6b75958a35b3317d784bfa9f6b4f44b5"
+    },
+    {
+      "kind": "function",
+      "name": "encrypt",
+      "detail": "2db5595d113688d14c7a081025de55ee"
+    },
+    {
+      "kind": "function",
+      "name": "encrypt_iv",
+      "detail": "607102fa4c3c8e98c9a2eea7bc631546"
+    },
+    {
+      "kind": "function",
+      "name": "gen_random_bytes",
+      "detail": "767c42f6188fd5c462c3e27384858565"
+    },
+    {
+      "kind": "function",
+      "name": "gen_random_uuid",
+      "detail": "ff30e0a6015ca70d7bb1a880f09a11bf"
+    },
+    {
+      "kind": "function",
+      "name": "gen_salt",
+      "detail": "33498c853264afae81c9eef1e42637dd"
+    },
+    {
+      "kind": "function",
+      "name": "gen_salt",
+      "detail": "75059627384e3cc1164aa5bfeeb91fce"
+    },
+    {
+      "kind": "function",
+      "name": "hmac",
+      "detail": "255f76d34f69f526e821c43c1924e758"
+    },
+    {
+      "kind": "function",
+      "name": "hmac",
+      "detail": "1fa6ecfa0fbb980310ed74909d1315cd"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_armor_headers",
+      "detail": "e8e0141fd364a9f4f2bb77cddefc1375"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_key_id",
+      "detail": "65a7e7e64c0e9357f3d9ef90684fc901"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_pub_decrypt",
+      "detail": "19e39f76f9c02c23f186c03708a697b6"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_pub_decrypt",
+      "detail": "f75b5fe07aa0b9878dd0c4b740b4b7c0"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_pub_decrypt",
+      "detail": "8405a5854d6a196497505558a08836d6"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_pub_decrypt_bytea",
+      "detail": "b454111dbd336c971f5f943d034522ee"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_pub_decrypt_bytea",
+      "detail": "67dc9e8d117eaceb2ecb2b9ecd4a84bd"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_pub_decrypt_bytea",
+      "detail": "6bfe210845fb03480bd1c6ba0a23c8ab"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_pub_encrypt",
+      "detail": "69c8935398e493c55f1a4416f5e19634"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_pub_encrypt",
+      "detail": "35b1cfe47cb1c41981ca0cc47d180ff1"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_pub_encrypt_bytea",
+      "detail": "4652e16255901f99b425e1591ac4067b"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_pub_encrypt_bytea",
+      "detail": "a9e9a634c9e5b0043e6545b31bc61abc"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_sym_decrypt",
+      "detail": "03a9646c8b0a1df4e03651a942f28462"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_sym_decrypt",
+      "detail": "964df44396e5184c4edd079067e0b616"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_sym_decrypt_bytea",
+      "detail": "85bf7797885fc606a004da1491be44d4"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_sym_decrypt_bytea",
+      "detail": "7efaa9f9cd67e698d2c1746a6b1869da"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_sym_encrypt",
+      "detail": "780e212e582eccd1b836f953192aad99"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_sym_encrypt",
+      "detail": "9de92e2e6e5911ada3edb52d67cce15a"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_sym_encrypt_bytea",
+      "detail": "6ebf4ffeeb75d708ea16cd9cc2628cca"
+    },
+    {
+      "kind": "function",
+      "name": "pgp_sym_encrypt_bytea",
+      "detail": "4e6c92a8b7d749d0848233de20e747d9"
+    },
+    {
+      "kind": "grant",
+      "name": "cost_ledger:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "distribution_jobs:authenticated",
+      "detail": "SELECT"
+    },
+    {
+      "kind": "grant",
+      "name": "distribution_jobs:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episode_approvals:authenticated",
+      "detail": "SELECT"
+    },
+    {
+      "kind": "grant",
+      "name": "episode_approvals:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episode_scripts:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "episodes:authenticated",
+      "detail": "SELECT"
+    },
+    {
+      "kind": "grant",
+      "name": "episodes:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "job_runs:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "media_assets:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "news_items:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "publication_signatures:authenticated",
+      "detail": "SELECT"
+    },
+    {
+      "kind": "grant",
+      "name": "publication_signatures:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "qa_results:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "render_jobs:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    },
+    {
+      "kind": "grant",
+      "name": "voice_catalog:service_role",
+      "detail": "DELETE,INSERT,SELECT,UPDATE"
+    }
+  ]
+}

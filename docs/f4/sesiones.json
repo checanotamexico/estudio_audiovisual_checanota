@@ -1,0 +1,18 @@
+[
+  {
+    "role": "guardia",
+    "date": "2026-12-29",
+    "sameHash": true,
+    "afterReload": "Firmado",
+    "afterRefresh": "Retenido",
+    "signatureRemoved": true
+  },
+  {
+    "role": "respaldo",
+    "date": "2026-12-30",
+    "sameHash": true,
+    "afterReload": "Firmado",
+    "afterRefresh": "Retenido",
+    "signatureRemoved": true
+  }
+]

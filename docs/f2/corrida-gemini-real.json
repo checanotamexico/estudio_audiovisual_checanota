@@ -1,0 +1,1874 @@
+{
+  "verifiedAt": "2026-12-26T21:38:54.388Z",
+  "provider": "google-genai-live",
+  "model": "gemini-3.5-flash-lite",
+  "feedResults": [
+    {
+      "feedUrl": "https://feeds.bbci.co.uk/mundo/rss.xml",
+      "status": "ok",
+      "count": 34
+    },
+    {
+      "feedUrl": "https://www.jornada.com.mx/rss/edicion.xml",
+      "status": "ok",
+      "count": 87
+    },
+    {
+      "feedUrl": "https://aristeguinoticias.com/feed/",
+      "status": "ok",
+      "count": 0
+    }
+  ],
+  "reachableSourcesCount": 4,
+  "unreachableSourcesCount": 2,
+  "researchResult": {
+    "episodeId": "f2920965-1c48-419d-930b-b7833d0cea6b",
+    "episodeDate": "2026-12-30",
+    "jobRunId": "69b0419f-0e67-4c54-8040-8c515cbc3bf1",
+    "costLedgerId": "7c1f1cef-6ebf-4190-ac00-bb84bc2e853e",
+    "requestId": "723e3006-54b3-4be5-a771-5ef47627729f",
+    "idempotentReplay": false,
+    "attempt": 1,
+    "verifiedCount": 4,
+    "rejectedCount": 0,
+    "rejectedProposals": [],
+    "scriptId": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+    "scriptVersion": 1,
+    "selectionId": "d45c6524-c401-460c-9e2c-f878d4b35c17",
+    "hasMourning": true,
+    "estimatedCostUsd": 0.003441,
+    "elapsedMs": 18457
+  },
+  "dossier": {
+    "episode": {
+      "id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+      "episode_date": "2026-12-30",
+      "status": "scripted",
+      "title": "El Michinoticiero Emisión Especial",
+      "master_sha256": null,
+      "created_at": "2026-12-26T21:38:35.498216+00:00",
+      "updated_at": "2026-12-26T21:38:53.868+00:00",
+      "editorial_selection_mode": "pending",
+      "editorial_hold": false,
+      "editorial_hold_reason": null,
+      "editorial_cutoff_at": null,
+      "editorial_selected_by": null,
+      "editorial_selected_at": null,
+      "panel_version": "403ccdc3-6108-42f3-9743-c3aeaa296489",
+      "panel_revision": 1
+    },
+    "newsItems": [
+      {
+        "id": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "source_url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+        "headline": "6 factores que explican el sorpresivo y espectacular colapso de la Unión Soviética hace 35 años (y su impacto hasta nuestros días)",
+        "summary": "La Unión de Repúblicas Socialistas Soviéticas (URSS) era un enorme y poderoso Estado integrado por 15 repúblicas, que llegó a tener una enorme influencia política, económica y tecnológica. ¿Cómo se explica su disolución tan rápida e inesperada, que se oficializó en la Navidad de 1991?",
+        "published_at": "2026-12-26T04:59:27+00:00",
+        "collected_at": "2026-12-26T21:38:35.567175+00:00",
+        "content_hash": "a0c81026f6eef87496b619c21c93d274eacf40152311efbc9ae0757a95723128",
+        "metadata": {
+          "tone": "informativo",
+          "newsId": "news_a0c81026f6ee",
+          "sources": [
+            {
+              "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+              "domain": "www.bbc.com",
+              "sourceId": "src_8c58b2d006ea",
+              "publisher": "feeds.bbci.co.uk",
+              "accessedAt": "2026-12-30T09:00:00.000Z",
+              "sourceType": "independent_secondary",
+              "publishedAt": "2026-12-26T04:59:27.000Z",
+              "originAgency": null,
+              "supportsClaim": true
+            }
+          ],
+          "isTragic": false,
+          "evaluation": {
+            "tone": "informativo_agil",
+            "region": "internacional",
+            "allowHumor": true,
+            "isMourning": false,
+            "sourceDomain": "www.bbc.com",
+            "editorialScore": 70,
+            "verifiedSource": true
+          },
+          "editorialRegion": "national",
+          "prohibitedElements": [],
+          "verificationStatus": "partially_verified",
+          "recommendedCharacter": "anchor_01"
+        }
+      },
+      {
+        "id": "d50d2245-45b4-40cc-beb1-eb3a7c872da8",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "source_url": "https://www.bbc.com/mundo/articles/c9622zv2yyd0o?at_medium=RSS&at_campaign=rss",
+        "headline": "Al menos 17 muertos en Esmeraldas, Ecuador, tras lluvias intensas vinculadas a El Niño",
+        "summary": "Las lluvias torrenciales se han relacionado al fenómeno climático El Niño que, de acuerdo con los expertos, es el más fuerte desde que comenzaron los registros modernos.",
+        "published_at": "2026-12-26T12:06:51+00:00",
+        "collected_at": "2026-12-26T21:38:35.567175+00:00",
+        "content_hash": "5d761aaeb3ccb347c16999f4332d5323be19c12c73446f62e6f6c296afa92aa7",
+        "metadata": {
+          "tone": "sobrio",
+          "newsId": "news_5d761aaeb3cc",
+          "sources": [
+            {
+              "url": "https://www.bbc.com/mundo/articles/c9622zv2yyd0o?at_medium=RSS&at_campaign=rss",
+              "domain": "www.bbc.com",
+              "sourceId": "src_b2a290a2d17f",
+              "publisher": "feeds.bbci.co.uk",
+              "accessedAt": "2026-12-30T09:00:00.000Z",
+              "sourceType": "independent_secondary",
+              "publishedAt": "2026-12-26T12:06:51.000Z",
+              "originAgency": null,
+              "supportsClaim": true
+            }
+          ],
+          "isTragic": true,
+          "evaluation": {
+            "tone": "sobrio",
+            "region": "internacional",
+            "allowHumor": false,
+            "isMourning": true,
+            "sourceDomain": "www.bbc.com",
+            "editorialScore": 70,
+            "verifiedSource": true
+          },
+          "editorialRegion": "international",
+          "prohibitedElements": [
+            "humor",
+            "muletilla",
+            "especulacion",
+            "lenguaje_grafico"
+          ],
+          "verificationStatus": "partially_verified",
+          "recommendedCharacter": "anchor_01"
+        }
+      },
+      {
+        "id": "9acff89b-7164-4b1d-a498-cef27f5490a2",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "source_url": "https://www.bbc.com/mundo/articles/cv988dnlr1ywo?at_medium=RSS&at_campaign=rss",
+        "headline": "La rareza evolutiva del hoacín, el \"pájaro apestoso\" amazónico que come como una vaca",
+        "summary": "El hoatzin nace con garras en las alas, trepa a los árboles, nada antes de poder volar y digiere la comida como una vaca. Su evolución sigue siendo un enigma para los científicos.",
+        "published_at": "2026-12-26T17:01:53+00:00",
+        "collected_at": "2026-12-26T21:38:35.567175+00:00",
+        "content_hash": "fda1474c9d303f0d4cfdada528842fd1eae4404e12073db061be8878bc1a1dad",
+        "metadata": {
+          "tone": "informativo",
+          "newsId": "news_fda1474c9d30",
+          "sources": [
+            {
+              "url": "https://www.bbc.com/mundo/articles/cv988dnlr1ywo?at_medium=RSS&at_campaign=rss",
+              "domain": "www.bbc.com",
+              "sourceId": "src_fb797ae84e3a",
+              "publisher": "feeds.bbci.co.uk",
+              "accessedAt": "2026-12-30T09:00:00.000Z",
+              "sourceType": "independent_secondary",
+              "publishedAt": "2026-12-26T17:01:53.000Z",
+              "originAgency": null,
+              "supportsClaim": true
+            }
+          ],
+          "isTragic": false,
+          "evaluation": {
+            "tone": "informativo_agil",
+            "region": "internacional",
+            "allowHumor": true,
+            "isMourning": false,
+            "sourceDomain": "www.bbc.com",
+            "editorialScore": 70,
+            "verifiedSource": true
+          },
+          "editorialRegion": "international",
+          "prohibitedElements": [],
+          "verificationStatus": "partially_verified",
+          "recommendedCharacter": "anchor_01"
+        }
+      },
+      {
+        "id": "d3867446-336d-4a14-8d16-31d521fad892",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "source_url": "https://www.bbc.com/mundo/articles/cqd00edzlkgdo?at_medium=RSS&at_campaign=rss",
+        "headline": "China advierte de un caos económico mundial por la ley estadounidense sobre chips",
+        "summary": "Trump ha reconocido que la legislación \"probablemente provocaría una guerra comercial a gran escala, y algo peor\".",
+        "published_at": "2026-12-26T02:22:33+00:00",
+        "collected_at": "2026-12-26T21:38:35.567175+00:00",
+        "content_hash": "db6334af877373e3fbf9897a21c97a04d1a3f697c51670d039f907821ac926be",
+        "metadata": {
+          "tone": "informativo",
+          "newsId": "news_db6334af8773",
+          "sources": [
+            {
+              "url": "https://www.bbc.com/mundo/articles/cqd00edzlkgdo?at_medium=RSS&at_campaign=rss",
+              "domain": "www.bbc.com",
+              "sourceId": "src_ce3790afd23c",
+              "publisher": "feeds.bbci.co.uk",
+              "accessedAt": "2026-12-30T09:00:00.000Z",
+              "sourceType": "independent_secondary",
+              "publishedAt": "2026-12-26T02:22:33.000Z",
+              "originAgency": null,
+              "supportsClaim": true
+            }
+          ],
+          "isTragic": false,
+          "evaluation": {
+            "tone": "informativo_agil",
+            "region": "internacional",
+            "allowHumor": true,
+            "isMourning": false,
+            "sourceDomain": "www.bbc.com",
+            "editorialScore": 70,
+            "verifiedSource": true
+          },
+          "editorialRegion": "international",
+          "prohibitedElements": [],
+          "verificationStatus": "partially_verified",
+          "recommendedCharacter": "anchor_01"
+        }
+      }
+    ],
+    "editorialSelections": [
+      {
+        "id": "d45c6524-c401-460c-9e2c-f878d4b35c17",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "version": 1,
+        "mode": "recommended",
+        "selected_news_ids": [
+          "0d2932a2-e9bc-4381-a577-5dfa16128518",
+          "d50d2245-45b4-40cc-beb1-eb3a7c872da8",
+          "9acff89b-7164-4b1d-a498-cef27f5490a2",
+          "d3867446-336d-4a14-8d16-31d521fad892"
+        ],
+        "rejected_news_ids": [],
+        "decided_by": null,
+        "decision_reason": "Selección recomendada 03:00 America/Mexico_City (4 verificadas, 0 rechazadas).",
+        "hold_applied": false,
+        "request_id": "723e3006-54b3-4be5-a771-5ef47627729f",
+        "metadata": {
+          "regions": [
+            "national",
+            "international",
+            "international",
+            "international"
+          ],
+          "hasMourning": true,
+          "rejectedProposals": []
+        },
+        "created_at": "2026-12-26T21:38:53.711379+00:00"
+      }
+    ],
+    "scripts": [
+      {
+        "id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "version": 1,
+        "content": {
+          "title": "El Michinoticiero Emisión Especial",
+          "version": "script-v2",
+          "segments": [
+            {
+              "text": "Cobertura sobria sobre las víctimas mortales en Ecuador.",
+              "tone": "sobrio",
+              "title": "Tragedia por lluvias en Esmeraldas",
+              "claims": [
+                {
+                  "text": "Al menos 17 personas murieron en Esmeraldas, Ecuador, por lluvias intensas.",
+                  "type": "fact",
+                  "character": "anchor_01",
+                  "sourceIds": [
+                    "src_b2a290a2d17f"
+                  ]
+                },
+                {
+                  "text": "Las lluvias torrenciales están relacionadas al fenómeno climático El Niño.",
+                  "type": "analysis",
+                  "character": "anchor_02",
+                  "sourceIds": [
+                    "src_b2a290a2d17f"
+                  ]
+                },
+                {
+                  "text": "Es el fenómeno de El Niño más fuerte desde que comenzaron los registros modernos.",
+                  "type": "statement",
+                  "character": "anchor_02",
+                  "sourceIds": [
+                    "src_b2a290a2d17f"
+                  ]
+                }
+              ],
+              "number": 1,
+              "newsIds": [
+                "news_5d761aaeb3cc"
+              ],
+              "dialogue": [
+                {
+                  "text": "Muy buenas tardes a toda nuestra respetable audiencia que nos acompaña en este espacio informativo de El Michinoticiero. Iniciamos esta emisión con una lamentable noticia internacional que nos obliga a mantener un tono sumamente sobrio y respetuoso debido a la gravedad de los hechos ocurridos recientemente en Sudamérica. De acuerdo con la información confirmada hasta el momento, al menos diecisiete personas han perdido la vida en la región de Esmeraldas, en la hermana República de Ecuador, como consecuencia directa de precipitaciones pluviales de una intensidad completamente inusitada que han azotado la zona durante las últimas horas y han dejado daños devastadores.",
+                  "character": "anchor_01"
+                },
+                {
+                  "text": "Así es, Gatalina, la situación es verdaderamente crítica y los reportes oficiales indican que estas lluvias torrenciales se encuentran estrechamente vinculadas al fenómeno climático conocido como El Niño. Los expertos en meteorología y cambio climático han señalado con preocupación que este episodio en particular podría catalogarse sin mayores dudas como el más fuerte y destructivo desde que se comenzaron a registrar de manera sistemática los datos modernos en la región. Las comunidades afectadas enfrentan una emergencia humanitaria de proporciones mayores, mientras los equipos de rescate hacen todo lo posible por localizar a personas desaparecidas y brindar atención médica urgente a los damnificados que lo han perdido absolutamente todo en medio de esta catástrofe natural.",
+                  "character": "anchor_02"
+                },
+                {
+                  "text": "Es fundamental destacar, para todos nuestros queridos televidentes, que este tipo de eventos climáticos extremos ponen de manifiesto la urgente necesidad de contar con mejores sistemas de prevención y respuesta ante desastres a nivel global. Las familias ecuatorianas hoy se encuentran de luto y desde este espacio enviamos nuestras más sinceras condolencias a todos los afectados por esta tragedia que enluta a la región latinoamericana. Continuaremos monitoreando de cerca la evolución de las labores de auxilio y las evaluaciones oficiales de daños que emitan las autoridades competentes en las próximas horas, manteniendo siempre el rigor periodístico y la sensibilidad humana que este tipo de dolorosas circunstancias exigen de nuestra labor informativa diaria.",
+                  "character": "anchor_01"
+                },
+                {
+                  "text": "Definitivamente nos unimos al dolor que embarga a tantas familias en Esmeraldas y reiteramos nuestro compromiso inquebrantable de llevarles la verdad con total seriedad. Seguiremos atentos a cualquier nueva actualización que surja desde el terreno sobre esta emergencia vinculada a El Niño, esperando que las condiciones meteorológicas permitan acelerar la llegada de ayuda humanitaria a los sectores más vulnerables. Hacemos una breve pausa institucional para reflexionar sobre la magnitud de estos impactos ambientales y regresamos de inmediato con más información de relevancia internacional en nuestro siguiente segmento, donde analizaremos otros temas de interés global para mantenerles siempre bien informados sobre el acontecer mundial.",
+                  "character": "anchor_02"
+                }
+              ],
+              "isTragic": true,
+              "characters": [
+                "anchor_01",
+                "anchor_02"
+              ],
+              "durationSeconds": 180,
+              "primaryCharacter": "anchor_01"
+            },
+            {
+              "text": "Análisis histórico sobre la disolución de la URSS.",
+              "tone": "cercano",
+              "title": "El colapso de la Unión Soviética",
+              "claims": [
+                {
+                  "text": "La Unión Soviética era un poderoso Estado integrado por 15 repúblicas.",
+                  "type": "fact",
+                  "character": "reporter_01",
+                  "sourceIds": [
+                    "src_8c58b2d006ea"
+                  ]
+                },
+                {
+                  "text": "La disolución de la URSS se oficializó en la Navidad de 1991.",
+                  "type": "fact",
+                  "character": "reporter_02",
+                  "sourceIds": [
+                    "src_8c58b2d006ea"
+                  ]
+                },
+                {
+                  "text": "La URSS tuvo una enorme influencia política, económica y tecnológica.",
+                  "type": "statement",
+                  "character": "reporter_01",
+                  "sourceIds": [
+                    "src_8c58b2d006ea"
+                  ]
+                }
+              ],
+              "number": 2,
+              "newsIds": [
+                "news_a0c81026f6ee"
+              ],
+              "dialogue": [
+                {
+                  "text": "Qué tal amigos y amigas que sintonizan esta transmisión especial, hoy nos adentramos en un tema fascinante de la historia contemporánea que marcó un antes y un después en el equilibrio geopolítico mundial. Hablamos precisamente de los seis factores fundamentales que explican de manera detallada el sorpresivo y absolutamente espectacular colapso de la Unión Soviética ocurrido hace ya treinta y cinco años, un acontecimiento cuyas repercusiones e impactos políticos y sociales se siguen sintiendo con fuerza hasta nuestros días. Para entender este fenómeno, debemos recordar que la URSS fue en su momento un gigantesco y sumamente poderoso Estado que agrupaba a quince distintas repúblicas con una enorme influencia en los ámbitos político, económico y tecnológico a escala global.",
+                  "character": "reporter_01"
+                },
+                {
+                  "text": "Así es, compañero, resulta verdaderamente impresionante ponernos a pensar en cómo se explica una disolución tan rápida y completamente inesperada que terminó por oficializarse justo en la celebración de la Navidad de 1991. Muchas personas que vivieron aquella época todavía recuerdan la incredulidad con la que el mundo entero atestiguó el fin de una superpotencia que parecía destinada a perdurar por muchas décadas más. Los factores que los analistas han identificado van desde profundas fallas estructurales en el modelo económico centralizado hasta tensiones nacionalistas incontenibles dentro de las diversas repúblicas que conformaban aquel vasto territorio, pasando por costosas carreras armamentistas y problemas persistentes en el abastecimiento de bienes de consumo básico para la población general.",
+                  "character": "reporter_02"
+                },
+                {
+                  "text": "Es muy interesante notar cómo la combinación de reformas políticas internas impulsadas en sus últimos años, conocidas popularmente como la perestroika y la glásnost, terminaron por acelerar un proceso de apertura que el propio sistema ya no pudo controlar ni contener de forma pacífica. La falta de adaptación a las demandas modernas de la economía internacional y el desgaste político acumulado jugaron un papel estelar en este desenlace histórico que sorprendió tanto a los servicios de inteligencia occidentales como a los propios ciudadanos soviéticos. A treinta y cinco años de distancia de aquel histórico momento navideño, revisar estos seis factores nos otorga una perspectiva invaluable para comprender las dinámicas de poder actuales y cómo las grandes estructuras estatales pueden transformarse radicalmente en periodos de tiempo muy cortos.",
+                  "character": "reporter_01"
+                },
+                {
+                  "text": "Sin duda alguna, el legado de la Unión Soviética sigue vivo en las fronteras, los tratados y las tensiones geopolíticas que caracterizan el mapa de Europa oriental y Asia central en la actualidad. Estudiar este colapso no es solamente un ejercicio de memoria histórica, sino una herramienta indispensable para descifrar las complejidades del mundo moderno en el que vivimos hoy en día. Con esto cerramos este bloque de análisis histórico, invitando a todos ustedes a que continúen sintonizando nuestra programación especial, donde seguiremos desglosando los acontecimientos más relevantes que han moldeado la realidad internacional contemporánea y su influencia directa en nuestra vida cotidiana.",
+                  "character": "reporter_02"
+                }
+              ],
+              "isTragic": false,
+              "characters": [
+                "reporter_01",
+                "reporter_02"
+              ],
+              "durationSeconds": 180,
+              "primaryCharacter": "reporter_01"
+            },
+            {
+              "text": "Análisis científico sobre las rarezas evolutivas del hoacín amazónico.",
+              "tone": "analitico",
+              "title": "El hoacín, el pájaro apestoso",
+              "claims": [
+                {
+                  "text": "El hoacín es conocido como el pájaro apestoso amazónico.",
+                  "type": "fact",
+                  "character": "analyst_01",
+                  "sourceIds": [
+                    "src_fb797ae84e3a"
+                  ]
+                },
+                {
+                  "text": "El hoatzin nace con garras en las alas, trepa a los árboles y nada antes de volar.",
+                  "type": "fact",
+                  "character": "comic_01",
+                  "sourceIds": [
+                    "src_fb797ae84e3a"
+                  ]
+                },
+                {
+                  "text": "El hoacín digiere la comida como una vaca.",
+                  "type": "fact",
+                  "character": "analyst_01",
+                  "sourceIds": [
+                    "src_fb797ae84e3a"
+                  ]
+                }
+              ],
+              "number": 3,
+              "newsIds": [
+                "news_fda1474c9d30"
+              ],
+              "dialogue": [
+                {
+                  "text": "Muy buenas tardes a todos los entusiastas de la ciencia y la naturaleza que nos acompañan en esta sección de análisis especializado dentro de El Michinoticiero. Hoy abordaremos un descubrimiento verdaderamente fascinante que ha intrigado a la comunidad científica internacional durante décadas debido a su singularidad biológica absoluta. Nos referimos puntualmente a la notable rareza evolutiva del hoacín, también conocido popularmente en las regiones tropicales como el pájaro apestoso amazónico, una especie única en su tipo que presenta características anatómicas y comportamentales sumamente extrañas. Entre los aspectos más destacados de este peculiar animal se encuentra el hecho indiscutible de que come exactamente igual que una vaca, un rasgo digestivo sin parangón entre las aves modernas conocidas.",
+                  "character": "analyst_01"
+                },
+                {
+                  "text": "La verdad es que escuchar sobre un pájaro que mastica su comida y digiere como si fuera rumiante suena como sacado de una película de ciencia ficción o de una broma muy elaborada de la naturaleza. Pero los científicos aseguran que es completamente real y que este curioso habitante de la Amazonía tiene hábitos tan extravagantes como nacer con garras funcionales en las propias alas que le permiten trepar por los árboles con absoluta destreza. Además, para rematar esta lista de rarezas biológicas, resulta que los polluelos de esta especie tienen la increíble capacidad de nadar en el agua antes siquiera de poder desarrollar la habilidad de volar, desafiando por completo lo que comúnmente esperamos del comportamiento de cualquier ave típica en nuestro planeta.",
+                  "character": "comic_01"
+                },
+                {
+                  "text": "Así es, colega, y desde la perspectiva de la biología evolutiva, el estudio del hoacín representa un auténtico enigma que continúa desconcertando a los especialistas en filogenia aviar. Su sistema digestivo funciona mediante una fermentación estomacal por medio de bacterias muy similar a la que realizan los mamíferos rumiantes, lo cual explica ese característico aroma fuerte que le ha valido su peculiar apelativo popular en la región amazónica. Esta adaptación tan especializada demuestra cómo la evolución puede tomar caminos extraordinariamente complejos y divergentes para permitir que ciertas especies sobrevivan en nichos ecológicos muy específicos y altamente competitivos dentro de los densos bosques tropicales sudamericanos que forman parte vital de la biodiversidad global.",
+                  "character": "analyst_01"
+                },
+                {
+                  "text": "Sin duda alguna, la naturaleza nunca deja de sorprendernos con criaturas tan extravagantes como este famoso pájaro apestoso que parece combinar lo mejor y lo más raro de varios mundos animales diferentes. Es un recordatorio maravilloso de la inmensa diversidad biológica que todavía habita en los rincones más recónditos de nuestro planeta y que debemos proteger con empeño. Con esta fascinante lección de biología evolutiva nos vamos a una breve pausa comercial, recordándoles que la ciencia siempre tiene respuestas sorprendentes para los misterios más divertidos y extraños que ocurren todos los días en la naturaleza.",
+                  "character": "comic_01"
+                }
+              ],
+              "isTragic": false,
+              "characters": [
+                "analyst_01",
+                "comic_01"
+              ],
+              "durationSeconds": 180,
+              "primaryCharacter": "analyst_01"
+            },
+            {
+              "text": "Entrevista cercana sobre las advertencias económicas de China por chips.",
+              "tone": "cercano",
+              "title": "Advertencia sobre la ley de chips",
+              "claims": [
+                {
+                  "text": "China advierte de un caos económico mundial por la ley estadounidense sobre chips.",
+                  "type": "fact",
+                  "character": "guest_01",
+                  "sourceIds": [
+                    "src_ce3790afd23c"
+                  ]
+                },
+                {
+                  "text": "Trump reconoció que la legislación probablemente provocaría una guerra comercial a gran escala.",
+                  "type": "statement",
+                  "character": "guest_01",
+                  "sourceIds": [
+                    "src_ce3790afd23c"
+                  ]
+                },
+                {
+                  "text": "Trump advirtió sobre algo peor derivado de la ley de chips.",
+                  "type": "statement",
+                  "character": "guest_01",
+                  "sourceIds": [
+                    "src_ce3790afd23c"
+                  ]
+                }
+              ],
+              "number": 4,
+              "newsIds": [
+                "news_db6334af8773"
+              ],
+              "dialogue": [
+                {
+                  "text": "Muy buenas tardes a todos los televidentes que sintonizan este espacio de conversación cercana y análisis internacional en El Michinoticiero. Hoy nos encontramos abordando un asunto de vital importancia económica y comercial que mantiene en vilo a los mercados financieros de todo el mundo y amenaza la estabilidad global. Nos referimos directamente a las recientes y graves advertencias emitidas por el gobierno de China en torno al inminente caos económico mundial que podría desatar la controvertida legislación estadounidense sobre la producción y comercialización de semiconductores y chips tecnológicos avanzados. Esta disputa tecnológica está escalando a niveles sumamente delicados y preocupantes para la economía de todas las naciones involucradas directa o indirectamente.",
+                  "character": "guest_01"
+                },
+                {
+                  "text": "Es importante señalar que las tensiones comerciales entre las principales potencias económicas del planeta no son un tema menor, pues los semiconductores son el corazón operativo de prácticamente toda la industria moderna actual. Desde la fabricación de automóviles hasta los teléfonos inteligentes y los equipos médicos más complejos, absolutamente todo depende de estos pequeños componentes electrónicos cuya cadena de suministro ahora se encuentra en el centro de una disputa geopolítica sin precedentes. Las autoridades chinas han dejado muy claro que las restricciones unilaterales impuestas desde Washington no harán más que fragmentar los mercados globales y encarecer drásticamente la tecnología para los consumidores finales en prácticamente todas las regiones del planeta.",
+                  "character": "guest_01"
+                },
+                {
+                  "text": "En este mismo contexto de alta tensión internacional, el propio mandatario estadounidense Donald Trump ha reconocido públicamente en declaraciones recientes que esta legislación de carácter proteccionista probablemente provocaría una guerra comercial a gran escala entre las economías más grandes del mundo. Lo más alarmante es que el propio presidente admitió sin ambages que la situación podría derivar incluso en escenarios todavía peores para la estabilidad financiera internacional, generando una profunda incertidumbre entre inversionistas y empresarios globales. Las repercusiones de un enfrentamiento comercial abierto en el sector tecnológico golpearían inevitablemente el crecimiento económico global, afectando de manera directa el empleo y la capacidad de recuperación de los mercados emergentes.",
+                  "character": "guest_01"
+                },
+                {
+                  "text": "Agradecemos enormemente este espacio para compartir con nuestra amable audiencia una perspectiva cercana sobre cómo las decisiones políticas tomadas en las altas esferas del poder económico terminan afectando la estabilidad financiera cotidiana de nuestros hogares y comunidades. Continuaremos siguiendo muy de cerca cada nueva declaración y movimiento diplomático en torno a esta guerra de los chips para mantenerles siempre oportunamente informados con rigor y objetividad. Los invitamos a no perderse la última parte de nuestra emisión especial, donde repasaremos los puntos clave de la jornada informativa en este su noticiero de confianza.",
+                  "character": "guest_01"
+                }
+              ],
+              "isTragic": false,
+              "characters": [
+                "guest_01"
+              ],
+              "durationSeconds": 180,
+              "primaryCharacter": "guest_01"
+            },
+            {
+              "text": "Resumen final informativo sobre los acontecimientos históricos de la URSS.",
+              "tone": "informativo",
+              "title": "Cierre informativo y reflexiones",
+              "claims": [
+                {
+                  "text": "La Unión Soviética era un enorme Estado integrado por 15 repúblicas.",
+                  "type": "fact",
+                  "character": "narrator_01",
+                  "sourceIds": [
+                    "src_8c58b2d006ea"
+                  ]
+                },
+                {
+                  "text": "La disolución de la URSS se oficializó en la Navidad de 1991.",
+                  "type": "fact",
+                  "character": "narrator_01",
+                  "sourceIds": [
+                    "src_8c58b2d006ea"
+                  ]
+                },
+                {
+                  "text": "La URSS llegó a tener una enorme influencia política, económica y tecnológica.",
+                  "type": "statement",
+                  "character": "narrator_01",
+                  "sourceIds": [
+                    "src_8c58b2d006ea"
+                  ]
+                }
+              ],
+              "number": 5,
+              "newsIds": [
+                "news_a0c81026f6ee"
+              ],
+              "dialogue": [
+                {
+                  "text": "Llegamos al final de esta emisión especial de El Michinoticiero y queremos agradecerles de todo corazón su preferencia y compañía a lo largo de este recorrido por los temas más destacados de la jornada. Para cerrar este espacio informativo, retomamos brevemente uno de los acontecimientos que hemos analizado con profundidad hoy y que continúa resonando en la memoria colectiva global a treinta y cinco años de su materialización definitiva. Nos referimos nuevamente al sorpresivo y espectacular colapso de la Unión Soviética, un gigantesco Estado integrado en su época de mayor esplendor por quince repúblicas que detentaban un poderío político, económico y tecnológico verdaderamente monumental en el escenario internacional.",
+                  "character": "narrator_01"
+                },
+                {
+                  "text": "La disolución de esta superpotencia mundial, cuya oficialización se consumó precisamente en plena época navideña del año 1991, sigue siendo objeto de estudio obligado para comprender las transformaciones profundas que han configurado el mapa político del mundo moderno. Los seis factores principales que explicaron este acontecimiento histórico nos enseñan que ningún sistema político o económico es invulnerable al desgaste interno, a las demandas sociales de cambio y a las crisis estructurales prolongadas. La caída de la URSS no solamente modificó las fronteras de Europa oriental y Asia central, sino que redefinió por completo las reglas de la diplomacia internacional y el equilibrio de fuerzas entre las potencias globales durante las últimas tres décadas.",
+                  "character": "narrator_01"
+                },
+                {
+                  "text": "Mantenernos informados sobre los acontecimientos que moldearon nuestro pasado reciente es la mejor herramienta disponible para entender con mayor claridad los desafíos complejos que enfrentamos en el presente y los que indudablemente surgirán en el futuro próximo. Desde las emergencias climáticas y las disputas tecnológicas comerciales hasta los grandes cambios geopolíticos, la labor periodística de investigación y análisis continuará siendo nuestro estandarte diario para servirles con la veracidad y el profesionalismo que ustedes se merecen. Esperamos que cada uno de los reportajes y entrevistas presentados a lo largo de esta transmisión hayan sido de su total interés y utilidad para comprender mejor la realidad internacional que nos rodea.",
+                  "character": "narrator_01"
+                },
+                {
+                  "text": "A nombre de todo el equipo de producción, conductores y analistas que hacen posible este espacio, les deseamos una excelente tarde y un próspero inicio de año lleno de salud y bienestar en compañía de sus seres queridos. Los esperamos en nuestra próxima emisión habitual para seguir compartiendo juntos las noticias más relevantes de México y el mundo con el estilo único de El Michinoticiero. Que pasen ustedes una magnífica tarde y recuerden mantenerse siempre muy bien informados a través de nuestras diferentes plataformas y señales oficiales. Hasta pronto y muchas gracias por su amable sintonía.",
+                  "character": "narrator_01"
+                }
+              ],
+              "isTragic": false,
+              "characters": [
+                "narrator_01"
+              ],
+              "durationSeconds": 180,
+              "primaryCharacter": "narrator_01"
+            }
+          ]
+        },
+        "prompt_version": "script-v2",
+        "status": "draft",
+        "created_at": "2026-12-26T21:38:53.749645+00:00",
+        "is_current": true,
+        "selection_mode": "recommended",
+        "total_duration_seconds": 900,
+        "model": "gemini-3.5-flash-lite",
+        "input_hash": "504b8d018db1c3f603be2d03321e4a5b8e11e0085bf38854623df82d3f66a9e8",
+        "output_hash": "3af6bb286e3a5c38641424a2f55a5f553bb229efdbab6095b2560704be48fb0c",
+        "tone_summary": {
+          "segment_1": {
+            "tone": "sobrio",
+            "isTragic": true,
+            "durationSeconds": 180,
+            "primaryCharacter": "anchor_01"
+          },
+          "segment_2": {
+            "tone": "cercano",
+            "isTragic": false,
+            "durationSeconds": 180,
+            "primaryCharacter": "reporter_01"
+          },
+          "segment_3": {
+            "tone": "analitico",
+            "isTragic": false,
+            "durationSeconds": 180,
+            "primaryCharacter": "analyst_01"
+          },
+          "segment_4": {
+            "tone": "cercano",
+            "isTragic": false,
+            "durationSeconds": 180,
+            "primaryCharacter": "guest_01"
+          },
+          "segment_5": {
+            "tone": "informativo",
+            "isTragic": false,
+            "durationSeconds": 180,
+            "primaryCharacter": "narrator_01"
+          }
+        },
+        "metadata": {
+          "usage": {
+            "inputTokens": 2091,
+            "outputTokens": 5212,
+            "estimatedCostUsd": 0.003441
+          },
+          "promptId": "P-01-04-editorial-script",
+          "requestId": "723e3006-54b3-4be5-a771-5ef47627729f",
+          "durationEstimate": {
+            "perSegment": [
+              {
+                "words": 430,
+                "number": 1,
+                "declaredSeconds": 180,
+                "estimatedSeconds": 184.71
+              },
+              {
+                "words": 463,
+                "number": 2,
+                "declaredSeconds": 180,
+                "estimatedSeconds": 187.35
+              },
+              {
+                "words": 447,
+                "number": 3,
+                "declaredSeconds": 180,
+                "estimatedSeconds": 183.14
+              },
+              {
+                "words": 421,
+                "number": 4,
+                "declaredSeconds": 180,
+                "estimatedSeconds": 184.65
+              },
+              {
+                "words": 425,
+                "number": 5,
+                "declaredSeconds": 180,
+                "estimatedSeconds": 178.96
+              }
+            ],
+            "totalWords": 2186,
+            "perCharacter": {
+              "comic_01": {
+                "words": 219,
+                "estimatedSeconds": 84.64
+              },
+              "guest_01": {
+                "words": 421,
+                "estimatedSeconds": 183.15
+              },
+              "anchor_01": {
+                "words": 213,
+                "estimatedSeconds": 92.64
+              },
+              "anchor_02": {
+                "words": 217,
+                "estimatedSeconds": 90.57
+              },
+              "analyst_01": {
+                "words": 228,
+                "estimatedSeconds": 97
+              },
+              "narrator_01": {
+                "words": 425,
+                "estimatedSeconds": 177.46
+              },
+              "reporter_01": {
+                "words": 245,
+                "estimatedSeconds": 100
+              },
+              "reporter_02": {
+                "words": 218,
+                "estimatedSeconds": 85.85
+              }
+            },
+            "declaredDurationSeconds": 900,
+            "estimatedDurationSeconds": 918.81
+          },
+          "providerAttempts": 1
+        }
+      }
+    ],
+    "currentScriptId": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+    "segments": [
+      {
+        "id": "1dd26f3f-9492-46f5-8e40-dff2309e066f",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "segment_number": 1,
+        "title": "Tragedia por lluvias en Esmeraldas",
+        "primary_character": "anchor_01",
+        "characters": [
+          "anchor_01",
+          "anchor_02"
+        ],
+        "tone": "sobrio",
+        "is_tragic": true,
+        "duration_seconds": 180,
+        "text": "Cobertura sobria sobre las víctimas mortales en Ecuador.",
+        "dialogue": [
+          {
+            "text": "Muy buenas tardes a toda nuestra respetable audiencia que nos acompaña en este espacio informativo de El Michinoticiero. Iniciamos esta emisión con una lamentable noticia internacional que nos obliga a mantener un tono sumamente sobrio y respetuoso debido a la gravedad de los hechos ocurridos recientemente en Sudamérica. De acuerdo con la información confirmada hasta el momento, al menos diecisiete personas han perdido la vida en la región de Esmeraldas, en la hermana República de Ecuador, como consecuencia directa de precipitaciones pluviales de una intensidad completamente inusitada que han azotado la zona durante las últimas horas y han dejado daños devastadores.",
+            "character": "anchor_01"
+          },
+          {
+            "text": "Así es, Gatalina, la situación es verdaderamente crítica y los reportes oficiales indican que estas lluvias torrenciales se encuentran estrechamente vinculadas al fenómeno climático conocido como El Niño. Los expertos en meteorología y cambio climático han señalado con preocupación que este episodio en particular podría catalogarse sin mayores dudas como el más fuerte y destructivo desde que se comenzaron a registrar de manera sistemática los datos modernos en la región. Las comunidades afectadas enfrentan una emergencia humanitaria de proporciones mayores, mientras los equipos de rescate hacen todo lo posible por localizar a personas desaparecidas y brindar atención médica urgente a los damnificados que lo han perdido absolutamente todo en medio de esta catástrofe natural.",
+            "character": "anchor_02"
+          },
+          {
+            "text": "Es fundamental destacar, para todos nuestros queridos televidentes, que este tipo de eventos climáticos extremos ponen de manifiesto la urgente necesidad de contar con mejores sistemas de prevención y respuesta ante desastres a nivel global. Las familias ecuatorianas hoy se encuentran de luto y desde este espacio enviamos nuestras más sinceras condolencias a todos los afectados por esta tragedia que enluta a la región latinoamericana. Continuaremos monitoreando de cerca la evolución de las labores de auxilio y las evaluaciones oficiales de daños que emitan las autoridades competentes en las próximas horas, manteniendo siempre el rigor periodístico y la sensibilidad humana que este tipo de dolorosas circunstancias exigen de nuestra labor informativa diaria.",
+            "character": "anchor_01"
+          },
+          {
+            "text": "Definitivamente nos unimos al dolor que embarga a tantas familias en Esmeraldas y reiteramos nuestro compromiso inquebrantable de llevarles la verdad con total seriedad. Seguiremos atentos a cualquier nueva actualización que surja desde el terreno sobre esta emergencia vinculada a El Niño, esperando que las condiciones meteorológicas permitan acelerar la llegada de ayuda humanitaria a los sectores más vulnerables. Hacemos una breve pausa institucional para reflexionar sobre la magnitud de estos impactos ambientales y regresamos de inmediato con más información de relevancia internacional en nuestro siguiente segmento, donde analizaremos otros temas de interés global para mantenerles siempre bien informados sobre el acontecer mundial.",
+            "character": "anchor_02"
+          }
+        ],
+        "source_news_ids": [
+          "d50d2245-45b4-40cc-beb1-eb3a7c872da8"
+        ],
+        "created_at": "2026-12-26T21:38:53.772846+00:00"
+      },
+      {
+        "id": "c0889eda-6a24-405d-8a7a-ae709cf710cd",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "segment_number": 2,
+        "title": "El colapso de la Unión Soviética",
+        "primary_character": "reporter_01",
+        "characters": [
+          "reporter_01",
+          "reporter_02"
+        ],
+        "tone": "cercano",
+        "is_tragic": false,
+        "duration_seconds": 180,
+        "text": "Análisis histórico sobre la disolución de la URSS.",
+        "dialogue": [
+          {
+            "text": "Qué tal amigos y amigas que sintonizan esta transmisión especial, hoy nos adentramos en un tema fascinante de la historia contemporánea que marcó un antes y un después en el equilibrio geopolítico mundial. Hablamos precisamente de los seis factores fundamentales que explican de manera detallada el sorpresivo y absolutamente espectacular colapso de la Unión Soviética ocurrido hace ya treinta y cinco años, un acontecimiento cuyas repercusiones e impactos políticos y sociales se siguen sintiendo con fuerza hasta nuestros días. Para entender este fenómeno, debemos recordar que la URSS fue en su momento un gigantesco y sumamente poderoso Estado que agrupaba a quince distintas repúblicas con una enorme influencia en los ámbitos político, económico y tecnológico a escala global.",
+            "character": "reporter_01"
+          },
+          {
+            "text": "Así es, compañero, resulta verdaderamente impresionante ponernos a pensar en cómo se explica una disolución tan rápida y completamente inesperada que terminó por oficializarse justo en la celebración de la Navidad de 1991. Muchas personas que vivieron aquella época todavía recuerdan la incredulidad con la que el mundo entero atestiguó el fin de una superpotencia que parecía destinada a perdurar por muchas décadas más. Los factores que los analistas han identificado van desde profundas fallas estructurales en el modelo económico centralizado hasta tensiones nacionalistas incontenibles dentro de las diversas repúblicas que conformaban aquel vasto territorio, pasando por costosas carreras armamentistas y problemas persistentes en el abastecimiento de bienes de consumo básico para la población general.",
+            "character": "reporter_02"
+          },
+          {
+            "text": "Es muy interesante notar cómo la combinación de reformas políticas internas impulsadas en sus últimos años, conocidas popularmente como la perestroika y la glásnost, terminaron por acelerar un proceso de apertura que el propio sistema ya no pudo controlar ni contener de forma pacífica. La falta de adaptación a las demandas modernas de la economía internacional y el desgaste político acumulado jugaron un papel estelar en este desenlace histórico que sorprendió tanto a los servicios de inteligencia occidentales como a los propios ciudadanos soviéticos. A treinta y cinco años de distancia de aquel histórico momento navideño, revisar estos seis factores nos otorga una perspectiva invaluable para comprender las dinámicas de poder actuales y cómo las grandes estructuras estatales pueden transformarse radicalmente en periodos de tiempo muy cortos.",
+            "character": "reporter_01"
+          },
+          {
+            "text": "Sin duda alguna, el legado de la Unión Soviética sigue vivo en las fronteras, los tratados y las tensiones geopolíticas que caracterizan el mapa de Europa oriental y Asia central en la actualidad. Estudiar este colapso no es solamente un ejercicio de memoria histórica, sino una herramienta indispensable para descifrar las complejidades del mundo moderno en el que vivimos hoy en día. Con esto cerramos este bloque de análisis histórico, invitando a todos ustedes a que continúen sintonizando nuestra programación especial, donde seguiremos desglosando los acontecimientos más relevantes que han moldeado la realidad internacional contemporánea y su influencia directa en nuestra vida cotidiana.",
+            "character": "reporter_02"
+          }
+        ],
+        "source_news_ids": [
+          "0d2932a2-e9bc-4381-a577-5dfa16128518"
+        ],
+        "created_at": "2026-12-26T21:38:53.803242+00:00"
+      },
+      {
+        "id": "948b4c55-f432-4e33-8be3-873faad81e32",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "segment_number": 3,
+        "title": "El hoacín, el pájaro apestoso",
+        "primary_character": "analyst_01",
+        "characters": [
+          "analyst_01",
+          "comic_01"
+        ],
+        "tone": "analitico",
+        "is_tragic": false,
+        "duration_seconds": 180,
+        "text": "Análisis científico sobre las rarezas evolutivas del hoacín amazónico.",
+        "dialogue": [
+          {
+            "text": "Muy buenas tardes a todos los entusiastas de la ciencia y la naturaleza que nos acompañan en esta sección de análisis especializado dentro de El Michinoticiero. Hoy abordaremos un descubrimiento verdaderamente fascinante que ha intrigado a la comunidad científica internacional durante décadas debido a su singularidad biológica absoluta. Nos referimos puntualmente a la notable rareza evolutiva del hoacín, también conocido popularmente en las regiones tropicales como el pájaro apestoso amazónico, una especie única en su tipo que presenta características anatómicas y comportamentales sumamente extrañas. Entre los aspectos más destacados de este peculiar animal se encuentra el hecho indiscutible de que come exactamente igual que una vaca, un rasgo digestivo sin parangón entre las aves modernas conocidas.",
+            "character": "analyst_01"
+          },
+          {
+            "text": "La verdad es que escuchar sobre un pájaro que mastica su comida y digiere como si fuera rumiante suena como sacado de una película de ciencia ficción o de una broma muy elaborada de la naturaleza. Pero los científicos aseguran que es completamente real y que este curioso habitante de la Amazonía tiene hábitos tan extravagantes como nacer con garras funcionales en las propias alas que le permiten trepar por los árboles con absoluta destreza. Además, para rematar esta lista de rarezas biológicas, resulta que los polluelos de esta especie tienen la increíble capacidad de nadar en el agua antes siquiera de poder desarrollar la habilidad de volar, desafiando por completo lo que comúnmente esperamos del comportamiento de cualquier ave típica en nuestro planeta.",
+            "character": "comic_01"
+          },
+          {
+            "text": "Así es, colega, y desde la perspectiva de la biología evolutiva, el estudio del hoacín representa un auténtico enigma que continúa desconcertando a los especialistas en filogenia aviar. Su sistema digestivo funciona mediante una fermentación estomacal por medio de bacterias muy similar a la que realizan los mamíferos rumiantes, lo cual explica ese característico aroma fuerte que le ha valido su peculiar apelativo popular en la región amazónica. Esta adaptación tan especializada demuestra cómo la evolución puede tomar caminos extraordinariamente complejos y divergentes para permitir que ciertas especies sobrevivan en nichos ecológicos muy específicos y altamente competitivos dentro de los densos bosques tropicales sudamericanos que forman parte vital de la biodiversidad global.",
+            "character": "analyst_01"
+          },
+          {
+            "text": "Sin duda alguna, la naturaleza nunca deja de sorprendernos con criaturas tan extravagantes como este famoso pájaro apestoso que parece combinar lo mejor y lo más raro de varios mundos animales diferentes. Es un recordatorio maravilloso de la inmensa diversidad biológica que todavía habita en los rincones más recónditos de nuestro planeta y que debemos proteger con empeño. Con esta fascinante lección de biología evolutiva nos vamos a una breve pausa comercial, recordándoles que la ciencia siempre tiene respuestas sorprendentes para los misterios más divertidos y extraños que ocurren todos los días en la naturaleza.",
+            "character": "comic_01"
+          }
+        ],
+        "source_news_ids": [
+          "9acff89b-7164-4b1d-a498-cef27f5490a2"
+        ],
+        "created_at": "2026-12-26T21:38:53.819702+00:00"
+      },
+      {
+        "id": "c09c2e56-4522-4378-8474-99a8bac72d53",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "segment_number": 4,
+        "title": "Advertencia sobre la ley de chips",
+        "primary_character": "guest_01",
+        "characters": [
+          "guest_01"
+        ],
+        "tone": "cercano",
+        "is_tragic": false,
+        "duration_seconds": 180,
+        "text": "Entrevista cercana sobre las advertencias económicas de China por chips.",
+        "dialogue": [
+          {
+            "text": "Muy buenas tardes a todos los televidentes que sintonizan este espacio de conversación cercana y análisis internacional en El Michinoticiero. Hoy nos encontramos abordando un asunto de vital importancia económica y comercial que mantiene en vilo a los mercados financieros de todo el mundo y amenaza la estabilidad global. Nos referimos directamente a las recientes y graves advertencias emitidas por el gobierno de China en torno al inminente caos económico mundial que podría desatar la controvertida legislación estadounidense sobre la producción y comercialización de semiconductores y chips tecnológicos avanzados. Esta disputa tecnológica está escalando a niveles sumamente delicados y preocupantes para la economía de todas las naciones involucradas directa o indirectamente.",
+            "character": "guest_01"
+          },
+          {
+            "text": "Es importante señalar que las tensiones comerciales entre las principales potencias económicas del planeta no son un tema menor, pues los semiconductores son el corazón operativo de prácticamente toda la industria moderna actual. Desde la fabricación de automóviles hasta los teléfonos inteligentes y los equipos médicos más complejos, absolutamente todo depende de estos pequeños componentes electrónicos cuya cadena de suministro ahora se encuentra en el centro de una disputa geopolítica sin precedentes. Las autoridades chinas han dejado muy claro que las restricciones unilaterales impuestas desde Washington no harán más que fragmentar los mercados globales y encarecer drásticamente la tecnología para los consumidores finales en prácticamente todas las regiones del planeta.",
+            "character": "guest_01"
+          },
+          {
+            "text": "En este mismo contexto de alta tensión internacional, el propio mandatario estadounidense Donald Trump ha reconocido públicamente en declaraciones recientes que esta legislación de carácter proteccionista probablemente provocaría una guerra comercial a gran escala entre las economías más grandes del mundo. Lo más alarmante es que el propio presidente admitió sin ambages que la situación podría derivar incluso en escenarios todavía peores para la estabilidad financiera internacional, generando una profunda incertidumbre entre inversionistas y empresarios globales. Las repercusiones de un enfrentamiento comercial abierto en el sector tecnológico golpearían inevitablemente el crecimiento económico global, afectando de manera directa el empleo y la capacidad de recuperación de los mercados emergentes.",
+            "character": "guest_01"
+          },
+          {
+            "text": "Agradecemos enormemente este espacio para compartir con nuestra amable audiencia una perspectiva cercana sobre cómo las decisiones políticas tomadas en las altas esferas del poder económico terminan afectando la estabilidad financiera cotidiana de nuestros hogares y comunidades. Continuaremos siguiendo muy de cerca cada nueva declaración y movimiento diplomático en torno a esta guerra de los chips para mantenerles siempre oportunamente informados con rigor y objetividad. Los invitamos a no perderse la última parte de nuestra emisión especial, donde repasaremos los puntos clave de la jornada informativa en este su noticiero de confianza.",
+            "character": "guest_01"
+          }
+        ],
+        "source_news_ids": [
+          "d3867446-336d-4a14-8d16-31d521fad892"
+        ],
+        "created_at": "2026-12-26T21:38:53.83767+00:00"
+      },
+      {
+        "id": "5b33059b-e766-47f5-990d-ec351e50d272",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "segment_number": 5,
+        "title": "Cierre informativo y reflexiones",
+        "primary_character": "narrator_01",
+        "characters": [
+          "narrator_01"
+        ],
+        "tone": "informativo",
+        "is_tragic": false,
+        "duration_seconds": 180,
+        "text": "Resumen final informativo sobre los acontecimientos históricos de la URSS.",
+        "dialogue": [
+          {
+            "text": "Llegamos al final de esta emisión especial de El Michinoticiero y queremos agradecerles de todo corazón su preferencia y compañía a lo largo de este recorrido por los temas más destacados de la jornada. Para cerrar este espacio informativo, retomamos brevemente uno de los acontecimientos que hemos analizado con profundidad hoy y que continúa resonando en la memoria colectiva global a treinta y cinco años de su materialización definitiva. Nos referimos nuevamente al sorpresivo y espectacular colapso de la Unión Soviética, un gigantesco Estado integrado en su época de mayor esplendor por quince repúblicas que detentaban un poderío político, económico y tecnológico verdaderamente monumental en el escenario internacional.",
+            "character": "narrator_01"
+          },
+          {
+            "text": "La disolución de esta superpotencia mundial, cuya oficialización se consumó precisamente en plena época navideña del año 1991, sigue siendo objeto de estudio obligado para comprender las transformaciones profundas que han configurado el mapa político del mundo moderno. Los seis factores principales que explicaron este acontecimiento histórico nos enseñan que ningún sistema político o económico es invulnerable al desgaste interno, a las demandas sociales de cambio y a las crisis estructurales prolongadas. La caída de la URSS no solamente modificó las fronteras de Europa oriental y Asia central, sino que redefinió por completo las reglas de la diplomacia internacional y el equilibrio de fuerzas entre las potencias globales durante las últimas tres décadas.",
+            "character": "narrator_01"
+          },
+          {
+            "text": "Mantenernos informados sobre los acontecimientos que moldearon nuestro pasado reciente es la mejor herramienta disponible para entender con mayor claridad los desafíos complejos que enfrentamos en el presente y los que indudablemente surgirán en el futuro próximo. Desde las emergencias climáticas y las disputas tecnológicas comerciales hasta los grandes cambios geopolíticos, la labor periodística de investigación y análisis continuará siendo nuestro estandarte diario para servirles con la veracidad y el profesionalismo que ustedes se merecen. Esperamos que cada uno de los reportajes y entrevistas presentados a lo largo de esta transmisión hayan sido de su total interés y utilidad para comprender mejor la realidad internacional que nos rodea.",
+            "character": "narrator_01"
+          },
+          {
+            "text": "A nombre de todo el equipo de producción, conductores y analistas que hacen posible este espacio, les deseamos una excelente tarde y un próspero inicio de año lleno de salud y bienestar en compañía de sus seres queridos. Los esperamos en nuestra próxima emisión habitual para seguir compartiendo juntos las noticias más relevantes de México y el mundo con el estilo único de El Michinoticiero. Que pasen ustedes una magnífica tarde y recuerden mantenerse siempre muy bien informados a través de nuestras diferentes plataformas y señales oficiales. Hasta pronto y muchas gracias por su amable sintonía.",
+            "character": "narrator_01"
+          }
+        ],
+        "source_news_ids": [
+          "0d2932a2-e9bc-4381-a577-5dfa16128518"
+        ],
+        "created_at": "2026-12-26T21:38:53.854663+00:00"
+      }
+    ],
+    "currentSegments": [
+      {
+        "id": "1dd26f3f-9492-46f5-8e40-dff2309e066f",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "segment_number": 1,
+        "title": "Tragedia por lluvias en Esmeraldas",
+        "primary_character": "anchor_01",
+        "characters": [
+          "anchor_01",
+          "anchor_02"
+        ],
+        "tone": "sobrio",
+        "is_tragic": true,
+        "duration_seconds": 180,
+        "text": "Cobertura sobria sobre las víctimas mortales en Ecuador.",
+        "dialogue": [
+          {
+            "text": "Muy buenas tardes a toda nuestra respetable audiencia que nos acompaña en este espacio informativo de El Michinoticiero. Iniciamos esta emisión con una lamentable noticia internacional que nos obliga a mantener un tono sumamente sobrio y respetuoso debido a la gravedad de los hechos ocurridos recientemente en Sudamérica. De acuerdo con la información confirmada hasta el momento, al menos diecisiete personas han perdido la vida en la región de Esmeraldas, en la hermana República de Ecuador, como consecuencia directa de precipitaciones pluviales de una intensidad completamente inusitada que han azotado la zona durante las últimas horas y han dejado daños devastadores.",
+            "character": "anchor_01"
+          },
+          {
+            "text": "Así es, Gatalina, la situación es verdaderamente crítica y los reportes oficiales indican que estas lluvias torrenciales se encuentran estrechamente vinculadas al fenómeno climático conocido como El Niño. Los expertos en meteorología y cambio climático han señalado con preocupación que este episodio en particular podría catalogarse sin mayores dudas como el más fuerte y destructivo desde que se comenzaron a registrar de manera sistemática los datos modernos en la región. Las comunidades afectadas enfrentan una emergencia humanitaria de proporciones mayores, mientras los equipos de rescate hacen todo lo posible por localizar a personas desaparecidas y brindar atención médica urgente a los damnificados que lo han perdido absolutamente todo en medio de esta catástrofe natural.",
+            "character": "anchor_02"
+          },
+          {
+            "text": "Es fundamental destacar, para todos nuestros queridos televidentes, que este tipo de eventos climáticos extremos ponen de manifiesto la urgente necesidad de contar con mejores sistemas de prevención y respuesta ante desastres a nivel global. Las familias ecuatorianas hoy se encuentran de luto y desde este espacio enviamos nuestras más sinceras condolencias a todos los afectados por esta tragedia que enluta a la región latinoamericana. Continuaremos monitoreando de cerca la evolución de las labores de auxilio y las evaluaciones oficiales de daños que emitan las autoridades competentes en las próximas horas, manteniendo siempre el rigor periodístico y la sensibilidad humana que este tipo de dolorosas circunstancias exigen de nuestra labor informativa diaria.",
+            "character": "anchor_01"
+          },
+          {
+            "text": "Definitivamente nos unimos al dolor que embarga a tantas familias en Esmeraldas y reiteramos nuestro compromiso inquebrantable de llevarles la verdad con total seriedad. Seguiremos atentos a cualquier nueva actualización que surja desde el terreno sobre esta emergencia vinculada a El Niño, esperando que las condiciones meteorológicas permitan acelerar la llegada de ayuda humanitaria a los sectores más vulnerables. Hacemos una breve pausa institucional para reflexionar sobre la magnitud de estos impactos ambientales y regresamos de inmediato con más información de relevancia internacional en nuestro siguiente segmento, donde analizaremos otros temas de interés global para mantenerles siempre bien informados sobre el acontecer mundial.",
+            "character": "anchor_02"
+          }
+        ],
+        "source_news_ids": [
+          "d50d2245-45b4-40cc-beb1-eb3a7c872da8"
+        ],
+        "created_at": "2026-12-26T21:38:53.772846+00:00"
+      },
+      {
+        "id": "c0889eda-6a24-405d-8a7a-ae709cf710cd",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "segment_number": 2,
+        "title": "El colapso de la Unión Soviética",
+        "primary_character": "reporter_01",
+        "characters": [
+          "reporter_01",
+          "reporter_02"
+        ],
+        "tone": "cercano",
+        "is_tragic": false,
+        "duration_seconds": 180,
+        "text": "Análisis histórico sobre la disolución de la URSS.",
+        "dialogue": [
+          {
+            "text": "Qué tal amigos y amigas que sintonizan esta transmisión especial, hoy nos adentramos en un tema fascinante de la historia contemporánea que marcó un antes y un después en el equilibrio geopolítico mundial. Hablamos precisamente de los seis factores fundamentales que explican de manera detallada el sorpresivo y absolutamente espectacular colapso de la Unión Soviética ocurrido hace ya treinta y cinco años, un acontecimiento cuyas repercusiones e impactos políticos y sociales se siguen sintiendo con fuerza hasta nuestros días. Para entender este fenómeno, debemos recordar que la URSS fue en su momento un gigantesco y sumamente poderoso Estado que agrupaba a quince distintas repúblicas con una enorme influencia en los ámbitos político, económico y tecnológico a escala global.",
+            "character": "reporter_01"
+          },
+          {
+            "text": "Así es, compañero, resulta verdaderamente impresionante ponernos a pensar en cómo se explica una disolución tan rápida y completamente inesperada que terminó por oficializarse justo en la celebración de la Navidad de 1991. Muchas personas que vivieron aquella época todavía recuerdan la incredulidad con la que el mundo entero atestiguó el fin de una superpotencia que parecía destinada a perdurar por muchas décadas más. Los factores que los analistas han identificado van desde profundas fallas estructurales en el modelo económico centralizado hasta tensiones nacionalistas incontenibles dentro de las diversas repúblicas que conformaban aquel vasto territorio, pasando por costosas carreras armamentistas y problemas persistentes en el abastecimiento de bienes de consumo básico para la población general.",
+            "character": "reporter_02"
+          },
+          {
+            "text": "Es muy interesante notar cómo la combinación de reformas políticas internas impulsadas en sus últimos años, conocidas popularmente como la perestroika y la glásnost, terminaron por acelerar un proceso de apertura que el propio sistema ya no pudo controlar ni contener de forma pacífica. La falta de adaptación a las demandas modernas de la economía internacional y el desgaste político acumulado jugaron un papel estelar en este desenlace histórico que sorprendió tanto a los servicios de inteligencia occidentales como a los propios ciudadanos soviéticos. A treinta y cinco años de distancia de aquel histórico momento navideño, revisar estos seis factores nos otorga una perspectiva invaluable para comprender las dinámicas de poder actuales y cómo las grandes estructuras estatales pueden transformarse radicalmente en periodos de tiempo muy cortos.",
+            "character": "reporter_01"
+          },
+          {
+            "text": "Sin duda alguna, el legado de la Unión Soviética sigue vivo en las fronteras, los tratados y las tensiones geopolíticas que caracterizan el mapa de Europa oriental y Asia central en la actualidad. Estudiar este colapso no es solamente un ejercicio de memoria histórica, sino una herramienta indispensable para descifrar las complejidades del mundo moderno en el que vivimos hoy en día. Con esto cerramos este bloque de análisis histórico, invitando a todos ustedes a que continúen sintonizando nuestra programación especial, donde seguiremos desglosando los acontecimientos más relevantes que han moldeado la realidad internacional contemporánea y su influencia directa en nuestra vida cotidiana.",
+            "character": "reporter_02"
+          }
+        ],
+        "source_news_ids": [
+          "0d2932a2-e9bc-4381-a577-5dfa16128518"
+        ],
+        "created_at": "2026-12-26T21:38:53.803242+00:00"
+      },
+      {
+        "id": "948b4c55-f432-4e33-8be3-873faad81e32",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "segment_number": 3,
+        "title": "El hoacín, el pájaro apestoso",
+        "primary_character": "analyst_01",
+        "characters": [
+          "analyst_01",
+          "comic_01"
+        ],
+        "tone": "analitico",
+        "is_tragic": false,
+        "duration_seconds": 180,
+        "text": "Análisis científico sobre las rarezas evolutivas del hoacín amazónico.",
+        "dialogue": [
+          {
+            "text": "Muy buenas tardes a todos los entusiastas de la ciencia y la naturaleza que nos acompañan en esta sección de análisis especializado dentro de El Michinoticiero. Hoy abordaremos un descubrimiento verdaderamente fascinante que ha intrigado a la comunidad científica internacional durante décadas debido a su singularidad biológica absoluta. Nos referimos puntualmente a la notable rareza evolutiva del hoacín, también conocido popularmente en las regiones tropicales como el pájaro apestoso amazónico, una especie única en su tipo que presenta características anatómicas y comportamentales sumamente extrañas. Entre los aspectos más destacados de este peculiar animal se encuentra el hecho indiscutible de que come exactamente igual que una vaca, un rasgo digestivo sin parangón entre las aves modernas conocidas.",
+            "character": "analyst_01"
+          },
+          {
+            "text": "La verdad es que escuchar sobre un pájaro que mastica su comida y digiere como si fuera rumiante suena como sacado de una película de ciencia ficción o de una broma muy elaborada de la naturaleza. Pero los científicos aseguran que es completamente real y que este curioso habitante de la Amazonía tiene hábitos tan extravagantes como nacer con garras funcionales en las propias alas que le permiten trepar por los árboles con absoluta destreza. Además, para rematar esta lista de rarezas biológicas, resulta que los polluelos de esta especie tienen la increíble capacidad de nadar en el agua antes siquiera de poder desarrollar la habilidad de volar, desafiando por completo lo que comúnmente esperamos del comportamiento de cualquier ave típica en nuestro planeta.",
+            "character": "comic_01"
+          },
+          {
+            "text": "Así es, colega, y desde la perspectiva de la biología evolutiva, el estudio del hoacín representa un auténtico enigma que continúa desconcertando a los especialistas en filogenia aviar. Su sistema digestivo funciona mediante una fermentación estomacal por medio de bacterias muy similar a la que realizan los mamíferos rumiantes, lo cual explica ese característico aroma fuerte que le ha valido su peculiar apelativo popular en la región amazónica. Esta adaptación tan especializada demuestra cómo la evolución puede tomar caminos extraordinariamente complejos y divergentes para permitir que ciertas especies sobrevivan en nichos ecológicos muy específicos y altamente competitivos dentro de los densos bosques tropicales sudamericanos que forman parte vital de la biodiversidad global.",
+            "character": "analyst_01"
+          },
+          {
+            "text": "Sin duda alguna, la naturaleza nunca deja de sorprendernos con criaturas tan extravagantes como este famoso pájaro apestoso que parece combinar lo mejor y lo más raro de varios mundos animales diferentes. Es un recordatorio maravilloso de la inmensa diversidad biológica que todavía habita en los rincones más recónditos de nuestro planeta y que debemos proteger con empeño. Con esta fascinante lección de biología evolutiva nos vamos a una breve pausa comercial, recordándoles que la ciencia siempre tiene respuestas sorprendentes para los misterios más divertidos y extraños que ocurren todos los días en la naturaleza.",
+            "character": "comic_01"
+          }
+        ],
+        "source_news_ids": [
+          "9acff89b-7164-4b1d-a498-cef27f5490a2"
+        ],
+        "created_at": "2026-12-26T21:38:53.819702+00:00"
+      },
+      {
+        "id": "c09c2e56-4522-4378-8474-99a8bac72d53",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "segment_number": 4,
+        "title": "Advertencia sobre la ley de chips",
+        "primary_character": "guest_01",
+        "characters": [
+          "guest_01"
+        ],
+        "tone": "cercano",
+        "is_tragic": false,
+        "duration_seconds": 180,
+        "text": "Entrevista cercana sobre las advertencias económicas de China por chips.",
+        "dialogue": [
+          {
+            "text": "Muy buenas tardes a todos los televidentes que sintonizan este espacio de conversación cercana y análisis internacional en El Michinoticiero. Hoy nos encontramos abordando un asunto de vital importancia económica y comercial que mantiene en vilo a los mercados financieros de todo el mundo y amenaza la estabilidad global. Nos referimos directamente a las recientes y graves advertencias emitidas por el gobierno de China en torno al inminente caos económico mundial que podría desatar la controvertida legislación estadounidense sobre la producción y comercialización de semiconductores y chips tecnológicos avanzados. Esta disputa tecnológica está escalando a niveles sumamente delicados y preocupantes para la economía de todas las naciones involucradas directa o indirectamente.",
+            "character": "guest_01"
+          },
+          {
+            "text": "Es importante señalar que las tensiones comerciales entre las principales potencias económicas del planeta no son un tema menor, pues los semiconductores son el corazón operativo de prácticamente toda la industria moderna actual. Desde la fabricación de automóviles hasta los teléfonos inteligentes y los equipos médicos más complejos, absolutamente todo depende de estos pequeños componentes electrónicos cuya cadena de suministro ahora se encuentra en el centro de una disputa geopolítica sin precedentes. Las autoridades chinas han dejado muy claro que las restricciones unilaterales impuestas desde Washington no harán más que fragmentar los mercados globales y encarecer drásticamente la tecnología para los consumidores finales en prácticamente todas las regiones del planeta.",
+            "character": "guest_01"
+          },
+          {
+            "text": "En este mismo contexto de alta tensión internacional, el propio mandatario estadounidense Donald Trump ha reconocido públicamente en declaraciones recientes que esta legislación de carácter proteccionista probablemente provocaría una guerra comercial a gran escala entre las economías más grandes del mundo. Lo más alarmante es que el propio presidente admitió sin ambages que la situación podría derivar incluso en escenarios todavía peores para la estabilidad financiera internacional, generando una profunda incertidumbre entre inversionistas y empresarios globales. Las repercusiones de un enfrentamiento comercial abierto en el sector tecnológico golpearían inevitablemente el crecimiento económico global, afectando de manera directa el empleo y la capacidad de recuperación de los mercados emergentes.",
+            "character": "guest_01"
+          },
+          {
+            "text": "Agradecemos enormemente este espacio para compartir con nuestra amable audiencia una perspectiva cercana sobre cómo las decisiones políticas tomadas en las altas esferas del poder económico terminan afectando la estabilidad financiera cotidiana de nuestros hogares y comunidades. Continuaremos siguiendo muy de cerca cada nueva declaración y movimiento diplomático en torno a esta guerra de los chips para mantenerles siempre oportunamente informados con rigor y objetividad. Los invitamos a no perderse la última parte de nuestra emisión especial, donde repasaremos los puntos clave de la jornada informativa en este su noticiero de confianza.",
+            "character": "guest_01"
+          }
+        ],
+        "source_news_ids": [
+          "d3867446-336d-4a14-8d16-31d521fad892"
+        ],
+        "created_at": "2026-12-26T21:38:53.83767+00:00"
+      },
+      {
+        "id": "5b33059b-e766-47f5-990d-ec351e50d272",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "segment_number": 5,
+        "title": "Cierre informativo y reflexiones",
+        "primary_character": "narrator_01",
+        "characters": [
+          "narrator_01"
+        ],
+        "tone": "informativo",
+        "is_tragic": false,
+        "duration_seconds": 180,
+        "text": "Resumen final informativo sobre los acontecimientos históricos de la URSS.",
+        "dialogue": [
+          {
+            "text": "Llegamos al final de esta emisión especial de El Michinoticiero y queremos agradecerles de todo corazón su preferencia y compañía a lo largo de este recorrido por los temas más destacados de la jornada. Para cerrar este espacio informativo, retomamos brevemente uno de los acontecimientos que hemos analizado con profundidad hoy y que continúa resonando en la memoria colectiva global a treinta y cinco años de su materialización definitiva. Nos referimos nuevamente al sorpresivo y espectacular colapso de la Unión Soviética, un gigantesco Estado integrado en su época de mayor esplendor por quince repúblicas que detentaban un poderío político, económico y tecnológico verdaderamente monumental en el escenario internacional.",
+            "character": "narrator_01"
+          },
+          {
+            "text": "La disolución de esta superpotencia mundial, cuya oficialización se consumó precisamente en plena época navideña del año 1991, sigue siendo objeto de estudio obligado para comprender las transformaciones profundas que han configurado el mapa político del mundo moderno. Los seis factores principales que explicaron este acontecimiento histórico nos enseñan que ningún sistema político o económico es invulnerable al desgaste interno, a las demandas sociales de cambio y a las crisis estructurales prolongadas. La caída de la URSS no solamente modificó las fronteras de Europa oriental y Asia central, sino que redefinió por completo las reglas de la diplomacia internacional y el equilibrio de fuerzas entre las potencias globales durante las últimas tres décadas.",
+            "character": "narrator_01"
+          },
+          {
+            "text": "Mantenernos informados sobre los acontecimientos que moldearon nuestro pasado reciente es la mejor herramienta disponible para entender con mayor claridad los desafíos complejos que enfrentamos en el presente y los que indudablemente surgirán en el futuro próximo. Desde las emergencias climáticas y las disputas tecnológicas comerciales hasta los grandes cambios geopolíticos, la labor periodística de investigación y análisis continuará siendo nuestro estandarte diario para servirles con la veracidad y el profesionalismo que ustedes se merecen. Esperamos que cada uno de los reportajes y entrevistas presentados a lo largo de esta transmisión hayan sido de su total interés y utilidad para comprender mejor la realidad internacional que nos rodea.",
+            "character": "narrator_01"
+          },
+          {
+            "text": "A nombre de todo el equipo de producción, conductores y analistas que hacen posible este espacio, les deseamos una excelente tarde y un próspero inicio de año lleno de salud y bienestar en compañía de sus seres queridos. Los esperamos en nuestra próxima emisión habitual para seguir compartiendo juntos las noticias más relevantes de México y el mundo con el estilo único de El Michinoticiero. Que pasen ustedes una magnífica tarde y recuerden mantenerse siempre muy bien informados a través de nuestras diferentes plataformas y señales oficiales. Hasta pronto y muchas gracias por su amable sintonía.",
+            "character": "narrator_01"
+          }
+        ],
+        "source_news_ids": [
+          "0d2932a2-e9bc-4381-a577-5dfa16128518"
+        ],
+        "created_at": "2026-12-26T21:38:53.854663+00:00"
+      }
+    ],
+    "claims": [
+      {
+        "id": "2aa612d1-6e5b-477b-b43b-5997433c5693",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c09c2e56-4522-4378-8474-99a8bac72d53",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 1,
+        "claim_type": "fact",
+        "claim_text": "China advierte de un caos económico mundial por la ley estadounidense sobre chips.",
+        "character_key": "guest_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cqd00edzlkgdo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_db6334af8773",
+            "sourceId": "src_ce3790afd23c",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d3867446-336d-4a14-8d16-31d521fad892",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T02:22:33.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.845608+00:00"
+      },
+      {
+        "id": "c43cccda-56e9-42d6-bdfb-8ccee972f428",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "948b4c55-f432-4e33-8be3-873faad81e32",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 1,
+        "claim_type": "fact",
+        "claim_text": "El hoacín es conocido como el pájaro apestoso amazónico.",
+        "character_key": "analyst_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cv988dnlr1ywo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_fda1474c9d30",
+            "sourceId": "src_fb797ae84e3a",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "9acff89b-7164-4b1d-a498-cef27f5490a2",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T17:01:53.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.829226+00:00"
+      },
+      {
+        "id": "70442eda-02c2-4608-b3fe-d4f73a7235e2",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "1dd26f3f-9492-46f5-8e40-dff2309e066f",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 1,
+        "claim_type": "fact",
+        "claim_text": "Al menos 17 personas murieron en Esmeraldas, Ecuador, por lluvias intensas.",
+        "character_key": "anchor_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c9622zv2yyd0o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_5d761aaeb3cc",
+            "sourceId": "src_b2a290a2d17f",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d50d2245-45b4-40cc-beb1-eb3a7c872da8",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T12:06:51.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.784355+00:00"
+      },
+      {
+        "id": "4fdc0640-ce5e-48fa-91ec-273c87ccdb5b",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c0889eda-6a24-405d-8a7a-ae709cf710cd",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 1,
+        "claim_type": "fact",
+        "claim_text": "La Unión Soviética era un poderoso Estado integrado por 15 repúblicas.",
+        "character_key": "reporter_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.810934+00:00"
+      },
+      {
+        "id": "31925ca7-4d7f-4c56-98b5-3b7932fa10c8",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "5b33059b-e766-47f5-990d-ec351e50d272",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 1,
+        "claim_type": "fact",
+        "claim_text": "La Unión Soviética era un enorme Estado integrado por 15 repúblicas.",
+        "character_key": "narrator_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.862512+00:00"
+      },
+      {
+        "id": "82f05ae8-7d35-47d5-8503-c6da96c12e63",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "948b4c55-f432-4e33-8be3-873faad81e32",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 2,
+        "claim_type": "fact",
+        "claim_text": "El hoatzin nace con garras en las alas, trepa a los árboles y nada antes de volar.",
+        "character_key": "comic_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cv988dnlr1ywo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_fda1474c9d30",
+            "sourceId": "src_fb797ae84e3a",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "9acff89b-7164-4b1d-a498-cef27f5490a2",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T17:01:53.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.829226+00:00"
+      },
+      {
+        "id": "1c7dcea1-ff9d-42cd-bd35-54d7c3adcd57",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "1dd26f3f-9492-46f5-8e40-dff2309e066f",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 2,
+        "claim_type": "analysis",
+        "claim_text": "Las lluvias torrenciales están relacionadas al fenómeno climático El Niño.",
+        "character_key": "anchor_02",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c9622zv2yyd0o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_5d761aaeb3cc",
+            "sourceId": "src_b2a290a2d17f",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d50d2245-45b4-40cc-beb1-eb3a7c872da8",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T12:06:51.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.784355+00:00"
+      },
+      {
+        "id": "3977d2cd-be31-479d-962a-8b45408ce84b",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c0889eda-6a24-405d-8a7a-ae709cf710cd",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 2,
+        "claim_type": "fact",
+        "claim_text": "La disolución de la URSS se oficializó en la Navidad de 1991.",
+        "character_key": "reporter_02",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.810934+00:00"
+      },
+      {
+        "id": "cfdacf89-bad6-4be9-b392-26726f4ffcf5",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c09c2e56-4522-4378-8474-99a8bac72d53",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 2,
+        "claim_type": "statement",
+        "claim_text": "Trump reconoció que la legislación probablemente provocaría una guerra comercial a gran escala.",
+        "character_key": "guest_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cqd00edzlkgdo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_db6334af8773",
+            "sourceId": "src_ce3790afd23c",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d3867446-336d-4a14-8d16-31d521fad892",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T02:22:33.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.845608+00:00"
+      },
+      {
+        "id": "49d31773-75ca-48ff-a6a8-f34818abe73a",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "5b33059b-e766-47f5-990d-ec351e50d272",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 2,
+        "claim_type": "fact",
+        "claim_text": "La disolución de la URSS se oficializó en la Navidad de 1991.",
+        "character_key": "narrator_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.862512+00:00"
+      },
+      {
+        "id": "c14d12db-f866-4c70-9582-eac601e96d0b",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "5b33059b-e766-47f5-990d-ec351e50d272",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 3,
+        "claim_type": "statement",
+        "claim_text": "La URSS llegó a tener una enorme influencia política, económica y tecnológica.",
+        "character_key": "narrator_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.862512+00:00"
+      },
+      {
+        "id": "fb542bd8-6c17-41bf-b225-a7ccf44d05c3",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c09c2e56-4522-4378-8474-99a8bac72d53",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 3,
+        "claim_type": "statement",
+        "claim_text": "Trump advirtió sobre algo peor derivado de la ley de chips.",
+        "character_key": "guest_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cqd00edzlkgdo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_db6334af8773",
+            "sourceId": "src_ce3790afd23c",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d3867446-336d-4a14-8d16-31d521fad892",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T02:22:33.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.845608+00:00"
+      },
+      {
+        "id": "36a5021c-d6b1-4b18-b80a-31039704fa30",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "1dd26f3f-9492-46f5-8e40-dff2309e066f",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 3,
+        "claim_type": "statement",
+        "claim_text": "Es el fenómeno de El Niño más fuerte desde que comenzaron los registros modernos.",
+        "character_key": "anchor_02",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c9622zv2yyd0o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_5d761aaeb3cc",
+            "sourceId": "src_b2a290a2d17f",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d50d2245-45b4-40cc-beb1-eb3a7c872da8",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T12:06:51.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.784355+00:00"
+      },
+      {
+        "id": "0a8fec29-c625-4c68-b107-b2345e727059",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "948b4c55-f432-4e33-8be3-873faad81e32",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 3,
+        "claim_type": "fact",
+        "claim_text": "El hoacín digiere la comida como una vaca.",
+        "character_key": "analyst_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cv988dnlr1ywo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_fda1474c9d30",
+            "sourceId": "src_fb797ae84e3a",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "9acff89b-7164-4b1d-a498-cef27f5490a2",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T17:01:53.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.829226+00:00"
+      },
+      {
+        "id": "8f38a81b-631d-4ad3-bb95-59704874ea39",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c0889eda-6a24-405d-8a7a-ae709cf710cd",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 3,
+        "claim_type": "statement",
+        "claim_text": "La URSS tuvo una enorme influencia política, económica y tecnológica.",
+        "character_key": "reporter_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.810934+00:00"
+      }
+    ],
+    "currentClaims": [
+      {
+        "id": "2aa612d1-6e5b-477b-b43b-5997433c5693",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c09c2e56-4522-4378-8474-99a8bac72d53",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 1,
+        "claim_type": "fact",
+        "claim_text": "China advierte de un caos económico mundial por la ley estadounidense sobre chips.",
+        "character_key": "guest_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cqd00edzlkgdo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_db6334af8773",
+            "sourceId": "src_ce3790afd23c",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d3867446-336d-4a14-8d16-31d521fad892",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T02:22:33.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.845608+00:00"
+      },
+      {
+        "id": "c43cccda-56e9-42d6-bdfb-8ccee972f428",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "948b4c55-f432-4e33-8be3-873faad81e32",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 1,
+        "claim_type": "fact",
+        "claim_text": "El hoacín es conocido como el pájaro apestoso amazónico.",
+        "character_key": "analyst_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cv988dnlr1ywo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_fda1474c9d30",
+            "sourceId": "src_fb797ae84e3a",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "9acff89b-7164-4b1d-a498-cef27f5490a2",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T17:01:53.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.829226+00:00"
+      },
+      {
+        "id": "70442eda-02c2-4608-b3fe-d4f73a7235e2",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "1dd26f3f-9492-46f5-8e40-dff2309e066f",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 1,
+        "claim_type": "fact",
+        "claim_text": "Al menos 17 personas murieron en Esmeraldas, Ecuador, por lluvias intensas.",
+        "character_key": "anchor_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c9622zv2yyd0o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_5d761aaeb3cc",
+            "sourceId": "src_b2a290a2d17f",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d50d2245-45b4-40cc-beb1-eb3a7c872da8",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T12:06:51.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.784355+00:00"
+      },
+      {
+        "id": "4fdc0640-ce5e-48fa-91ec-273c87ccdb5b",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c0889eda-6a24-405d-8a7a-ae709cf710cd",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 1,
+        "claim_type": "fact",
+        "claim_text": "La Unión Soviética era un poderoso Estado integrado por 15 repúblicas.",
+        "character_key": "reporter_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.810934+00:00"
+      },
+      {
+        "id": "31925ca7-4d7f-4c56-98b5-3b7932fa10c8",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "5b33059b-e766-47f5-990d-ec351e50d272",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 1,
+        "claim_type": "fact",
+        "claim_text": "La Unión Soviética era un enorme Estado integrado por 15 repúblicas.",
+        "character_key": "narrator_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.862512+00:00"
+      },
+      {
+        "id": "82f05ae8-7d35-47d5-8503-c6da96c12e63",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "948b4c55-f432-4e33-8be3-873faad81e32",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 2,
+        "claim_type": "fact",
+        "claim_text": "El hoatzin nace con garras en las alas, trepa a los árboles y nada antes de volar.",
+        "character_key": "comic_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cv988dnlr1ywo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_fda1474c9d30",
+            "sourceId": "src_fb797ae84e3a",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "9acff89b-7164-4b1d-a498-cef27f5490a2",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T17:01:53.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.829226+00:00"
+      },
+      {
+        "id": "1c7dcea1-ff9d-42cd-bd35-54d7c3adcd57",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "1dd26f3f-9492-46f5-8e40-dff2309e066f",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 2,
+        "claim_type": "analysis",
+        "claim_text": "Las lluvias torrenciales están relacionadas al fenómeno climático El Niño.",
+        "character_key": "anchor_02",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c9622zv2yyd0o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_5d761aaeb3cc",
+            "sourceId": "src_b2a290a2d17f",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d50d2245-45b4-40cc-beb1-eb3a7c872da8",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T12:06:51.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.784355+00:00"
+      },
+      {
+        "id": "3977d2cd-be31-479d-962a-8b45408ce84b",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c0889eda-6a24-405d-8a7a-ae709cf710cd",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 2,
+        "claim_type": "fact",
+        "claim_text": "La disolución de la URSS se oficializó en la Navidad de 1991.",
+        "character_key": "reporter_02",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.810934+00:00"
+      },
+      {
+        "id": "cfdacf89-bad6-4be9-b392-26726f4ffcf5",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c09c2e56-4522-4378-8474-99a8bac72d53",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 2,
+        "claim_type": "statement",
+        "claim_text": "Trump reconoció que la legislación probablemente provocaría una guerra comercial a gran escala.",
+        "character_key": "guest_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cqd00edzlkgdo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_db6334af8773",
+            "sourceId": "src_ce3790afd23c",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d3867446-336d-4a14-8d16-31d521fad892",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T02:22:33.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.845608+00:00"
+      },
+      {
+        "id": "49d31773-75ca-48ff-a6a8-f34818abe73a",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "5b33059b-e766-47f5-990d-ec351e50d272",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 2,
+        "claim_type": "fact",
+        "claim_text": "La disolución de la URSS se oficializó en la Navidad de 1991.",
+        "character_key": "narrator_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.862512+00:00"
+      },
+      {
+        "id": "c14d12db-f866-4c70-9582-eac601e96d0b",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "5b33059b-e766-47f5-990d-ec351e50d272",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 3,
+        "claim_type": "statement",
+        "claim_text": "La URSS llegó a tener una enorme influencia política, económica y tecnológica.",
+        "character_key": "narrator_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.862512+00:00"
+      },
+      {
+        "id": "fb542bd8-6c17-41bf-b225-a7ccf44d05c3",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c09c2e56-4522-4378-8474-99a8bac72d53",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 3,
+        "claim_type": "statement",
+        "claim_text": "Trump advirtió sobre algo peor derivado de la ley de chips.",
+        "character_key": "guest_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cqd00edzlkgdo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_db6334af8773",
+            "sourceId": "src_ce3790afd23c",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d3867446-336d-4a14-8d16-31d521fad892",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T02:22:33.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.845608+00:00"
+      },
+      {
+        "id": "36a5021c-d6b1-4b18-b80a-31039704fa30",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "1dd26f3f-9492-46f5-8e40-dff2309e066f",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 3,
+        "claim_type": "statement",
+        "claim_text": "Es el fenómeno de El Niño más fuerte desde que comenzaron los registros modernos.",
+        "character_key": "anchor_02",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c9622zv2yyd0o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_5d761aaeb3cc",
+            "sourceId": "src_b2a290a2d17f",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "d50d2245-45b4-40cc-beb1-eb3a7c872da8",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T12:06:51.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.784355+00:00"
+      },
+      {
+        "id": "0a8fec29-c625-4c68-b107-b2345e727059",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "948b4c55-f432-4e33-8be3-873faad81e32",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 3,
+        "claim_type": "fact",
+        "claim_text": "El hoacín digiere la comida como una vaca.",
+        "character_key": "analyst_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/cv988dnlr1ywo?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_fda1474c9d30",
+            "sourceId": "src_fb797ae84e3a",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "9acff89b-7164-4b1d-a498-cef27f5490a2",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T17:01:53.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.829226+00:00"
+      },
+      {
+        "id": "8f38a81b-631d-4ad3-bb95-59704874ea39",
+        "script_id": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+        "segment_id": "c0889eda-6a24-405d-8a7a-ae709cf710cd",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "claim_order": 3,
+        "claim_type": "statement",
+        "claim_text": "La URSS tuvo una enorme influencia política, económica y tecnológica.",
+        "character_key": "reporter_01",
+        "source_refs": [
+          {
+            "url": "https://www.bbc.com/mundo/articles/c65y178j7zx5o?at_medium=RSS&at_campaign=rss",
+            "domain": "www.bbc.com",
+            "newsId": "news_a0c81026f6ee",
+            "sourceId": "src_8c58b2d006ea",
+            "publisher": "feeds.bbci.co.uk",
+            "accessedAt": "2026-12-30T09:00:00.000Z",
+            "newsItemId": "0d2932a2-e9bc-4381-a577-5dfa16128518",
+            "sourceType": "independent_secondary",
+            "publishedAt": "2026-12-26T04:59:27.000Z"
+          }
+        ],
+        "created_at": "2026-12-26T21:38:53.810934+00:00"
+      }
+    ],
+    "jobRuns": [
+      {
+        "id": "69b0419f-0e67-4c54-8040-8c515cbc3bf1",
+        "job_type": "editorial_research",
+        "idempotency_key": "editorial:research:2026-12-30",
+        "request_id": "723e3006-54b3-4be5-a771-5ef47627729f",
+        "status": "succeeded",
+        "attempt": 1,
+        "error_message": null,
+        "started_at": "2026-12-26T21:38:35.448858+00:00",
+        "finished_at": "2026-12-26T21:38:53.876+00:00"
+      }
+    ],
+    "costLedger": [
+      {
+        "id": "7c1f1cef-6ebf-4190-ac00-bb84bc2e853e",
+        "episode_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "job_run_id": "69b0419f-0e67-4c54-8040-8c515cbc3bf1",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "operation": "research_and_script",
+        "request_id": "723e3006-54b3-4be5-a771-5ef47627729f",
+        "idempotency_key": "editorial:research:2026-12-30:cost",
+        "input_units": 2091,
+        "output_units": 5212,
+        "estimated_cost": 0.003441,
+        "currency": "USD",
+        "metadata": {
+          "promptId": "P-01-04-editorial-script",
+          "elapsedMs": 18457,
+          "inputHash": "504b8d018db1c3f603be2d03321e4a5b8e11e0085bf38854623df82d3f66a9e8",
+          "claimCount": 15,
+          "outputHash": "3af6bb286e3a5c38641424a2f55a5f553bb229efdbab6095b2560704be48fb0c",
+          "episodeDate": "2026-12-30",
+          "segmentCount": 5,
+          "promptVersion": "script-v2",
+          "rejectedCount": 0,
+          "verifiedCount": 4
+        },
+        "created_at": "2026-12-26T21:38:35.448858+00:00"
+      }
+    ],
+    "auditLogs": [
+      {
+        "id": "eaae27b5-1f49-45ff-ac67-724588200904",
+        "request_id": "723e3006-54b3-4be5-a771-5ef47627729f",
+        "actor_id": null,
+        "action": "editorial_research_completed",
+        "entity_type": "episode",
+        "entity_id": "f2920965-1c48-419d-930b-b7833d0cea6b",
+        "metadata": {
+          "jobRunId": "69b0419f-0e67-4c54-8040-8c515cbc3bf1",
+          "scriptId": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+          "elapsedMs": 18457,
+          "episodeDate": "2026-12-30",
+          "hasMourning": true,
+          "selectionId": "d45c6524-c401-460c-9e2c-f878d4b35c17",
+          "rejectedCount": 0,
+          "scriptVersion": 1,
+          "verifiedCount": 4
+        },
+        "created_at": "2026-12-26T21:38:53.904404+00:00"
+      }
+    ],
+    "renderJobs": [],
+    "qaResults": [],
+    "distributionJobs": [],
+    "integrity": {
+      "segmentCount": 5,
+      "claimCount": 15,
+      "allClaimsLinked": true,
+      "scriptVersionCount": 1,
+      "distributionJobCount": 0
+    }
+  }
+}

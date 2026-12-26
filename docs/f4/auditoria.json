@@ -1,0 +1,122 @@
+[
+  {
+    "action": "approve",
+    "created_at": "2026-12-26T20:32:41.666986+00:00",
+    "actor": "guardia",
+    "reason": "",
+    "previous_revision": null,
+    "request_id": "6c1481ea-9730-42a1-8c62-90244ff00e5f"
+  },
+  {
+    "action": "sign_episode",
+    "created_at": "2026-12-26T20:34:29.783783+00:00",
+    "actor": "respaldo",
+    "reason": null,
+    "previous_revision": null,
+    "request_id": "2166eac7-c842-4f3a-b460-2c62e2fb5c48"
+  },
+  {
+    "action": "final",
+    "created_at": "2026-12-26T20:34:29.783783+00:00",
+    "actor": "respaldo",
+    "reason": "",
+    "previous_revision": null,
+    "request_id": "48b97317-bb4b-45eb-a942-acd704dcdd63"
+  },
+  {
+    "action": "hold",
+    "created_at": "2026-12-26T20:37:33.988316+00:00",
+    "actor": "guardia",
+    "reason": "Revisión de la fuente por guardia",
+    "previous_revision": "1",
+    "request_id": "a5168623-de95-4269-92a4-573a2d15d258"
+  },
+  {
+    "action": "release",
+    "created_at": "2026-12-26T20:37:41.766318+00:00",
+    "actor": "guardia",
+    "reason": "Fuente comprobada",
+    "previous_revision": null,
+    "request_id": "e025c505-f767-4a11-b45e-68222423b773"
+  },
+  {
+    "action": "approve",
+    "created_at": "2026-12-26T20:37:44.768967+00:00",
+    "actor": "guardia",
+    "reason": "",
+    "previous_revision": null,
+    "request_id": "0e0352c5-e32b-4c94-9a22-60a19384497b"
+  },
+  {
+    "action": "final",
+    "created_at": "2026-12-26T20:37:50.764621+00:00",
+    "actor": "guardia",
+    "reason": "",
+    "previous_revision": null,
+    "request_id": "6e165e9d-a85a-455d-9884-582048bae14e"
+  },
+  {
+    "action": "sign_episode",
+    "created_at": "2026-12-26T20:37:50.764621+00:00",
+    "actor": "guardia",
+    "reason": null,
+    "previous_revision": null,
+    "request_id": "6eff8d58-c185-4b0f-ab8f-74a78b725711"
+  },
+  {
+    "action": "hold",
+    "created_at": "2026-12-26T20:38:01.676586+00:00",
+    "actor": "respaldo",
+    "reason": "Revisión de la fuente por respaldo",
+    "previous_revision": "1",
+    "request_id": "ffce0e9a-f2bc-46eb-91ec-14dbc86836a4"
+  },
+  {
+    "action": "release",
+    "created_at": "2026-12-26T20:38:19.051681+00:00",
+    "actor": "respaldo",
+    "reason": "Fuente comprobada",
+    "previous_revision": null,
+    "request_id": "77103019-7fbb-4eb8-984a-92308d32b29f"
+  },
+  {
+    "action": "approve",
+    "created_at": "2026-12-26T20:38:34.105605+00:00",
+    "actor": "respaldo",
+    "reason": "",
+    "previous_revision": null,
+    "request_id": "1254bd25-03d0-4a7b-9b6d-54ae228f0664"
+  },
+  {
+    "action": "final",
+    "created_at": "2026-12-26T20:38:43.796171+00:00",
+    "actor": "respaldo",
+    "reason": "",
+    "previous_revision": null,
+    "request_id": "0ab0ec18-af3d-4649-917d-c894c6338feb"
+  },
+  {
+    "action": "sign_episode",
+    "created_at": "2026-12-26T20:38:43.796171+00:00",
+    "actor": "respaldo",
+    "reason": null,
+    "previous_revision": null,
+    "request_id": "854584f9-1710-4e30-a59a-35f8a3deb118"
+  },
+  {
+    "action": "regenerate",
+    "created_at": "2026-12-26T20:38:55.837588+00:00",
+    "actor": "guardia",
+    "reason": "Ajustar la primera cápsula",
+    "previous_revision": "1",
+    "request_id": "273f4e2c-ae66-4e8d-9456-99cba0203847"
+  },
+  {
+    "action": "regenerate",
+    "created_at": "2026-12-26T20:39:35.478092+00:00",
+    "actor": "respaldo",
+    "reason": "Rehacer la edición completa",
+    "previous_revision": "2",
+    "request_id": "994a12be-3563-4453-a442-c82b56005305"
+  }
+]

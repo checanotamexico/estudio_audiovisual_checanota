@@ -1,0 +1,14 @@
+{
+  "test": "PIL-01",
+  "environment": "local isolated",
+  "endpoint": "POST /rpc/queue_distribution",
+  "role": "service_role",
+  "statusBeforeAndAfter": "qa_passed",
+  "approvals": 0,
+  "signatures": 0,
+  "http": 409,
+  "error": "PUBLISH_BLOCKED",
+  "jobs": 0,
+  "remotePostIds": 0,
+  "auditRows": 0
+}

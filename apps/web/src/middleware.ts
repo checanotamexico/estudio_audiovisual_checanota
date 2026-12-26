@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  // v1 validates sessions or signed callbacks inside the route handler.
+  if (request.nextUrl.pathname.startsWith("/api/v1/")) return NextResponse.next();
   let response = NextResponse.next({
     request,
   });
@@ -48,6 +50,9 @@ export async function middleware(request: NextRequest) {
   const isHealthRoute = request.nextUrl.pathname === "/api/health";
 
   if (!user && !isLoginPage && !isHealthRoute) {
+    if (request.nextUrl.pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", request.nextUrl.pathname);

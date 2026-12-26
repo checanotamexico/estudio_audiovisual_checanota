@@ -1,0 +1,38 @@
+[
+  {
+    "path": "episodes",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/approvals/final",
+    "status": 201,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab/approvals/final",
+    "status": 409,
+    "actor": "guardia",
+    "code": "ALREADY_SIGNED"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/2d034d8d-b7a8-49f5-a54d-780f329ba6ab",
+    "status": 200,
+    "actor": "respaldo"
+  }
+]

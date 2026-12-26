@@ -1,0 +1,67 @@
+{
+  "sourceF2Dossier": "docs/f2/corrida-gemini-real.json",
+  "sourceF2EpisodeId": "f2920965-1c48-419d-930b-b7833d0cea6b",
+  "sourceF2Model": "gemini-3.5-flash-lite",
+  "sourceF2Words": 2186,
+  "sourceF2EstimatedSeconds": 918.81,
+  "episodeId": "c66d0e6f-31e9-4b30-9928-7e41a6ee0d60",
+  "episodeDate": "2026-12-30",
+  "scriptVersion": 1,
+  "conservedFiles": {
+    "masterMp4": "dist/f3-master-2026-12-30/master-720p.mp4",
+    "audioMasterM4a": "dist/f3-master-2026-12-30/episode-audio-master.m4a",
+    "subtitlesSrt": "dist/f3-master-2026-12-30/subtitles.srt",
+    "sha256File": "dist/f3-master-2026-12-30/master-720p.mp4.sha256"
+  },
+  "srtCueCount": 193,
+  "independentSha256": "f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+  "storageKeys": {
+    "intermedios": [
+      "intermedios/2026-12-30/v1/audio/seg-01.m4a",
+      "intermedios/2026-12-30/v1/audio/seg-02.m4a",
+      "intermedios/2026-12-30/v1/audio/seg-03.m4a",
+      "intermedios/2026-12-30/v1/audio/seg-04.m4a",
+      "intermedios/2026-12-30/v1/audio/seg-05.m4a",
+      "intermedios/2026-12-30/v1/subtitles.srt",
+      "intermedios/2026-12-30/v1/segments/seg-01.mp4",
+      "intermedios/2026-12-30/v1/segments/seg-02.mp4",
+      "intermedios/2026-12-30/v1/segments/seg-03.mp4",
+      "intermedios/2026-12-30/v1/segments/seg-04.mp4",
+      "intermedios/2026-12-30/v1/segments/seg-05.mp4"
+    ],
+    "maestro": "maestros/2026-12-30/v1/master-720p.mp4",
+    "final": "finales/2026-12-30/v1/episode-720p.mp4"
+  },
+  "renderJobId": "e717d6f7-0e5a-4afa-8410-0a6c36a56697",
+  "qaResultId": "47d41a55-5636-4257-b753-03b5dcc1f20b",
+  "jobRunId": "fce5a15d-260b-4c4e-8f19-4b55f76d908d",
+  "costLedgerId": "73ad69e6-2269-45c5-bfc2-ef67a7f222b8",
+  "visualReviewFrames": [
+    {
+      "segment": 1,
+      "timestampSeconds": 10,
+      "path": "docs/f3/frames/seg-01.png"
+    },
+    {
+      "segment": 2,
+      "timestampSeconds": 190,
+      "path": "docs/f3/frames/seg-02.png"
+    },
+    {
+      "segment": 3,
+      "timestampSeconds": 370,
+      "path": "docs/f3/frames/seg-03.png"
+    },
+    {
+      "segment": 4,
+      "timestampSeconds": 550,
+      "path": "docs/f3/frames/seg-04.png"
+    },
+    {
+      "segment": 5,
+      "timestampSeconds": 730,
+      "path": "docs/f3/frames/seg-05.png"
+    }
+  ],
+  "elapsedMs": 540545
+}

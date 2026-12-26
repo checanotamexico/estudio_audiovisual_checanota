@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { existsSync, unlinkSync } from "node:fs";
 import { promisify } from "node:util";
-import { validateRenderedEpisode } from "../qa/episode-qa.js";
+import { evaluateSafeZones, validateRenderedEpisode } from "../qa/episode-qa.js";
 import { renderEpisode } from "./episode-renderer.js";
 
 const execFileAsync = promisify(execFile);
@@ -29,7 +29,21 @@ async function main() {
       throw new Error("TEST FAILED: 1080p render dimensions or FPS mismatch");
     }
 
-    const qa = await validateRenderedEpisode(videoPath, true, true, "1080p");
+    const qa = await validateRenderedEpisode(videoPath, {
+      profile: "1080p",
+      enforceLoudness: false,
+      assetCheck: {
+        verified: true,
+        checkedAssets: [audioPath, videoPath],
+        missingAssets: [],
+        voiceMappingValid: true,
+        voiceMismatches: [],
+        recordedAt: new Date().toISOString(),
+      },
+      safeZoneCheck: evaluateSafeZones(1920, 1080, [
+        { name: "lower_third", x: 96, y: 852, w: 1728, h: 132 },
+      ]),
+    });
     const nonDurationFailures = qa.blockingFailures.filter(
       (f) => f !== "duration_must_be_between_840_and_960_seconds",
     );

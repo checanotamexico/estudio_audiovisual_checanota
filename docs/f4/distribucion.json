@@ -1,0 +1,53 @@
+[
+  {
+    "path": "episodes/662a7711-c60c-42cc-8b1c-8a4781093374/qa",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/662a7711-c60c-42cc-8b1c-8a4781093374/distribution/prepare",
+    "status": 202,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/662a7711-c60c-42cc-8b1c-8a4781093374/jobs",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/662a7711-c60c-42cc-8b1c-8a4781093374/distribution/publish",
+    "status": 409,
+    "actor": "guardia",
+    "code": "PUBLISH_BLOCKED"
+  },
+  {
+    "path": "episodes/662a7711-c60c-42cc-8b1c-8a4781093374/distribution",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/662a7711-c60c-42cc-8b1c-8a4781093374/approve",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/662a7711-c60c-42cc-8b1c-8a4781093374/approvals/final",
+    "status": 201,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/662a7711-c60c-42cc-8b1c-8a4781093374/distribution/publish",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/662a7711-c60c-42cc-8b1c-8a4781093374/distribution/publish",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/662a7711-c60c-42cc-8b1c-8a4781093374/distribution",
+    "status": 200,
+    "actor": "respaldo"
+  }
+]

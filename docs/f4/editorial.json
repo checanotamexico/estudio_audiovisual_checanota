@@ -1,0 +1,69 @@
+[
+  {
+    "path": "episodes",
+    "status": 401,
+    "actor": "internal",
+    "code": "UNAUTHENTICATED"
+  },
+  {
+    "path": "news/1c41cdb0-8154-4316-9c98-14e199e476de/verify",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "news/1c41cdb0-8154-4316-9c98-14e199e476de/approve",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "news?status=approved",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/4f534a82-c03b-4164-be18-b9b8d8e3d277/select-news",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "episodes/4f534a82-c03b-4164-be18-b9b8d8e3d277/generate",
+    "status": 202,
+    "actor": "guardia"
+  },
+  {
+    "path": "webhooks/worker",
+    "status": 200,
+    "actor": "internal"
+  },
+  {
+    "path": "jobs/1d420101-84f5-437e-a285-0d4dbaca61e8/retry",
+    "status": 200,
+    "actor": "respaldo"
+  },
+  {
+    "path": "webhooks/worker",
+    "status": 200,
+    "actor": "internal"
+  },
+  {
+    "path": "webhooks/worker",
+    "status": 200,
+    "actor": "internal"
+  },
+  {
+    "path": "episodes/4f534a82-c03b-4164-be18-b9b8d8e3d277/jobs",
+    "status": 200,
+    "actor": "guardia"
+  },
+  {
+    "path": "episodes/4f534a82-c03b-4164-be18-b9b8d8e3d277/assemble",
+    "status": 202,
+    "actor": "guardia"
+  },
+  {
+    "path": "webhooks/providers/test",
+    "status": 401,
+    "actor": "internal",
+    "code": "UNAUTHENTICATED"
+  }
+]

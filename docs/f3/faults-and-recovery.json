@@ -1,0 +1,60 @@
+{
+  "fault1_wrongVoice": {
+    "renderJobId": "c77df1b5-ea11-439d-98aa-dc53da275951",
+    "qaResultId": "a86745e7-d7fe-4f91-a26e-70e9ca78559c",
+    "jobRunId": "7202531c-dd03-4c69-a62f-3d5985997f49",
+    "failureReason": "VOICE_CHARACTER_MISMATCH: VOICE_CHARACTER_MISMATCH: character=reporter_01 expected=vS8gx61s3wgJ2GfbZS9e got=pxGHiVl2LzEGISY8DEjS",
+    "finalUploaded": null,
+    "signatureBlockedError": "SIGNATURE_REJECTED: stale or invalid master"
+  },
+  "fault2_silence41s": {
+    "renderJobId": "669c7997-c10d-457c-a980-1d1f81c1f96d",
+    "qaResultId": "5e2858d8-824a-4cf6-a2be-d4e72d5eb7f8",
+    "jobRunId": "2bc65f8c-85ee-4a2b-a7d2-4f37ad0c8ac9",
+    "failureReason": "QA_BLOCKED: silence_over_3_seconds",
+    "maxSilenceSeconds": 4.16,
+    "worstSilenceEvent": {
+      "startSeconds": 190.027,
+      "endSeconds": 194.187,
+      "durationSeconds": 4.16
+    },
+    "finalUploaded": null,
+    "signatureBlockedError": "SIGNATURE_REJECTED: stale or invalid master"
+  },
+  "fault3_corruptFile": {
+    "renderJobId": "deff6328-65b8-4dd2-9d6d-a29809335d8d",
+    "qaResultId": "2491f497-8f78-4df1-8c34-268ce5308b79",
+    "jobRunId": "981795c2-c4db-4827-9920-4d9a5621d905",
+    "failureReason": "QA_BLOCKED: corrupt_media_file, MEDIA_PROBE_FAILED: Command failed: ffprobe -v error -show_streams -show_format -of json C:\\Users\\hecto\\AppData\\Local\\Temp\\michinoticiero-f3-1798316979556\\recovery-master-900s\\master-2026-12-29-v1.mp4\n[mov,mp4,m4a,3gp,3g2,mj2 @ 000002046e323a40] moov atom not found\r\nC:\\Users\\hecto\\AppData\\Local\\Temp\\michinoticiero-f3-1798316979556\\recovery-master-900s\\master-2026-12-29-v1.mp4: Invalid data found when processing input\r\n",
+    "executedStepsBeforeFailure": [
+      "voice_validation",
+      "audio_synthesis",
+      "visual_assets",
+      "segment_renders",
+      "master_assembly",
+      "qa_verification"
+    ],
+    "finalUploaded": null,
+    "signatureBlockedError": "SIGNATURE_REJECTED: stale or invalid master"
+  },
+  "recoveryFromLastValidStep": {
+    "renderJobId": "ef352de5-2809-4990-8197-c85dc059e55a",
+    "qaResultId": "be2be015-0357-4650-9372-c204d616a906",
+    "jobRunId": "981795c2-c4db-4827-9920-4d9a5621d905",
+    "costLedgerId": "eeddecdc-1969-4618-b0cd-d3048c6d1253",
+    "reusedSteps": [
+      "audio_synthesis",
+      "visual_assets",
+      "segment_renders"
+    ],
+    "executedSteps": [
+      "voice_validation",
+      "master_assembly",
+      "qa_verification",
+      "storage_upload_and_verify"
+    ],
+    "elapsedMs": 40194,
+    "masterSha256": "17b36bfdb4a08e9e4d67a4d022cb87b1e70d4231628a727f9f3e992d440edb96",
+    "verifiedStorageSha256": "17b36bfdb4a08e9e4d67a4d022cb87b1e70d4231628a727f9f3e992d440edb96"
+  }
+}
