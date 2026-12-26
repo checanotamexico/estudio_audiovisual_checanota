@@ -24,8 +24,8 @@
 |---|---|---|---|
 | **Costo > USD \$8.00** (alerta) o **> USD \$12.00** (techo) | `cost_ledger` + reporte Resend 20:00 | **Propietario (Héctor)** | Revisar desglose por proveedor y regeneraciones; ajustar prompts/reintentos antes de la siguiente emisión. No interrumpir episodio ya firmado. |
 | **Render excede `06:30`** (no llega a `ready_for_final_approval`) | Alerta WhatsApp `06:45` a guardia y respaldo | **Administrador de guardia** (apoyo: **Técnico de guardia**) | Ejecutar Runbook §3/§4. Si es recuperable antes de `07:45`, reintentar desde último paso válido. |
-| **Dos fallos consecutivos de job o caída de proveedor (Gemini/ElevenLabs)** | `job_runs` en estado `failed` / `provider_blocked` | **Guardia + Respaldo + Técnico de guardia** | Pausar job, conservar logs, no sustituir voz ni omitir fuentes. Evaluar retención (`retained`). |
-| **Imposibilidad de firmar antes de `07:45` / `08:00`** | Ventana de aprobación vencida | **Administrador de guardia** (notifica a **Respaldo**) | Marcar episodio como `retained` y posponer/cancelar emisión del día. **Prohibido** publicar archivo parcial o sin firma. |
+| **Dos fallos consecutivos de job o caída de proveedor (Gemini/ElevenLabs)** | `job_runs` en estado `failed` / `provider_blocked` | **Guardia + Respaldo + Técnico de guardia** | Pausar job, conservar logs, no sustituir voz ni omitir fuentes. Evaluar retención (`held`). |
+| **Imposibilidad de firmar antes de `07:45` / `08:00`** | Ventana de aprobación vencida | **Administrador de guardia** (notifica a **Respaldo**) | Marcar episodio como `held` y posponer/cancelar emisión del día. **Prohibido** publicar archivo parcial o sin firma. |
 | **Fallo de seguridad, hash inconsistente o restauración fallida** | QA / Auditoría / Trigger SQL | **Propietario (Héctor)** + **Coordinación Técnica** | **Bloqueo inmediato (NO-GO).** Mantener distribución detenida hasta corrección y repetición de pruebas. |
 
 ---

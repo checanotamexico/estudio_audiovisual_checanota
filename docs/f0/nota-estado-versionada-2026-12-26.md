@@ -22,7 +22,7 @@ Resolver las discrepancias detectadas en la [revisión integral del 26/12/2026](
 | Fase | Estado en Cierre 17 (histórico) | Estado real conciliado | Referencia de seguimiento |
 |---|---|---|---|
 | **F0 · Alineación** | Completada | **En cierre** (documentación conciliada; pendiente aprobación de matriz, comprobación de accesos y firma de turnos/umbrales) | [Matriz F0](matriz-trazabilidad-f0.md), [Accesos y Turnos](disponibilidad-accesos-y-turnos.md), [Umbrales](umbrales-operativos-y-costos.md) |
-| **F1 · Plataforma y seguridad** | Completada | **Parcial** (pendiente aislamiento staging, reconciliación de 14 SQL + doble `0002`, 2 perfiles admin, pruebas negativas API/SQL y restauración) | [Plan de cierre §F1](../plan-cierre-por-fase.md) |
+| **F1 · Plataforma y seguridad** | Completada | **Parcial** (pendiente aislamiento staging, reconciliación de 14 SQL + doble `0002`, validación de permisos efectivos de los 2 perfiles admin activos, pruebas negativas API/SQL y restauración) | [Plan de cierre §F1](../plan-cierre-por-fase.md) |
 | **F2 · Núcleo editorial** | Completada | **Parcial** (pendiente workflow en `apps/worker`, investigación Gemini real, persistencia verificada y corte 04:30 con retención) | [Plan de cierre §F2](../plan-cierre-por-fase.md) |
 | **F3 · Producción audiovisual y QA** | Completada | **Parcial** (pendiente episodio real 840–960 s con 8 personajes/5 segmentos, QA sin defaults `true` y hash verificado en R2) | [Plan de cierre §F3](../plan-cierre-por-fase.md) |
 | **F4 · Panel y aprobación** | Completada | **Parcial** (pendiente sustituir `mockData`, cubrir 18 operaciones API/RPC, preview R2 firmado y firma persistente) | [Plan de cierre §F4](../plan-cierre-por-fase.md) |
@@ -56,5 +56,5 @@ Resolver las discrepancias detectadas en la [revisión integral del 26/12/2026](
 
 - **OBS-01 (Retención R2 unificada):** Se corrigió [10-manifiesto-activos.md](../phase-0/10-manifiesto-activos.md) para alinearlo con `PIL-09` y `PIL-10` del Plan 13: `maestros/` permanente, `intermedios/` eliminación automática a 90 días (conservando auditoría), `finales/` sin eliminación automática a 90 días.
 - **OBS-02 (Equivalencia de estados):** Registrada en [matriz-trazabilidad-f0.md](matriz-trazabilidad-f0.md) (`ready_for_final_approval` ↔ `pending_approval`, `retained_by_absence` ↔ `held`, `approved_for_distribution` ↔ `approved`), sujeta a verificación funcional en F1/F2/F4.
-- **OBS-03 (Horario límite):** Ratificado en [umbrales-operativos-y-costos.md](umbrales-operativos-y-costos.md): `07:45` cierre ordinario, `07:45–08:00` contingencia/escalamiento, `08:00` distribución solo con firma válida o retención.
+- **OBS-03 (Horario límite):** Propuesto en [umbrales-operativos-y-costos.md](umbrales-operativos-y-costos.md) (pendiente de firma del propietario): `07:45` cierre ordinario, `07:45–08:00` contingencia/escalamiento, `08:00` distribución solo con firma válida o retención (`held`).
 - **Perfiles administrativos en Supabase:** Actualizado a **2 perfiles administrativos activos (`admin`)**; pendiente validar permisos efectivos desde el panel y completar 8/8 personajes.
