@@ -1,5 +1,8 @@
 # Roadmap de Implementación y Plan de Ejecución por Fases
 
+> [!NOTE]
+> **Nota de estado (2026-12-26):** Este roadmap define los criterios vigentes de salida por fase y las puertas Go/No-Go. Para el estado real de avance y pruebas pendientes, consultar la [Nota de estado versionada](../f0/nota-estado-versionada-2026-12-26.md) y el [Plan de cierre por fase](../plan-cierre-por-fase.md).
+
 **Producto:** El Michinoticiero · **Versión:** 1.0 · **Objetivo:** llevar el MVP desde arquitectura aprobada hasta operación diaria estable y salida 1080p.
 
 ## 1. Resultado esperado

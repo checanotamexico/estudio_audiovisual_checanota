@@ -21,6 +21,6 @@
 - **Subtítulos:** Burn-in SRT/ASS generado por worker en zona segura (margen inferior >= 10%)
 
 ## 3. Convención de Almacenamiento en Cloudflare R2
-- maestros/: activos base permanentes sin expiración automática.
-- intermedios/: audios ElevenLabs, cápsulas por segmento y SRT (lifecycle 90 días).
-- inales/: episodio ensamblado 720p/1080p, miniatura y reporte QA con hash SHA-256 (lifecycle 90 días).
+- `maestros/`: activos base permanentes sin expiración automática.
+- `intermedios/`: audios ElevenLabs, cápsulas por segmento y SRT (eliminación automática a los 90 días; se conserva auditoría mínima).
+- `finales/`: episodio ensamblado 720p/1080p, miniatura y reporte QA con hash SHA-256 (conservación sin eliminación automática a los 90 días, alineado con `PIL-10` del Plan 13).

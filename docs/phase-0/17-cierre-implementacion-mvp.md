@@ -1,5 +1,8 @@
 # Cierre de Implementacion MVP v1.0 — El Michinoticiero
 
+> [!WARNING]
+> **Nota de conciliación (2026-12-26):** Este documento refleja una declaración previa de cierre que fue reconciliada tras la [revisión integral del 26/12/2026](../revision-integral-2026-12-26.md). El estado real vigente y las pruebas pendientes se encuentran en la [Nota de estado versionada](../f0/nota-estado-versionada-2026-12-26.md) y en el [Plan de cierre por fase](../plan-cierre-por-fase.md). El [Acta 16](16-acta-piloto-720p-go-nogo.md) se conserva como registro histórico.
+
 ## Estado de Fases Ejecutadas
 - **Fase 0 — Alineacion y preparacion:** Completada (`docs/phase-0/00` a `15`).
 - **Fase 1 — Plataforma y seguridad:** Completada (Next.js, Supabase RLS, Trigger SQL de bloqueo, R2 blindado, Request IDs).
