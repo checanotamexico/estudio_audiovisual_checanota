@@ -1,0 +1,338 @@
+﻿import type {
+  Capsule,
+  ChapterKey,
+  DistributionChannel,
+  EpisodeCostHistory,
+  EpisodeVersion,
+  ProviderCost,
+} from '../types/editorial';
+
+export const CHAPTERS: { key: ChapterKey; label: string; startSec: number }[] = [
+  { key: 'apertura', label: 'apertura', startSec: 0 },
+  { key: 'política', label: 'política', startSec: 135 },
+  { key: 'calle', label: 'calle', startSec: 340 },
+  { key: 'local', label: 'local', startSec: 570 },
+  { key: 'cierre', label: 'cierre', startSec: 790 },
+];
+
+export const CHARACTERS = [
+  {
+    id: 'michi-conductora',
+    name: 'Michi Conductora',
+    role: 'Titular de estudio · Apertura y cierre',
+    voiceModel: 'ElevenLabs · es-MX-conductora-v3',
+    rigAsset: 'michi_conductora_studio_v5.glb',
+    status: 'Activo',
+  },
+  {
+    id: 'michi-reportero',
+    name: 'Michi Reportero',
+    role: 'Enlace en calle y política',
+    voiceModel: 'ElevenLabs · es-MX-reportero-v2',
+    rigAsset: 'michi_reportero_rig_v4.glb',
+    status: 'Activo',
+  },
+  {
+    id: 'michi-analista',
+    name: 'Michi Analista',
+    role: 'Contexto económico y datos',
+    voiceModel: 'ElevenLabs · es-MX-analista-v2',
+    rigAsset: 'michi_analista_desk_v3.glb',
+    status: 'Activo',
+  },
+  {
+    id: 'michi-clima',
+    name: 'Michi Clima',
+    role: 'Movilidad, clima y avisos locales',
+    voiceModel: 'ElevenLabs · es-MX-clima-v1',
+    rigAsset: 'michi_clima_chroma_v2.glb',
+    status: 'Activo',
+  },
+];
+
+export const INITIAL_CAPSULES: Capsule[] = [
+  {
+    id: 1,
+    title: 'Titulares del día y resumen matutino',
+    chapter: 'apertura',
+    startSec: 0,
+    endSec: 135,
+    character: 'Michi Conductora',
+    assets: ['michi_conductora_studio_v5.glb', 'intro_cortinilla_4k.mov', 'voz_cap1_v12.wav'],
+    qaStatus: 'ok',
+    costUsd: 0.48,
+    provider: 'Runway Gen-3 + ElevenLabs',
+    sourceName: 'Redacción Central Checanota',
+    sourceUrl: 'https://checanota.mx/editorial/boletin-0600',
+    scriptExcerpt: '¡Muy buenos días! Son las 6:30 y arrancamos El Michinoticiero con las 8 claves verificadas de hoy.',
+  },
+  {
+    id: 2,
+    title: 'Presupuesto federal 2027: dictamen en comisiones',
+    chapter: 'política',
+    startSec: 135,
+    endSec: 255,
+    character: 'Michi Reportero',
+    assets: ['michi_reportero_rig_v4.glb', 'fondo_san_lazaro_broll.mp4', 'voz_es_mx_reportero_cap2.wav'],
+    qaStatus: 'ok',
+    costUsd: 0.62,
+    provider: 'Runway Gen-3 + ElevenLabs',
+    sourceName: 'Gaceta Parlamentaria · Cámara de Diputados',
+    sourceUrl: 'https://gaceta.diputados.gob.mx/dictamen-2027',
+    scriptExcerpt: 'Desde San Lázaro, las comisiones aprobaron el dictamen con ajustes en infraestructura hídrica y transporte.',
+  },
+  {
+    id: 3,
+    title: 'Reforma energética y tarifas eléctricas residenciales',
+    chapter: 'política',
+    startSec: 255,
+    endSec: 340,
+    character: 'Michi Analista',
+    assets: ['michi_analista_desk_v3.glb', 'grafica_tarifas_cfe.png', 'voz_cap3_v12.wav'],
+    qaStatus: 'ok',
+    costUsd: 0.54,
+    provider: 'OpenAI GPT-4o + ElevenLabs',
+    sourceName: 'Diario Oficial de la Federación (DOF)',
+    sourceUrl: 'https://dof.gob.mx/nota-tarifas-dic',
+    scriptExcerpt: 'El ajuste tarifario mantiene el subsidio de invierno en 18 entidades; revisamos el impacto real en recibos.',
+  },
+  {
+    id: 4,
+    title: 'Reporte vial: obras en Periférico y Línea 2 del Metro',
+    chapter: 'calle',
+    startSec: 340,
+    endSec: 460,
+    character: 'Michi Reportero',
+    assets: ['michi_reportero_rig_v4.glb', 'mapa_vial_live_0615.mp4', 'voz_cap4_v12.wav'],
+    qaStatus: 'ok',
+    costUsd: 0.51,
+    provider: 'Runway Gen-3 + ElevenLabs',
+    sourceName: 'C5 Movilidad CDMX',
+    sourceUrl: 'https://c5.cdmx.gob.mx/reporte-matutino',
+    scriptExcerpt: 'Tome precauciones en Periférico Sur altura San Antonio: reducción a dos carriles hasta las 10:00 horas.',
+  },
+  {
+    id: 5,
+    title: 'Pulso ciudadano: precios de canasta básica en mercados',
+    chapter: 'calle',
+    startSec: 460,
+    endSec: 570,
+    character: 'Michi Reportero',
+    assets: ['michi_reportero_rig_v4.glb', 'broll_central_abasto.mp4', 'voz_cap5_v12.wav'],
+    qaStatus: 'ok',
+    costUsd: 0.49,
+    provider: 'Runway Gen-3 + ElevenLabs',
+    sourceName: 'PROFECO · Quién es Quién en los Precios',
+    sourceUrl: 'https://profeco.gob.mx/qqp-dic-17',
+    scriptExcerpt: 'Recorrimos la Central de Abasto: el jitomate baja 12% respecto a la semana pasada mientras el limón se estabiliza.',
+  },
+  {
+    id: 6,
+    title: 'Calidad del aire y pronóstico de frío matutino',
+    chapter: 'local',
+    startSec: 570,
+    endSec: 685,
+    character: 'Michi Clima',
+    assets: ['michi_clima_chroma_v2.glb', 'radar_smn_0600.mp4', 'voz_cap6_v12.wav'],
+    qaStatus: 'ok',
+    costUsd: 0.44,
+    provider: 'AWS MediaConvert + ElevenLabs',
+    sourceName: 'Servicio Meteorológico Nacional (CONAGUA)',
+    sourceUrl: 'https://smn.conagua.gob.mx/boletin-matutino',
+    scriptExcerpt: 'Amanecemos a 7 °C en el Valle de México con alerta amarilla en zonas altas; máxima esperada de 21 °C.',
+  },
+  {
+    id: 7,
+    title: 'Agenda cultural y vacunación invernal en alcaldías',
+    chapter: 'local',
+    startSec: 685,
+    endSec: 790,
+    character: 'Michi Conductora',
+    assets: ['michi_conductora_studio_v5.glb', 'pleca_salud_invernal.png', 'voz_cap7_v12.wav'],
+    qaStatus: 'ok',
+    costUsd: 0.41,
+    provider: 'Anthropic Claude + ElevenLabs',
+    sourceName: 'Secretaría de Salud Local',
+    sourceUrl: 'https://salud.cdmx.gob.mx/campana-invernal',
+    scriptExcerpt: 'Se amplían módulos de vacunación gratuita contra influenza en 16 kioscos hasta el domingo.',
+  },
+  {
+    id: 8,
+    title: 'Dato curioso felino y despedida editorial',
+    chapter: 'cierre',
+    startSec: 790,
+    endSec: 900,
+    character: 'Michi Conductora',
+    assets: ['michi_conductora_studio_v5.glb', 'outro_michinoticiero_4k.mov', 'voz_cap8_v12.wav'],
+    qaStatus: 'ok',
+    costUsd: 0.39,
+    provider: 'AWS MediaConvert + Cloudflare R2',
+    sourceName: 'Archivo Editorial El Michinoticiero',
+    sourceUrl: 'https://checanota.mx/cierre-edicion',
+    scriptExcerpt: 'Gracias por informarse con El Michinoticiero. Nos vemos mañana a las 8:00 en punto en todas nuestras plataformas.',
+  },
+];
+
+export const VALID_SHA256_V12 =
+  '9f2a4c8b1e7d30a65c9e12f48b0d7a3e6c1f94b2d8a0e5c37b1d4f6a8e2bc81d';
+
+export const MISMATCH_R2_SHA256 =
+  '7c1e90ab4f22d81e3a09c441f8b2e55d9a1c77f0e3b82d14a6c90f2e11ab4d09';
+
+export const INITIAL_VERSIONS: EpisodeVersion[] = [
+  {
+    version: 'v12',
+    createdAt: 'Mié 17 dic, 06:30:14',
+    durationSeconds: 900,
+    sha256: VALID_SHA256_V12,
+    r2Sha256: VALID_SHA256_V12,
+    r2Key: 'r2://michinoticiero-prod/episodes/2026-12-17/v12/master_15m.mp4',
+    isPreviewOnly: true,
+    qaPassed: true,
+    qaCapsulesPassed: 8,
+    qaCapsulesTotal: 8,
+    qaIssues: [],
+    sourcesVerified: 8,
+    notes: 'Ensamble matutino automático listo antes de 06:30. Todas las cápsulas pasaron QA de audio, lip-sync y fuentes.',
+    retainedByAbsence: false,
+  },
+  {
+    version: 'v11',
+    createdAt: 'Mié 17 dic, 06:14:02',
+    durationSeconds: 900,
+    sha256: '4b8e21d9c0a37f52e81b6d40a9c3f127e5b8d04a2c6f91e38a5b7d2c0e4f9a12',
+    r2Sha256: '4b8e21d9c0a37f52e81b6d40a9c3f127e5b8d04a2c6f91e38a5b7d2c0e4f9a12',
+    r2Key: 'r2://michinoticiero-prod/episodes/2026-12-17/v11/master_15m.mp4',
+    isPreviewOnly: true,
+    qaPassed: false,
+    qaCapsulesPassed: 7,
+    qaCapsulesTotal: 8,
+    qaIssues: [
+      {
+        id: 'qa-v11-1',
+        capsuleId: 2,
+        timestampSec: 184,
+        timestampLabel: '03:04',
+        severity: 'bloqueante',
+        code: 'AUDIO_LUFS_PEAK',
+        description: 'Pico de volumen (-9.2 LUFS) en transición de Michi Reportero.',
+      },
+    ],
+    sourcesVerified: 8,
+    notes: 'Reemplazada por v12 tras corrección de nivelación de audio en cápsula 2.',
+    retainedByAbsence: false,
+  },
+];
+
+export const INITIAL_CHANNELS: DistributionChannel[] = [
+  {
+    id: 'web',
+    name: 'Web',
+    type: 'auto',
+    status: 'preparado',
+    idempotencyKey: 'pub-20261217-v12-web-8f3c2a',
+    attempts: 0,
+    publishedUrl: 'https://elmichinoticiero.mx/episodios/2026-12-17-v12',
+  },
+  {
+    id: 'youtube',
+    name: 'YouTube',
+    type: 'auto',
+    status: 'preparado',
+    idempotencyKey: 'pub-20261217-v12-yt-4d9e1b',
+    attempts: 0,
+    publishedUrl: 'https://youtube.com/watch?v=michi20261217v12',
+  },
+  {
+    id: 'facebook',
+    name: 'Facebook',
+    type: 'paquete',
+    status: 'paquete_listo',
+    idempotencyKey: 'pkg-20261217-v12-fb-1a7c9e',
+    attempts: 0,
+    packageDescription: 'Paquete listo: video + copy + hashtags + miniatura',
+    artifacts: ['video_facebook_16x9.mp4', 'copy_facebook.txt', 'hashtags_facebook.txt', 'miniatura_facebook.png'],
+  },
+  {
+    id: 'tiktok',
+    name: 'TikTok',
+    type: 'paquete',
+    status: 'paquete_listo',
+    idempotencyKey: 'pkg-20261217-v12-tt-6b2f0d',
+    attempts: 0,
+    packageDescription: 'Paquete listo: video vertical + copy + hashtags',
+    artifacts: ['video_vertical_9x16.mp4', 'copy_tiktok.txt', 'hashtags_tiktok.txt', 'miniatura_tiktok_cover.png'],
+  },
+  {
+    id: 'instagram',
+    name: 'Instagram',
+    type: 'paquete',
+    status: 'paquete_listo',
+    idempotencyKey: 'pkg-20261217-v12-ig-9e4a5c',
+    attempts: 0,
+    packageDescription: 'Paquete listo: Reel + miniatura',
+    artifacts: ['reel_instagram_9x16.mp4', 'copy_instagram.txt', 'hashtags_instagram.txt', 'miniatura_reel.png'],
+  },
+];
+
+export const PROVIDER_COSTS: ProviderCost[] = [
+  {
+    provider: 'Runway Gen-3',
+    category: 'Video / Avatar',
+    episodeUsd: 1.92,
+    monthUsd: 34.56,
+    retriesUsd: 0.42,
+    units: '15 min · 1080p avatar renders',
+  },
+  {
+    provider: 'ElevenLabs',
+    category: 'Voz TTS',
+    episodeUsd: 0.86,
+    monthUsd: 15.48,
+    retriesUsd: 0.14,
+    units: '18,400 caracteres · 4 voces',
+  },
+  {
+    provider: 'Anthropic Claude',
+    category: 'Guion / LLM',
+    episodeUsd: 0.44,
+    monthUsd: 7.92,
+    retriesUsd: 0.08,
+    units: '8 fuentes verificadas + escaleta v12',
+  },
+  {
+    provider: 'AWS MediaConvert',
+    category: 'Render / Transcode',
+    episodeUsd: 0.41,
+    monthUsd: 7.38,
+    retriesUsd: 0.11,
+    units: 'Master 16:9 + 9:16 + paquetes sociales',
+  },
+  {
+    provider: 'Cloudflare R2',
+    category: 'Almacenamiento R2',
+    episodeUsd: 0.25,
+    monthUsd: 4.50,
+    retriesUsd: 0.00,
+    units: '142 GB activos · 0 egress fees',
+  },
+];
+
+export const EPISODE_COST_HISTORY: EpisodeCostHistory[] = [
+  { episodeDate: 'Mié 17 dic', version: 'v12', totalUsd: 3.88, retriesUsd: 0.75, storageUsd: 0.25, capsules: 8 },
+  { episodeDate: 'Mar 16 dic', version: 'v10', totalUsd: 3.42, retriesUsd: 0.30, storageUsd: 0.24, capsules: 8 },
+  { episodeDate: 'Lun 15 dic', version: 'v9', totalUsd: 4.15, retriesUsd: 1.05, storageUsd: 0.24, capsules: 8 },
+  { episodeDate: 'Dom 14 dic', version: 'v8', totalUsd: 3.28, retriesUsd: 0.18, storageUsd: 0.23, capsules: 8 },
+  { episodeDate: 'Sáb 13 dic', version: 'v7', totalUsd: 3.55, retriesUsd: 0.42, storageUsd: 0.23, capsules: 8 },
+];
+
+export function formatSeconds(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+export function shortHash(hash: string): string {
+  if (hash.length <= 10) return hash;
+  return `${hash.slice(0, 4)}…${hash.slice(-4)}`;
+}
