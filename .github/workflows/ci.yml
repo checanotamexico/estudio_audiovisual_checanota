@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - f1/platform-security
   pull_request:
     branches:
       - main
@@ -34,10 +35,33 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ci-placeholder
         run: |
           npm ci
+          npm run lint
+          npm test
           npm run build
 
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Compilar worker
         working-directory: apps/worker
         run: |
           npm ci
+          npm run lint
           npm run build
+          npm test
+      - name: Reconstrucción y restauración PostgreSQL
+        run: |
+          docker run --name checa-f1-verify --network none -d -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine
+          for i in {1..60}; do docker exec checa-f1-verify pg_isready -h 127.0.0.1 -U postgres && break || sleep 1; done
+          node scripts/f1-db.mjs
+          # Solo loopback dentro del contenedor sin red. Simula la llamada del worker.
+          docker run --network container:checa-f1-verify --name checa-f1-api -d \
+            -e PGRST_DB_URI=postgres://postgres@127.0.0.1:5432/postgres \
+            -e PGRST_DB_ANON_ROLE=service_role -e PGRST_SERVER_HOST=127.0.0.1 \
+            public.ecr.aws/supabase/postgrest:v14.14
+          for i in {1..30}; do docker exec checa-f1-verify wget -qO /dev/null http://127.0.0.1:3000/ && break || sleep 1; done
+          node scripts/f1-api.mjs
+          node scripts/f1-media.mjs
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: evidencia-f1
+          path: docs/f1/

@@ -1,0 +1,152 @@
+[
+  {
+    "kind": "grant",
+    "name": "audit_logs:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "audit_logs:service_role",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "characters:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "characters:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "cost_ledger:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "cost_ledger:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "distribution_jobs:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "distribution_jobs:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episode_approvals:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "episode_approvals:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episode_scripts:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "episode_scripts:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "episodes:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "episodes:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "job_runs:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "job_runs:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "media_assets:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "media_assets:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "news_items:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "news_items:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "profiles:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "profiles:service_role",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "publication_signatures:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "publication_signatures:service_role",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "qa_results:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "qa_results:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "release_candidate:service_role",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "render_jobs:authenticated",
+    "detail": "SELECT"
+  },
+  {
+    "kind": "grant",
+    "name": "render_jobs:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  },
+  {
+    "kind": "grant",
+    "name": "voice_catalog:service_role",
+    "detail": "DELETE,INSERT,SELECT,UPDATE"
+  }
+]

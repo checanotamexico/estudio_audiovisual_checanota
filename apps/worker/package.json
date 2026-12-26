@@ -4,11 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsx --test src/**/*.test.ts",
+    "test": "node tests.mjs",
     "dev": "tsx watch --env-file=.env src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "validate:voice": "tsx --env-file=.env src/audio/validate-voice.ts"
+    "validate:voice": "tsx --env-file=.env src/audio/validate-voice.ts",
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "test:integration": "node tests.mjs integration"
   },
   "keywords": [],
   "author": "",

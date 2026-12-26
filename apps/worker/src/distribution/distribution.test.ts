@@ -1,4 +1,6 @@
 import { createChannelPackages } from "./channel-packager.js";
+import { dispatchSignedPackages } from "./dispatcher.js";
+import assert from "node:assert/strict";
 import { sendDailyResendReport, sendGuardAlertWhatsApp } from "./notifications.js";
 
 async function main() {
@@ -20,6 +22,14 @@ async function main() {
   if (socialWithR2.length !== 3) {
     throw new Error("TEST FAILED: expected 3 downloadable social packages (fb, tiktok, ig)");
   }
+
+  let writes = 0;
+  const rejected = {
+    rpc: async () => ({ data: null, error: {message:"PUBLICATION_BLOCKED"} }),
+    from: () => { writes++; throw Error("unexpected write"); },
+  } as unknown as Parameters<typeof dispatchSignedPackages>[0];
+  await assert.rejects(dispatchSignedPackages(rejected, "unsigned", packages), /PUBLICATION_BLOCKED/);
+  assert.equal(writes, 0);
 
   const wa = await sendGuardAlertWhatsApp({
     episodeDate: "2026-12-20",

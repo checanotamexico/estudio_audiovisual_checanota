@@ -48,6 +48,9 @@ export async function middleware(request: NextRequest) {
   const isHealthRoute = request.nextUrl.pathname === "/api/health";
 
   if (!user && !isLoginPage && !isHealthRoute) {
+    if (request.nextUrl.pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", request.nextUrl.pathname);

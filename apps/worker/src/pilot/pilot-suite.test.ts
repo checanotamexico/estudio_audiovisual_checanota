@@ -82,7 +82,8 @@ async function main() {
 
     const url = process.env.SUPABASE_URL;
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (url && key) {
+    if (!url || !key) throw Error("PIL-02 OMITIDA: falta configuración Supabase");
+    {
       const db = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
       const { error: pubErr } = await db.rpc("queue_distribution", {
         p_episode_id: "00000000-0000-0000-0000-000000000099",
@@ -90,16 +91,16 @@ async function main() {
         p_artifact_sha256: renderRes.artifactSha256,
         p_idempotency_key: `pilot-block-check-${Date.now()}`,
       });
-      if (!pubErr || !pubErr.message.includes("PUBLICATION_BLOCKED")) {
+      if (pubErr?.code !== "PT409" || pubErr.message !== "PUBLISH_BLOCKED") {
         throw new Error("PIL-02 FAILED: SQL trigger allowed unsigned distribution");
       }
     }
 
-    log.info("pilot_720p_certified", {
+    log.info("pilot_720p_smoke_test", {
       sha256: renderRes.artifactSha256,
       channels: packages.map((p) => p.channel),
     });
-    console.log("TEST PASSED: Piloto Operativo 720p (PIL-01 a PIL-05) certificado");
+    console.log("Prueba sintética 720p completada. Certificación operativa pendiente.");
   } finally {
     for (const file of [tempAudio, tempVideo, tempSilentAudio, tempSilentVideo]) {
       if (existsSync(file)) unlinkSync(file);
