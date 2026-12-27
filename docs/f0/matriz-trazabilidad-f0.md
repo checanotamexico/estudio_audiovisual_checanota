@@ -2,19 +2,19 @@
 
 - **Versión:** 1.0 (2026-12-26)
 - **Base de referencia:** `main` (`1e0de76`), [Plan de cierre por fase](../plan-cierre-por-fase.md), [Plan QA Piloto 13](../phase-0/13-plan-qa-pruebas-piloto.md), [Roadmap 14](../phase-0/14-roadmap-implementacion-plan-ejecucion.md) y [Auditoría 2026-12-26](../revision-integral-2026-12-26.md).
-- **Estado de aprobación:** Pendiente de ratificación por Propietario (Héctor) y Coordinación Técnica.
+- **Estado de aprobación:** Matriz ratificada por Héctor en el chat del 27/12/2026.
 
 ---
 
 ## 1. Matriz de Trazabilidad por Fase (F0–F8)
 
-| ID Req | Requisito / Entregable | Fase | Prueba / Criterio (Plan 13 / Fase) | Evidencia mínima requerida | Responsable | Estado (26/12/2026) |
+| ID Req | Requisito / Entregable | Fase | Prueba / Criterio (Plan 13 / Fase) | Evidencia mínima requerida | Responsable | Estado |
 |---|---|---|---|---|---|---|
-| REQ-F0-01 | Matriz requisito → fase → prueba → evidencia → responsable | F0 | Revisión contra Plan 13 y Roadmap 14 | Documento versionado y aprobado por Propietario | Propietario y Coordinación Técnica | En revisión (este documento) |
+| REQ-F0-01 | Matriz requisito → fase → prueba → evidencia → responsable | F0 | Revisión contra Plan 13 y Roadmap 14 | Documento versionado y aprobado por Propietario | Propietario y Coordinación Técnica | Ratificada el 27/12/2026 |
 | REQ-F0-02 | Conciliación de README, Roadmap 14, Acta 16 y Cierre 17 | F0 | Consistencia documental sin alterar Acta 16 | Nota de estado versionada + enlaces actualizados | Coordinación Técnica | Completado (pendiente firma) |
 | REQ-F0-03 | Disponibilidad de staging, proveedores, 8 maestros y voces | F0 | Verificación de accesos y catálogo completo | Checklist de accesos sin secretos + conteo 8/8 | Plataforma / Audiovisual | **Pendiente / Escalar** |
-| REQ-F0-04 | Turnos guardia/respaldo y confirmación diaria < 20:00 | F0 | Calendario semanal asignado con paridad | Calendario firmado por Héctor y Tisbe | Héctor y Tisbe | **Pendiente de firma** |
-| REQ-F0-05 | Límites de costo, render, recuperación y retraso | F0 | Umbrales medibles y matriz de decisión | Documento de umbrales firmado por Propietario | Propietario | **Pendiente de firma** |
+| REQ-F0-04 | Turnos guardia/respaldo y confirmación diaria < 20:00 | F0 | Calendario semanal asignado con paridad | Calendario firmado por Héctor y Tisbe | Héctor y Tisbe | Calendario firmado según Héctor el 27/12/2026. Confirmación diaria en operación. |
+| REQ-F0-05 | Límites de costo, render, recuperación y retraso | F0 | Umbrales medibles y matriz de decisión | Documento de umbrales firmado por Propietario | Propietario | Aprobados por Héctor el 27/12/2026 |
 | REQ-F1-01 | Separación staging/producción (Vercel, Supabase, R2) | F1 | Aislamiento verificado sin secretos en repo | Inventario de referencias por ambiente | Plataforma y BD | Pendiente |
 | REQ-F1-02 | Reconciliación de 14 SQL, doble `0002` y migración remota | F1 | Reconstrucción limpia en BD vacía | Diff de esquema, tablas, funciones, políticas y triggers | Plataforma y BD | Pendiente |
 | REQ-F1-03 | Dos perfiles admin + 8 personajes con 8 voces y maestros | F1 | Consulta de catálogo y permisos efectivos | Evidencia de 2 perfiles admin activos y 8/8 personajes-voces | Plataforma y BD | Parcial (2 perfiles admin activos, 8 voces, 4/8 personajes en DB) |

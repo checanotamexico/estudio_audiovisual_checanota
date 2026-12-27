@@ -12,19 +12,19 @@ Marcar cada casilla una sola vez, al contar con evidencia. Añadir junto a ella 
 
 ### Héctor · Propietario y titular de cuentas
 
-- [ ] **H01 · F0.** Ratificar con coordinación técnica la [matriz de requisitos](f0/matriz-trazabilidad-f0.md). Registrar versión, fecha y aprobación.
-- [ ] **H02 · F0.** Aprobar o ajustar los [umbrales](f0/umbrales-operativos-y-costos.md). La propuesta contempla alerta de USD 8 y techo de USD 12 por episodio, render de 60/75 minutos, recuperación de trabajo en 15 minutos y restauración en 60 minutos. Acordar tolerancias y escalamiento. Estos valores no autorizan gasto.
-- [ ] **H03 · F1.** Resolver con plataforma la capacidad de Supabase para staging. Confirmar una opción aislada sin costo y quién administra los accesos. Si no hay capacidad, mantener el bloqueo y el entorno local. No eliminar, pausar ni reutilizar proyectos activos sin autorización.
-- [ ] **H04 · F1 y F3.** Habilitar acceso al bucket de prueba R2 y a los ocho maestros autorizados. Entregar referencias de entorno por el gestor de secretos y confirmar que ninguna clave pertenece a producción.
-- [ ] **H05 · F2, F3 y F5.** Habilitar las cuentas de ensayo para Gemini, ElevenLabs, Web, YouTube privado, WhatsApp y Resend. Confirmar cuota disponible, remitentes, dos destinatarios de prueba y alcance autorizado antes de cualquier envío.
+- [x] **H01 · F0.** Héctor ratificó la matriz de trazabilidad. (Confirmación por chat del 27/12/2026).
+- [x] **H02 · F0.** Héctor aprobó los umbrales económicos y operativos. Se mantiene el presupuesto adicional de USD 0. (Confirmación por chat del 27/12/2026).
+- [x] **H03 · F1.** Héctor confirmó capacidad liberada en Supabase. Falta aprovisionar y verificar staging en F1. (Confirmación por chat del 27/12/2026).
+- [ ] **H04 · F1 y F3.** 27/12/2026 — Cloudflare rechazó la creación de michinoticiero-staging con 403 AccessDenied. Habilitar acceso al bucket de prueba R2 y a los ocho maestros autorizados. Entregar referencias de entorno por el gestor de secretos y confirmar que ninguna clave pertenece a producción.
+- [x] **H05 · F2, F3 y F5.** Héctor confirmó acceso a proveedores externos. Antes de enviar, verificar cuota, remitentes y destinatarios de ensayo. R2 se acredita por separado en H04. (Confirmación por chat del 27/12/2026).
 
 ### Héctor y Tisbe · Guardia, respaldo y revisión editorial
 
-- [ ] **H06 · F0.** Firmar y actualizar el [calendario](f0/disponibilidad-accesos-y-turnos.md). Identificar al técnico de guardia y confirmar diariamente titular y respaldo antes de las 20:00 CDMX.
-- [ ] **H07 · F1 y F4.** Cada administrador ingresa por el formulario, comprueba permisos, cierra sesión y vuelve a entrar con su propia cuenta. Registrar ambos resultados sin datos sensibles.
-- [ ] **H08 · F2.** Revisar la correspondencia entre noticias, fuentes y afirmaciones. Decidir qué material parcialmente verificado se excluye o contextualiza. Aprobar la selección, el tono y la versión del guion de ensayo.
-- [ ] **H09 · F1 y F3.** Con el responsable audiovisual, aprobar las ocho correspondencias personaje–voz–maestro, escenarios y gráficos. Revisar dicción, sincronía labial, legibilidad, zonas seguras y tratamiento luctuoso del episodio completo. Adjuntar catálogo firmado y observaciones por segundo.
-- [ ] **H10 · F4 y F5.** Alternar guardia y respaldo en ensayos de 06:30 a 07:45. Revisar, corregir, retener y firmar desde el panel sin consola. Confirmar WhatsApp de las 06:45 en ambos destinos, reporte de las 20:00 y apertura de entregas privadas y paquetes. Registrar horas y acuses.
+- [x] **H06 · F0.** Calendario de guardia y respaldo firmado. Mantener confirmación diaria antes de las 20:00. (Confirmación de Héctor por chat del 27/12/2026).
+- [x] **H07 · F1 y F4.** Acceso individual confirmado en https://web-mauve-two-73.vercel.app/. Falta recorrido en staging. (Confirmación de Héctor por chat del 27/12/2026).
+- [x] **H08 · F2.** Criterios editoriales y fuentes aprobados. Revisar el guion de cada emisión. (Confirmación de Héctor por chat del 27/12/2026).
+- [x] **H09 · F1 y F3.** Ocho personajes, voces y maestros aprobados. Falta verificar los archivos en R2 y el episodio integrado. (Confirmación de Héctor por chat del 27/12/2026).
+- [ ] **H10 · F4 y F5.** Pendiente por falta de panel de ensayo independiente. Alternar guardia y respaldo en ensayos de 06:30 a 07:45. Revisar, corregir, retener y firmar desde el panel sin consola. Confirmar WhatsApp de las 06:45 en ambos destinos, reporte de las 20:00 y apertura de entregas privadas y paquetes. Registrar horas y acuses.
 
 ### Propietario, QA y operaciones · Autorizaciones
 

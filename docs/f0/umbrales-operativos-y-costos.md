@@ -1,14 +1,14 @@
 # F0 · Umbrales Operativos, Límites de Costo y Matriz de Decisión
 
 - **Versión:** 1.1 (2026-12-26 — ajustado por validación F0: OBS-03)
-- **Estado:** **Objetivos propuestos para acuerdo y firma del Propietario (Héctor).** Su viabilidad económica y técnica requiere mediciones reales en F3, F6 y F7.
+- **Estado:** **Objetivos aprobados por Héctor en el chat del 27/12/2026, sin autorización de gasto adicional.** Su viabilidad económica y técnica requiere mediciones reales en F3, F6 y F7.
 - **Principio rector:** Los límites de costo son informativos y de alerta (sin apagado automático que corrompa un episodio en curso), pero **ningún exceso de tiempo o costo autoriza omitir QA ni publicar sin firma humana**.
 
 ---
 
 ## 1. Límites Operativos y Cómo Medirlos
 
-| Dimensión | Métrica | Límite propuesto (720p Piloto / 1080p Prod) | Fuente de medición (verificable) |
+| Dimensión | Métrica | Límite aprobado (720p Piloto / 1080p Prod) | Fuente de medición (verificable) |
 |---|---|---|---|
 | **Costo por episodio** | Costo total diario (Gemini + ElevenLabs + Worker/R2/Notificaciones) | **Alerta:** > USD \$8.00 / episodio<br>**Techo diario:** USD \$12.00 / episodio (incluyendo 1 regeneración) | Tabla `cost_ledger` (agregado por `episode_id` y `provider`) + reporte Resend 20:00 |
 | **Tiempo de render (cápsula)** | Duración de síntesis + ensamblaje por segmento | **720p:** ≤ 12 min / segmento<br>**1080p:** ≤ 18 min / segmento | `job_runs` (`finished_at - started_at` por etapa) |
@@ -32,6 +32,6 @@
 
 ## 3. Firmas de Acuerdo de Umbrales
 
-- **Propietario (Héctor):** __________________________ · Fecha: ____/____/2026
+- **Propietario (Héctor):** aprobación expresa por chat el 27/12/2026.
 - **Administradora (Tisbe Ximena Lomelín):** __________________________ · Fecha: ____/____/2026
 - **Coordinación Técnica:** __________________________ · Fecha: ____/____/2026

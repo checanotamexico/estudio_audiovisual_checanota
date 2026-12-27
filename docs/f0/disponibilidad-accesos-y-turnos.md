@@ -1,5 +1,7 @@
 # F0 · Disponibilidad de Staging, Proveedores, Maestros, Voces y Calendario de Turnos
 
+**Actualización del 27/12/2026.** Héctor confirma calendario firmado, accesos individuales, capacidad disponible de Supabase, acceso a proveedores y aprobación de ocho personajes, voces y maestros. El inventario inferior corresponde al corte anterior. Falta comprobar los objetos de R2, staging y el recorrido operativo.
+
 - **Versión:** 1.0 (2026-12-26)
 - **Política de seguridad:** Este documento registra **solo referencias y estados**, nunca credenciales ni secretos.
 - **Estado de comprobación:** Parcial — requiere verificación manual de accesos y carga de 8 maestros antes de iniciar F1/F3.
@@ -61,10 +63,10 @@
 
 | Semana | Guardia (titular 06:30–07:45) | Respaldo (escalamiento 06:45) | Confirmación diaria < 20:00 | Estado |
 |---|---|---|---|---|
-| **S1** (28/12/2026 – 03/01/2027) | Héctor (Propietario) | Tisbe Ximena Lomelín | Obligatoria < 20:00 CDMX | Pendiente de firma |
-| **S2** (04/01/2027 – 10/01/2027) | Tisbe Ximena Lomelín | Héctor (Propietario) | Obligatoria < 20:00 CDMX | Pendiente de firma |
-| **S3** (11/01/2027 – 17/01/2027) | Héctor (Propietario) | Tisbe Ximena Lomelín | Obligatoria < 20:00 CDMX | Pendiente de firma |
-| **S4** (18/01/2027 – 24/01/2027) | Tisbe Ximena Lomelín | Héctor (Propietario) | Obligatoria < 20:00 CDMX | Pendiente de firma |
+| **S1** (28/12/2026 – 03/01/2027) | Héctor (Propietario) | Tisbe Ximena Lomelín | Obligatoria < 20:00 CDMX | Firma confirmada por Héctor |
+| **S2** (04/01/2027 – 10/01/2027) | Tisbe Ximena Lomelín | Héctor (Propietario) | Obligatoria < 20:00 CDMX | Firma confirmada por Héctor |
+| **S3** (11/01/2027 – 17/01/2027) | Héctor (Propietario) | Tisbe Ximena Lomelín | Obligatoria < 20:00 CDMX | Firma confirmada por Héctor |
+| **S4** (18/01/2027 – 24/01/2027) | Tisbe Ximena Lomelín | Héctor (Propietario) | Obligatoria < 20:00 CDMX | Firma confirmada por Héctor |
 
 ### Firmas de Aceptación de Turnos y Accesos
 

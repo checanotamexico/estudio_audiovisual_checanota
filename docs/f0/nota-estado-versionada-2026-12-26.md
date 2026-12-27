@@ -1,5 +1,7 @@
 # Nota de Estado Versionada — Conciliación Documental F0
 
+**Actualización del 27/12/2026.** El propietario ratificó la matriz y aprobó umbrales, calendario, criterios, fuentes, personajes, voces y maestros. Confirmó accesos individuales y de proveedores. Continúan pendientes el entorno aislado, la verificación de R2 y el recorrido operativo. El resto de esta nota conserva el corte del 26/12/2026.
+
 - **Versión:** 1.0
 - **Fecha:** 2026-12-26 (CDMX)
 - **Commit base:** `main` (`1e0de76`)
