@@ -2,18 +2,25 @@ const http = require("node:http"),
   fs = require("fs"),
   { spawn } = require("child_process"),
   { Duplex } = require("stream");
+const master = process.argv.includes("--master");
+const media = master ? require("./real-media.cjs") : null;
 http
-  .createServer((req, res) => {
+  .createServer(async (req, res) => {
     const auth = req.url.startsWith("/auth/v1/");
     if (!auth && !req.url.startsWith("/rest/v1/")) {
-      if (
+      const realFile = master ? await media(req).catch(() => null) : null;
+      if (master && !realFile) {
+        res.writeHead(403);
+        return res.end();
+      }
+      if (realFile || (
         req.url.startsWith("/f4-local/") &&
         (req.url.includes("X-Amz-Signature=") ||
           req.headers.authorization?.startsWith("AWS4-HMAC-SHA256"))
-      ) {
-        const file = req.url.startsWith("/f4-local/finales/v2.mp4")
+      )) {
+        const file = realFile || (req.url.startsWith("/f4-local/finales/v2.mp4")
           ? "dist/f4v2.mp4"
-          : "dist/f4video.mp4";
+          : "dist/f4video.mp4");
         const size = fs.statSync(file).size;
         const match = req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
         const start = match ? Number(match[1]) : 0,
@@ -48,10 +55,10 @@ http
             [
               "exec",
               "-i",
-              "checa-f4-db",
+              master ? "checa-master-db" : "checa-f4-db",
               "busybox",
               "nc",
-              auth ? "checa-f4-auth" : "checa-f4-rest",
+              (master ? "checa-master-" : "checa-f4-") + (auth ? "auth" : "rest"),
               auth ? "9999" : "3000",
             ],
             { windowsHide: true },
@@ -76,4 +83,4 @@ http
     });
     req.pipe(client);
   })
-  .listen(46100, "127.0.0.1");
+  .listen(master ? 46200 : 46100, "127.0.0.1");

@@ -2,6 +2,10 @@ const { execFileSync: x } = require("node:child_process"),
   fs = require("node:fs"),
   crypto = require("node:crypto");
 const secret = crypto.randomBytes(36).toString("hex");
+const master = process.argv.includes("--master");
+const network = master ? "checa-master" : "checa-f4";
+const endpoint = master ? "http://127.0.0.1:46200" : "http://127.0.0.1:46100";
+if (master) fs.mkdirSync("dist/f4-master", {recursive:true});
 const docker = (...args) => x("docker", args, { encoding: "utf8" });
 const jwt = (role) => {
   let data = [
@@ -17,22 +21,22 @@ const jwt = (role) => {
   );
 };
 fs.writeFileSync(
-  "dist/f4env.json",
+  master ? "dist/f4-master/env.json" : "dist/f4env.json",
   JSON.stringify({
-    NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:46100",
+    NEXT_PUBLIC_SUPABASE_URL: endpoint,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: jwt("anon"),
     SUPABASE_SERVICE_ROLE_KEY: jwt("service_role"),
-    R2_ENDPOINT: "http://127.0.0.1:46100",
+    R2_ENDPOINT: endpoint,
     R2_ACCESS_KEY_ID: "local",
-    R2_SECRET_ACCESS_KEY: secret,
+    R2_SECRET_ACCESS_KEY: crypto.randomBytes(32).toString("hex"),
     R2_BUCKET_NAME: "f4-local",
     F4_WORKER_SECRET: secret,
     F4_TEST_SECRET: secret,
-  }),
+  }), master ? {flag:"wx"} : {},
 );
 docker(
   "exec",
-  "checa-f4-db",
+  network+"-db",
   "psql",
   "-U",
   "postgres",
@@ -73,13 +77,12 @@ for (const [name, port, args, img] of [
   docker(
     "run",
     "--network",
-    "checa-f4",
+    network,
     "--name",
-    "checa-f4-" + name,
-    "-p",
-    "127.0.0.1:" + port,
+    network+"-" + name,
+    ...(master ? [] : ["-p", "127.0.0.1:" + port]),
     "-d",
-    ...args.flatMap((a) => ["-e", a]),
+    ...args.flatMap((a) => ["-e", master ? a.replace("checa-f4-db","checa-master-db").replace("127.0.0.1:4610","127.0.0.1:4620") : a]),
     "public.ecr.aws/supabase/" + img,
   );
 }

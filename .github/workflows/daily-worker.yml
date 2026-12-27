@@ -6,16 +6,22 @@ on:
     - cron: "0 9 * * *"
     # 04:30 America/Mexico_City (10:30 UTC) - Corte editorial y retencion
     - cron: "30 10 * * *"
+    # 06:45 America/Mexico_City (12:45 UTC) - Alerta WhatsApp a guardia y respaldo
+    - cron: "45 12 * * *"
+    # 20:00 America/Mexico_City (02:00 UTC dia siguiente) - Reporte operativo Resend
+    - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       task:
-        description: "Tarea editorial a ejecutar (research | cutoff)"
+        description: "Tarea a ejecutar (research | cutoff | alert_0645 | report_2000)"
         required: true
         default: "research"
         type: choice
         options:
           - research
           - cutoff
+          - alert_0645
+          - report_2000
       episode_date:
         description: "Fecha del episodio (YYYY-MM-DD en America/Mexico_City, opcional)"
         required: false
@@ -28,7 +34,7 @@ concurrency:
 
 jobs:
   editorial-cycle:
-    name: Ejecutar ciclo editorial (${{ github.event.schedule || github.event.inputs.task }})
+    name: Ejecutar ciclo diario (${{ github.event.schedule || github.event.inputs.task }})
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -52,7 +58,7 @@ jobs:
       - name: Build worker
         run: npm run build
 
-      - name: Resolve editorial task (America/Mexico_City)
+      - name: Resolve scheduled task (America/Mexico_City)
         id: resolve
         shell: bash
         run: |
@@ -62,6 +68,10 @@ jobs:
             TASK="research"
           elif [ "${{ github.event.schedule }}" = "30 10 * * *" ]; then
             TASK="cutoff"
+          elif [ "${{ github.event.schedule }}" = "45 12 * * *" ]; then
+            TASK="alert_0645"
+          elif [ "${{ github.event.schedule }}" = "0 2 * * *" ]; then
+            TASK="report_2000"
           else
             echo "ERROR: unrecognized schedule '${{ github.event.schedule }}'" >&2
             exit 1
@@ -91,3 +101,23 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+      - name: Run 06:45 WhatsApp guard & backup alert
+        if: steps.resolve.outputs.task == 'alert_0645'
+        run: npm run notify:whatsapp-0645 -- --date "${{ steps.resolve.outputs.episode_date }}"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          WHATSAPP_WEBHOOK_URL: ${{ secrets.WHATSAPP_WEBHOOK_URL }}
+          WHATSAPP_ADMIN_PHONES: ${{ secrets.WHATSAPP_ADMIN_PHONES }}
+          NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
+
+      - name: Run 20:00 Resend daily report
+        if: steps.resolve.outputs.task == 'report_2000'
+        run: npm run notify:resend-2000 -- --date "${{ steps.resolve.outputs.episode_date }}"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL_TO: ${{ secrets.REPORT_EMAIL_TO }}
+          REPORT_FROM_EMAIL: ${{ vars.REPORT_FROM_EMAIL }}

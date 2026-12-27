@@ -30,14 +30,15 @@ type Snapshot = {
         id: string;
         headline: string;
         source_url: string;
-        metadata: { status: string };
+        metadata: { status?: string; verificationStatus?: string };
       }[]
     | null;
   segments:
-    | { id: string; title: string; text: string; duration_seconds: number }[]
+    | { id: string; title: string; text: string; duration_seconds: number;
+        dialogue?: {character:string; text:string}[]; source_news_ids?: string[] }[]
     | null;
   scripts: { version: number; content: unknown }[] | null;
-  master: { sha256: string } | null;
+  master: { sha256: string; duration_seconds?: number; metadata?: { captionsVtt?: string; cues?: number; model?: string } } | null;
   preview: string | null;
   render: { id: string; status: string } | null;
   qa: {
@@ -164,9 +165,13 @@ function seconds(value: unknown): number[] {
       : seconds(v),
   );
 }
-export default function Panel() {
+function timestamp(seconds:number) {
+  return [Math.floor(seconds / 60),Math.floor(seconds % 60)].map(n=>String(n).padStart(2,"0")).join(":");
+}
+
+export default function Panel({initialDate}:{initialDate?:string}) {
   const router = useRouter();
-  const [date, setDate] = useState(today),
+  const [date, setDate] = useState(()=>initialDate || today()),
     [data, setData] = useState<Snapshot | null>(null);
   const [notice, setNotice] = useState(""),
     [loading, setLoading] = useState(true),
@@ -178,6 +183,18 @@ export default function Panel() {
     [confirmation, setConfirmation] = useState("");
   const current = useRef(0),
     video = useRef<HTMLVideoElement>(null);
+  const resume = useRef(0);
+  const captions = data?.master?.metadata?.captionsVtt;
+  useEffect(()=>{
+    const player=video.current;
+    if(!player||!captions)return;
+    const track=document.createElement("track");
+    track.kind="captions";track.label="Español";track.srclang="es";
+    track.src=URL.createObjectURL(new Blob([captions],{type:"text/vtt"}));
+    player.appendChild(track);
+    track.track.mode="hidden";
+    return ()=>{track.remove();URL.revokeObjectURL(track.src)};
+  },[captions,data?.render?.id,data?.preview]);
   const load = useCallback(async () => {
     const seq = ++current.current;
     try {
@@ -185,7 +202,11 @@ export default function Panel() {
       const snapshot = rows.data[0]
         ? (await api("episodes/" + rows.data[0].id)).data
         : null;
-      if (seq === current.current) setData(snapshot);
+      if (seq === current.current) {
+        const player=video.current;
+        resume.current=player?.dataset.render===snapshot?.render?.id ? player?.currentTime || 0 : 0;
+        setData(snapshot);
+      }
     } catch (err) {
       if (seq === current.current) {
         setData(null);
@@ -334,6 +355,8 @@ export default function Panel() {
                   <video
                     key={data.render?.id}
                     ref={video}
+                    data-render={data.render?.id}
+                    onLoadedMetadata={event=>{if(resume.current>0)event.currentTarget.currentTime=resume.current}}
                     src={data.preview}
                     controls
                     preload="metadata"
@@ -348,7 +371,10 @@ export default function Panel() {
                   </div>
                 )}
                 <div className="caption">
-                  <strong>Maestro · V{ep.panel_revision}</strong>
+                  <strong>Maestro · V{ep.panel_revision}
+                    {data.master?.duration_seconds ? " · "+timestamp(data.master.duration_seconds) : ""}
+                    {data.master?.metadata?.cues ? " · "+data.master.metadata.cues+" subtítulos" : ""}
+                  </strong>
                   <button onClick={() => void load()}>Renovar enlace</button>
                 </div>
                 <code>SHA-256　{hash || "Pendiente"}</code>
@@ -379,7 +405,19 @@ export default function Panel() {
                           0{i + 1} · {s.duration_seconds} s
                         </small>
                         <h3>{s.title}</h3>
+                        {data.preview && <button onClick={()=>{
+                          const player=video.current;
+                          if(player){
+                            player.currentTime=data.segments!.slice(0,i).reduce((sum,v)=>sum+v.duration_seconds,0);
+                            player.focus();
+                          }
+                        }}>Ir a {timestamp(data.segments!.slice(0,i).reduce((sum,v)=>sum+v.duration_seconds,0))}</button>}
                         <p>{s.text}</p>
+                        {s.dialogue?.length ? <details>
+                          <summary>Diálogo completo · {s.dialogue.length} intervenciones</summary>
+                          {s.dialogue.map((line,index)=><p key={index}><strong>{line.character}</strong>　{line.text}</p>)}
+                        </details>:null}
+                        {data.news?.filter(n=>s.source_news_ids?.includes(n.id)&&/^https?:\/\//.test(n.source_url)).map(n=><a key={n.id} href={n.source_url} target="_blank" rel="noreferrer">{n.headline} <ExternalLink size={12}/></a>)}
                       </article>
                     ))
                   ) : (
@@ -417,11 +455,12 @@ export default function Panel() {
                           </a>
                         )}
                         <p>
-                          {labels[n.metadata.status] ||
+                          {labels[n.metadata.status || ""] ||
                             n.metadata.status ||
+                            (n.metadata.verificationStatus==="partially_verified" ? "Verificación parcial" : n.metadata.verificationStatus) ||
                             "Propuesta"}
                         </p>
-                        {n.metadata.status !== "approved" && (
+                        {["draft","researching"].includes(ep.status) && n.metadata.status !== "approved" && (
                           <button
                             disabled={busy}
                             onClick={() => {

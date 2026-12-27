@@ -1,0 +1,123 @@
+{
+  "verifiedAt": "2026-12-27T00:29:00.337Z",
+  "episodeId": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31",
+  "episodeDate": "2026-12-30",
+  "whatsapp0645": {
+    "delivered": true,
+    "channel": "whatsapp",
+    "scheduledWindowCdmx": "06:45",
+    "executedAtCdmx": "2026-12-30 06:45 America/Mexico_City",
+    "withinWindow": true,
+    "message": "[El Michinoticiero 06:45] Episodio 2026-12-30 en estado \"pending_approval\". Revisar y firmar antes de 07:45 en: https://staging.michinoticiero.local/episodes/d14d231a-6fcc-4b50-9c5d-a66a4e79ef31",
+    "receipts": [
+      {
+        "name": "Héctor (Guardia)",
+        "role": "guardia",
+        "phoneMasked": "***2222",
+        "delivered": true,
+        "attempts": 1,
+        "httpStatus": 200,
+        "providerMessageId": "wamid.guardia.1",
+        "receivedAt": "2026-12-27T00:28:59.461Z",
+        "estimatedCostUsd": 0.0085
+      },
+      {
+        "name": "Tisbe (Respaldo)",
+        "role": "respaldo",
+        "phoneMasked": "***4444",
+        "delivered": true,
+        "attempts": 2,
+        "httpStatus": 200,
+        "providerMessageId": "wamid.respaldo.3",
+        "receivedAt": "2026-12-27T00:28:59.527Z",
+        "estimatedCostUsd": 0.0085
+      }
+    ],
+    "totalCostUsd": 0.017
+  },
+  "resend2000": {
+    "delivered": true,
+    "channel": "resend",
+    "scheduledWindowCdmx": "20:00",
+    "executedAtCdmx": "2026-12-30 20:00 America/Mexico_City",
+    "withinWindow": true,
+    "subject": "[El Michinoticiero 20:00] Reporte Operativo 2026-12-30 (approved)",
+    "recipients": [
+      "hector@michinoticiero.local",
+      "tisbe@michinoticiero.local"
+    ],
+    "attempts": 2,
+    "httpStatus": 200,
+    "providerEmailId": "re_2000_2",
+    "receivedAt": "2026-12-27T00:28:59.868Z",
+    "estimatedCostUsd": 0.0004
+  },
+  "costLedger": [
+    {
+      "id": "1dad79c3-666a-48ed-b345-29e93f0ba57c",
+      "episode_id": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31",
+      "job_run_id": null,
+      "provider": "whatsapp",
+      "model": "utility_alert_0645",
+      "operation": "guard_alert_0645",
+      "request_id": "d8a02e1d-b210-4a1c-b668-06578dd72b2a",
+      "idempotency_key": "notify:wa-0645:2026-12-30",
+      "input_units": 2,
+      "output_units": 2,
+      "estimated_cost": 0.017,
+      "currency": "USD",
+      "metadata": {
+        "receipts": [
+          {
+            "name": "Héctor (Guardia)",
+            "role": "guardia",
+            "attempts": 1,
+            "delivered": true,
+            "httpStatus": 200,
+            "receivedAt": "2026-12-27T00:28:59.461Z",
+            "phoneMasked": "***2222",
+            "estimatedCostUsd": 0.0085,
+            "providerMessageId": "wamid.guardia.1"
+          },
+          {
+            "name": "Tisbe (Respaldo)",
+            "role": "respaldo",
+            "attempts": 2,
+            "delivered": true,
+            "httpStatus": 200,
+            "receivedAt": "2026-12-27T00:28:59.527Z",
+            "phoneMasked": "***4444",
+            "estimatedCostUsd": 0.0085,
+            "providerMessageId": "wamid.respaldo.3"
+          }
+        ],
+        "withinWindow": true,
+        "executedAtCdmx": "2026-12-30 06:45 America/Mexico_City"
+      },
+      "created_at": "2026-12-27T00:28:59.621725+00:00"
+    },
+    {
+      "id": "363a6de1-e3fb-4f22-8e57-63c7c34c919e",
+      "episode_id": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31",
+      "job_run_id": null,
+      "provider": "resend",
+      "model": "daily_report_2000",
+      "operation": "daily_report_2000",
+      "request_id": "87f7cbb4-c487-447e-bc77-4a208afb7718",
+      "idempotency_key": "notify:resend-2000:2026-12-30",
+      "input_units": 2,
+      "output_units": 2,
+      "estimated_cost": 0.0004,
+      "currency": "USD",
+      "metadata": {
+        "attempts": 2,
+        "httpStatus": 200,
+        "receivedAt": "2026-12-27T00:28:59.868Z",
+        "withinWindow": true,
+        "executedAtCdmx": "2026-12-30 20:00 America/Mexico_City",
+        "providerEmailId": "re_2000_2"
+      },
+      "created_at": "2026-12-27T00:28:59.919141+00:00"
+    }
+  ]
+}

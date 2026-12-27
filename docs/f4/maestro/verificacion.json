@@ -1,0 +1,37 @@
+{
+  "episode": "2026-12-30",
+  "episodeF2": "f2920965-1c48-419d-930b-b7833d0cea6b",
+  "scriptId": "223ee9db-bc0b-4063-a529-c4105ffaa8c9",
+  "episodeF3": "c66d0e6f-31e9-4b30-9928-7e41a6ee0d60",
+  "render": "e717d6f7-0e5a-4afa-8410-0a6c36a56697",
+  "qa": "47d41a55-5636-4257-b753-03b5dcc1f20b",
+  "passed": true,
+  "sha256": "f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+  "bytes": 45320091,
+  "media": {
+    "duration": 900.021354,
+    "width": 1280,
+    "height": 720,
+    "cues": 193
+  },
+  "segments": 5,
+  "jumps": [
+    0,
+    180,
+    360,
+    540,
+    720
+  ],
+  "news": 4,
+  "words": 2186,
+  "costs": [
+    {
+      "amount": 0.003441,
+      "currency": "USD",
+      "provider": "gemini",
+      "operation": "research_and_script"
+    }
+  ],
+  "unsignedHTTP": 403,
+  "signed": false
+}

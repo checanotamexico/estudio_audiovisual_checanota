@@ -13,6 +13,8 @@
     "editorial:research": "node dist/cli/editorial.js research",
     "editorial:cutoff": "node dist/cli/editorial.js cutoff",
     "editorial:dossier": "node dist/cli/editorial.js dossier",
+    "notify:whatsapp-0645": "node dist/cli/notifications.js whatsapp-0645",
+    "notify:resend-2000": "node dist/cli/notifications.js resend-2000",
     "validate:voice": "tsx --env-file=.env src/audio/validate-voice.ts"
   },
   "keywords": [],

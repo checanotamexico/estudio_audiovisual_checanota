@@ -1,0 +1,301 @@
+{
+  "verifiedAt": "2026-12-27T00:29:00.277Z",
+  "episodeId": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31",
+  "episodeDate": "2026-12-30",
+  "scriptVersion": 1,
+  "renderJobId": "c24109db-386e-4080-93e0-14f8138513de",
+  "signatureId": "fcad5789-d0e2-4474-b53e-bd7d057af2e5",
+  "signedMasterSha256": "f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+  "pil01Http409Verified": {
+    "httpStatus": 409,
+    "code": "PT409",
+    "message": "PUBLISH_BLOCKED"
+  },
+  "f4PanelKeyReused": "c24109db-386e-4080-93e0-14f8138513de:web",
+  "unsignedBlockedError": "DISTRIBUTION_BLOCKED_OR_FAILED (web): PUBLISH_BLOCKED",
+  "simulationResults": [
+    {
+      "channel": "web",
+      "deliveryMode": "simulation",
+      "jobId": null,
+      "idempotencyKey": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31:web:f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+      "status": "simulated",
+      "remotePostId": null,
+      "receipt": null,
+      "reused": false,
+      "reconciled": false,
+      "attemptCount": 0
+    },
+    {
+      "channel": "youtube",
+      "deliveryMode": "simulation",
+      "jobId": null,
+      "idempotencyKey": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31:youtube:f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+      "status": "simulated",
+      "remotePostId": null,
+      "receipt": null,
+      "reused": false,
+      "reconciled": false,
+      "attemptCount": 0
+    }
+  ],
+  "attempt1_partialFailure": [
+    {
+      "channel": "web",
+      "deliveryMode": "operational",
+      "jobId": "7baa0e28-4d8f-4d51-8e59-7756e0d4953e",
+      "idempotencyKey": "c24109db-386e-4080-93e0-14f8138513de:web",
+      "status": "published",
+      "remotePostId": "web_stg_2886e9d19a",
+      "receipt": {
+        "provider": "web_test_cms",
+        "externalId": "web_stg_2886e9d19a",
+        "httpStatus": 201,
+        "receivedAt": "2026-12-27T00:27:55.938Z",
+        "visibility": "staging",
+        "url": "https://staging.michinoticiero.local/episodios/2026-12-30",
+        "reconciled": false,
+        "receiptHash": "b6caf0e290414fa73cf41ff5067c46e5facd1f6f1edb6e65abd44d4a9e4fb666",
+        "raw": {
+          "externalId": "web_stg_2886e9d19a",
+          "receivedAt": "2026-12-27T00:27:55.938Z",
+          "url": "https://staging.michinoticiero.local/episodios/2026-12-30"
+        }
+      },
+      "reused": false,
+      "reconciled": false,
+      "attemptCount": 1
+    },
+    {
+      "channel": "youtube",
+      "deliveryMode": "operational",
+      "jobId": "5b857251-c35e-4211-b91b-4cd538eed0b0",
+      "idempotencyKey": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31:youtube:f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+      "status": "failed",
+      "remotePostId": null,
+      "receipt": null,
+      "reused": false,
+      "reconciled": false,
+      "attemptCount": 1,
+      "error": "YOUTUBE_DELIVERY_FAILED: HTTP 503 {\"error\":\"youtube_gateway_timeout_after_commit\"}"
+    }
+  ],
+  "attempt2_reconcile503Pending": [
+    {
+      "channel": "web",
+      "deliveryMode": "operational",
+      "jobId": "7baa0e28-4d8f-4d51-8e59-7756e0d4953e",
+      "idempotencyKey": "c24109db-386e-4080-93e0-14f8138513de:web",
+      "status": "published",
+      "remotePostId": "web_stg_2886e9d19a",
+      "receipt": {
+        "raw": {
+          "url": "https://staging.michinoticiero.local/episodios/2026-12-30",
+          "externalId": "web_stg_2886e9d19a",
+          "receivedAt": "2026-12-27T00:27:55.938Z"
+        },
+        "url": "https://staging.michinoticiero.local/episodios/2026-12-30",
+        "provider": "web_test_cms",
+        "externalId": "web_stg_2886e9d19a",
+        "httpStatus": 201,
+        "receivedAt": "2026-12-27T00:27:55.938Z",
+        "reconciled": false,
+        "visibility": "staging",
+        "receiptHash": "b6caf0e290414fa73cf41ff5067c46e5facd1f6f1edb6e65abd44d4a9e4fb666"
+      },
+      "reused": true,
+      "reconciled": false,
+      "attemptCount": 1
+    },
+    {
+      "channel": "youtube",
+      "deliveryMode": "operational",
+      "jobId": "5b857251-c35e-4211-b91b-4cd538eed0b0",
+      "idempotencyKey": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31:youtube:f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+      "status": "pending_reconciliation",
+      "remotePostId": null,
+      "receipt": null,
+      "reused": false,
+      "reconciled": false,
+      "attemptCount": 2,
+      "error": "RECONCILE_UNAVAILABLE (youtube): HTTP 503"
+    }
+  ],
+  "attempt3_reconciledRecovery": [
+    {
+      "channel": "web",
+      "deliveryMode": "operational",
+      "jobId": "7baa0e28-4d8f-4d51-8e59-7756e0d4953e",
+      "idempotencyKey": "c24109db-386e-4080-93e0-14f8138513de:web",
+      "status": "published",
+      "remotePostId": "web_stg_2886e9d19a",
+      "receipt": {
+        "raw": {
+          "url": "https://staging.michinoticiero.local/episodios/2026-12-30",
+          "externalId": "web_stg_2886e9d19a",
+          "receivedAt": "2026-12-27T00:27:55.938Z"
+        },
+        "url": "https://staging.michinoticiero.local/episodios/2026-12-30",
+        "provider": "web_test_cms",
+        "externalId": "web_stg_2886e9d19a",
+        "httpStatus": 201,
+        "receivedAt": "2026-12-27T00:27:55.938Z",
+        "reconciled": false,
+        "visibility": "staging",
+        "receiptHash": "b6caf0e290414fa73cf41ff5067c46e5facd1f6f1edb6e65abd44d4a9e4fb666"
+      },
+      "reused": true,
+      "reconciled": false,
+      "attemptCount": 1
+    },
+    {
+      "channel": "youtube",
+      "deliveryMode": "operational",
+      "jobId": "5b857251-c35e-4211-b91b-4cd538eed0b0",
+      "idempotencyKey": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31:youtube:f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+      "status": "published",
+      "remotePostId": "yt_priv_3a1c073e11",
+      "receipt": {
+        "provider": "youtube_private_api",
+        "externalId": "yt_priv_3a1c073e11",
+        "httpStatus": 200,
+        "receivedAt": "2026-12-27T00:27:58.553Z",
+        "visibility": "private",
+        "url": "https://youtu.be/yt_priv_3a1c073e11",
+        "reconciled": true,
+        "receiptHash": "9ba7a6cc30725580fcea7894a984bed067973fb3bd7ad99e10e7c8612d2f5b48",
+        "raw": {
+          "videoId": "yt_priv_3a1c073e11",
+          "privacyStatus": "private",
+          "receivedAt": "2026-12-27T00:27:58.553Z",
+          "url": "https://youtu.be/yt_priv_3a1c073e11"
+        }
+      },
+      "reused": false,
+      "reconciled": true,
+      "attemptCount": 3
+    }
+  ],
+  "attempt4_sameKeyReplay": [
+    {
+      "channel": "web",
+      "deliveryMode": "operational",
+      "jobId": "7baa0e28-4d8f-4d51-8e59-7756e0d4953e",
+      "idempotencyKey": "c24109db-386e-4080-93e0-14f8138513de:web",
+      "status": "published",
+      "remotePostId": "web_stg_2886e9d19a",
+      "receipt": {
+        "raw": {
+          "url": "https://staging.michinoticiero.local/episodios/2026-12-30",
+          "externalId": "web_stg_2886e9d19a",
+          "receivedAt": "2026-12-27T00:27:55.938Z"
+        },
+        "url": "https://staging.michinoticiero.local/episodios/2026-12-30",
+        "provider": "web_test_cms",
+        "externalId": "web_stg_2886e9d19a",
+        "httpStatus": 201,
+        "receivedAt": "2026-12-27T00:27:55.938Z",
+        "reconciled": false,
+        "visibility": "staging",
+        "receiptHash": "b6caf0e290414fa73cf41ff5067c46e5facd1f6f1edb6e65abd44d4a9e4fb666"
+      },
+      "reused": true,
+      "reconciled": false,
+      "attemptCount": 1
+    },
+    {
+      "channel": "youtube",
+      "deliveryMode": "operational",
+      "jobId": "5b857251-c35e-4211-b91b-4cd538eed0b0",
+      "idempotencyKey": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31:youtube:f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+      "status": "published",
+      "remotePostId": "yt_priv_3a1c073e11",
+      "receipt": {
+        "raw": {
+          "url": "https://youtu.be/yt_priv_3a1c073e11",
+          "videoId": "yt_priv_3a1c073e11",
+          "receivedAt": "2026-12-27T00:27:58.553Z",
+          "privacyStatus": "private"
+        },
+        "url": "https://youtu.be/yt_priv_3a1c073e11",
+        "provider": "youtube_private_api",
+        "externalId": "yt_priv_3a1c073e11",
+        "httpStatus": 200,
+        "receivedAt": "2026-12-27T00:27:58.553Z",
+        "reconciled": true,
+        "visibility": "private",
+        "receiptHash": "9ba7a6cc30725580fcea7894a984bed067973fb3bd7ad99e10e7c8612d2f5b48"
+      },
+      "reused": true,
+      "reconciled": false,
+      "attemptCount": 3
+    }
+  ],
+  "differentKeyBlockedError": "DISTRIBUTION_BLOCKED_OR_FAILED (web): PUBLISH_BLOCKED (duplicate content with different idempotency_key (existing_job=7baa0e28-4d8f-4d51-8e59-7756e0d4953e))",
+  "providerCallCounts": {
+    "webPosts": 1,
+    "youtubePosts": 1,
+    "youtubeReconciles": 2
+  },
+  "persistedDistributionJobs": [
+    {
+      "id": "7baa0e28-4d8f-4d51-8e59-7756e0d4953e",
+      "episode_id": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31",
+      "channel": "web",
+      "artifact_sha256": "f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+      "status": "published",
+      "remote_post_id": "web_stg_2886e9d19a",
+      "created_at": "2026-12-27T00:27:53.79704+00:00",
+      "idempotency_key": "c24109db-386e-4080-93e0-14f8138513de:web",
+      "delivery_mode": "operational",
+      "provider_receipt": {
+        "raw": {
+          "url": "https://staging.michinoticiero.local/episodios/2026-12-30",
+          "externalId": "web_stg_2886e9d19a",
+          "receivedAt": "2026-12-27T00:27:55.938Z"
+        },
+        "url": "https://staging.michinoticiero.local/episodios/2026-12-30",
+        "provider": "web_test_cms",
+        "externalId": "web_stg_2886e9d19a",
+        "httpStatus": 201,
+        "receivedAt": "2026-12-27T00:27:55.938Z",
+        "reconciled": false,
+        "visibility": "staging",
+        "receiptHash": "b6caf0e290414fa73cf41ff5067c46e5facd1f6f1edb6e65abd44d4a9e4fb666"
+      },
+      "attempt_count": 1,
+      "last_error": null,
+      "updated_at": "2026-12-27T00:28:05.173783+00:00"
+    },
+    {
+      "id": "5b857251-c35e-4211-b91b-4cd538eed0b0",
+      "episode_id": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31",
+      "channel": "youtube",
+      "artifact_sha256": "f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+      "status": "published",
+      "remote_post_id": "yt_priv_3a1c073e11",
+      "created_at": "2026-12-27T00:27:57.764854+00:00",
+      "idempotency_key": "d14d231a-6fcc-4b50-9c5d-a66a4e79ef31:youtube:f98dd6ed7ab6877e8d56d9929672eefee16bd347c091f717b1fe96f6a2c5c32b",
+      "delivery_mode": "operational",
+      "provider_receipt": {
+        "raw": {
+          "url": "https://youtu.be/yt_priv_3a1c073e11",
+          "videoId": "yt_priv_3a1c073e11",
+          "receivedAt": "2026-12-27T00:27:58.553Z",
+          "privacyStatus": "private"
+        },
+        "url": "https://youtu.be/yt_priv_3a1c073e11",
+        "provider": "youtube_private_api",
+        "externalId": "yt_priv_3a1c073e11",
+        "httpStatus": 200,
+        "receivedAt": "2026-12-27T00:27:58.553Z",
+        "reconciled": true,
+        "visibility": "private",
+        "receiptHash": "9ba7a6cc30725580fcea7894a984bed067973fb3bd7ad99e10e7c8612d2f5b48"
+      },
+      "attempt_count": 3,
+      "last_error": null,
+      "updated_at": "2026-12-27T00:28:05.340857+00:00"
+    }
+  ]
+}

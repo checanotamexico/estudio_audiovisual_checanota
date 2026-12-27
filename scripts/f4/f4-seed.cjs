@@ -1,13 +1,12 @@
 const fs = require("fs"),
   crypto = require("crypto"),
   sql = require("./f4-db.cjs"),
-  env = require("./f4env.json");
-const sha = crypto
-  .createHash("sha256")
-  .update(fs.readFileSync("dist/f4video.mp4"))
-  .digest("hex");
+  master = process.argv.includes("--master"),
+  env = require(master ? "../../dist/f4-master/env.json" : "./f4env.json");
 async function run() {
   for (const name of ["guardia", "respaldo"]) {
+    const dest = (master ? "dist/f4-master/" : "dist/f4-") + name + ".json";
+    if (master && fs.existsSync(dest)) continue;
     const email = name + "@example.org",
       password = crypto.randomUUID();
     let res = await fetch(env.NEXT_PUBLIC_SUPABASE_URL + "/auth/v1/signup", {
@@ -18,7 +17,7 @@ async function run() {
     const data = await res.json();
     if (!data.user) throw Error(JSON.stringify([res.status, data.msg]));
     fs.writeFileSync(
-      "dist/f4-" + name + ".json",
+      dest,
       JSON.stringify({ email, password, token: data.access_token }),
     );
     sql(
@@ -29,6 +28,8 @@ async function run() {
         "');",
     );
   }
+  if (master) return;
+  const sha = crypto.createHash("sha256").update(fs.readFileSync("dist/f4video.mp4")).digest("hex");
   const date = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "America/Mexico_City",
   }).format();
@@ -46,4 +47,4 @@ async function run() {
  insert into qa_results(episode_id,render_job_id,passed,metrics) values('${e}','${r}',true,'{"durationSeconds":6,"silenceEvents":[]}');
  insert into cost_ledger(episode_id,provider,operation,request_id,idempotency_key,estimated_cost) values('${e}','Ensayo','Render','demo','demo',0.21);commit;`);
 }
-run().catch((e) => console.log(e.message));
+run().catch((e) => { console.error(e.message); process.exitCode=1; });

@@ -6,7 +6,7 @@ const sql = (input) =>
     [
       "exec",
       "-i",
-      "checa-f4-db",
+      process.argv.includes("--master") ? "checa-master-db" : "checa-f4-db",
       "psql",
       "-U",
       "postgres",

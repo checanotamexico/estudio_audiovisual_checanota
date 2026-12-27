@@ -1,5 +1,7 @@
 # F4 · Operación desde el panel
 
+**Actualización:** [Revisión con el expediente de F2 y el maestro de F3](maestro/README.md). El acta que sigue conserva las pruebas de regresión con medios sintéticos.
+
 **Resultado local favorable. Cierre de guardia pendiente.** La ruta / carga Panel.tsx y consulta /api/v1 con la sesión de Supabase. La interfaz de demostración permanece fuera de la ruta operativa. Los ensayos usaron dos identidades de GoTrue local, PostgREST, PostgreSQL 17 y datos sintéticos. No se desplegó ni se publicó contenido externo.
 
 ## Recorrido de guardia y respaldo
