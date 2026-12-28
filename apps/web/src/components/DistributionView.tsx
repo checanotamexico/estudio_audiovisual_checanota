@@ -6,11 +6,12 @@ import {
   Globe,
   KeyRound,
   Lock,
+  Package,
   RefreshCw,
   Send,
   Share2,
 } from 'lucide-react';
-import type { ChannelId, DistributionChannel, EpisodeVersion } from '../types/editorial';
+import type { ChannelId, ChannelStatus, DistributionChannel, EpisodeVersion } from '../types/editorial';
 import { downloadSocialPackage } from '../utils/packageDownload';
 
 interface DistributionViewProps {
@@ -21,6 +22,13 @@ interface DistributionViewProps {
   onSimulateChannelError: (channelId: ChannelId) => void;
 }
 
+const CHANNEL_BADGE: Record<ChannelStatus, string> = {
+  Preparado: 'bg-slate-800 text-slate-200 border-slate-700',
+  'API pendiente': 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+  Publicado: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+  Error: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+};
+
 export function DistributionView({
   episode,
   channels,
@@ -28,10 +36,18 @@ export function DistributionView({
   onRetryChannel,
   onSimulateChannelError,
 }: DistributionViewProps) {
+  const [subTab, setSubTab] = useState<'todos' | 'auto' | 'paquetes'>('todos');
   const [downloadingId, setDownloadingId] = useState<ChannelId | null>(null);
   const [lastDownloaded, setLastDownloaded] = useState<{ channel: string; artifacts: string[] } | null>(null);
 
   const isSigned = Boolean(episode.signature);
+
+  const visibleChannels =
+    subTab === 'todos'
+      ? channels
+      : subTab === 'auto'
+        ? channels.filter((c) => c.type === 'auto')
+        : channels.filter((c) => c.type === 'paquete');
 
   const handleDownload = async (channel: DistributionChannel) => {
     setDownloadingId(channel.id);
@@ -47,28 +63,57 @@ export function DistributionView({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#111622] px-5 py-4">
         <div>
-          <h2 className="text-base font-bold text-slate-100">Distribución híbrida</h2>
+          <h2 className="text-base font-bold text-slate-100">Distribución · Salida 08:00</h2>
           <p className="text-xs text-slate-400">
             Versión activa: <span className="font-mono font-semibold text-amber-300">{episode.version}</span> ·{' '}
-            {isSigned ? 'Firma aprobada — publicación habilitada' : 'Bloqueada hasta firma final'}
+            {isSigned
+              ? 'Firma final vigente — publicación Web/YouTube habilitada'
+              : 'Retenido — requiere firma final vigente para publicar'}
           </p>
         </div>
 
         {!isSigned && (
           <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
             <Lock className="h-3.5 w-3.5" />
-            Distribución automática bloqueada
+            Retenido, no publicar
           </span>
         )}
       </div>
 
-      {/* Download confirmation toast */}
+      {/* Sub-navegación del Sitemap Distribución */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: 'todos', label: 'Canales y adaptaciones' },
+            { id: 'auto', label: 'Publicación web / YouTube' },
+            { id: 'paquetes', label: 'Paquetes descargables para redes' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setSubTab(tab.id as 'todos' | 'auto' | 'paquetes')}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                subTab === tab.id
+                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
+                  : 'border-slate-800 bg-[#111622] text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] text-sky-200">
+          <Package className="h-3.5 w-3.5 text-sky-400" />
+          Los paquetes descargables son una salida válida del MVP
+        </span>
+      </div>
+
       {lastDownloaded && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
             <span>
-              Paquete <strong>{lastDownloaded.channel}</strong> descargado (.zip) con los 4 artefactos:{' '}
+              Paquete <strong>{lastDownloaded.channel}</strong> descargado (.zip):{' '}
               <span className="font-mono">{lastDownloaded.artifacts.join(', ')}</span>
             </span>
           </div>
@@ -81,20 +126,17 @@ export function DistributionView({
         </div>
       )}
 
-      {/* Channel Rows matching Wireframe 5 */}
       <div className="space-y-3">
-        {channels.map((ch) => {
+        {visibleChannels.map((ch) => {
           const isAuto = ch.type === 'auto';
-          const isError = ch.status === 'error';
-          const isPublished = ch.status === 'publicado';
+          const isError = ch.status === 'Error';
+          const isPublished = ch.status === 'Publicado';
 
           return (
             <div
               key={ch.id}
               className={`rounded-xl border p-4 transition ${
-                isError
-                  ? 'border-rose-500/50 bg-rose-500/5'
-                  : 'border-slate-800 bg-[#111622]'
+                isError ? 'border-rose-500/50 bg-rose-500/5' : 'border-slate-800 bg-[#111622]'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -105,30 +147,17 @@ export function DistributionView({
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-sm font-bold text-slate-100">{ch.name}</h3>
-                      {isAuto ? (
-                        <span
-                          className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
-                            isPublished
-                              ? 'bg-emerald-500/15 text-emerald-300'
-                              : isError
-                                ? 'bg-rose-500/15 text-rose-300'
-                                : 'bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          {isPublished
-                            ? 'Publicado'
-                            : isError
-                              ? 'Error de canal'
-                              : ch.status === 'publicando'
-                                ? 'Publicando…'
-                                : 'Preparado'}
-                        </span>
-                      ) : (
-                        <span className="rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-300">
-                          {ch.packageDescription}
+                      <span className={`rounded border px-2 py-0.5 text-[11px] font-semibold ${CHANNEL_BADGE[ch.status]}`}>
+                        {ch.status}
+                      </span>
+                      {!isAuto && (
+                        <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                          Paquete MVP listo
                         </span>
                       )}
                     </div>
+
+                    <p className="mt-1 text-xs text-slate-300">{ch.adaptation}</p>
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
                       <span className="inline-flex items-center gap-1 font-mono">
@@ -147,7 +176,6 @@ export function DistributionView({
                   </div>
                 </div>
 
-                {/* Right actions */}
                 <div className="flex flex-wrap items-center gap-2">
                   {isAuto ? (
                     <>
@@ -161,12 +189,12 @@ export function DistributionView({
                         </button>
                       ) : isPublished ? (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
-                          <CheckCircle2 className="h-4 w-4" /> En vivo
+                          <CheckCircle2 className="h-4 w-4" /> Publicado
                         </span>
                       ) : (
                         <button
                           onClick={() => onPublishChannel(ch.id)}
-                          disabled={!isSigned || ch.status === 'publicando'}
+                          disabled={!isSigned}
                           className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                             isSigned
                               ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
@@ -174,7 +202,7 @@ export function DistributionView({
                           }`}
                         >
                           <Send className="h-3.5 w-3.5" />
-                          Publicar tras firma
+                          Publicar ahora
                         </button>
                       )}
 
@@ -182,7 +210,6 @@ export function DistributionView({
                         <button
                           onClick={() => onSimulateChannelError(ch.id)}
                           className="rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-2 text-[11px] text-slate-400 hover:text-rose-300"
-                          title="Simular fallo en este canal para probar reintento idempotente"
                         >
                           Simular error
                         </button>
@@ -195,7 +222,7 @@ export function DistributionView({
                       className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
                     >
                       <Download className="h-3.5 w-3.5" />
-                      {downloadingId === ch.id ? 'Empaquetando…' : 'Descargar'}
+                      {downloadingId === ch.id ? 'Empaquetando…' : 'Descargar paquete (.zip)'}
                     </button>
                   )}
                 </div>

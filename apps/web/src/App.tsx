@@ -4,7 +4,6 @@ import { useState } from 'react';
 import {
   CheckSquare,
   Cpu,
-  DollarSign,
   FileText,
   Film,
   FolderArchive,
@@ -12,6 +11,7 @@ import {
   MessageCircle,
   Newspaper,
   Send,
+  Settings,
   UserCheck,
   Users,
 } from 'lucide-react';
@@ -21,20 +21,23 @@ import type {
   DistributionChannel,
   EpisodeVersion,
   NavSection,
+  NewsItem,
+  NewsStatus,
 } from './types/editorial';
 import {
   INITIAL_CAPSULES,
   INITIAL_CHANNELS,
+  INITIAL_NEWS,
   INITIAL_VERSIONS,
   MISMATCH_R2_SHA256,
   VALID_SHA256_V12,
 } from './data/mockData';
-import { PanelView } from './components/PanelView';
+import { PanelView, type SimulationMode } from './components/PanelView';
 import { ApprovalCenterView } from './components/ApprovalCenterView';
 import { SignModal } from './components/SignModal';
 import { CorrectionModal } from './components/CorrectionModal';
 import { DistributionView } from './components/DistributionView';
-import { CostsView } from './components/CostsView';
+import { ConfiguracionView } from './components/ConfiguracionView';
 import {
   ArchivosView,
   EdicionView,
@@ -54,19 +57,21 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: typeof LayoutDashboard }
   { id: 'aprobacion', label: 'Aprobación', icon: CheckSquare },
   { id: 'distribucion', label: 'Distribución', icon: Send },
   { id: 'archivos', label: 'Archivos', icon: FolderArchive },
-  { id: 'costos', label: 'Costos', icon: DollarSign },
+  { id: 'configuracion', label: 'Configuración', icon: Settings },
 ];
 
 export default function App() {
   const [activeNav, setActiveNav] = useState<NavSection>('panel');
   const [versions, setVersions] = useState<EpisodeVersion[]>(INITIAL_VERSIONS);
   const [selectedVersionId, setSelectedVersionId] = useState<string>('v12');
+  const [news, setNews] = useState<NewsItem[]>(INITIAL_NEWS);
   const [channels, setChannels] = useState<DistributionChannel[]>(INITIAL_CHANNELS);
   const [jobs, setJobs] = useState<CorrectionJob[]>([]);
   const [seekSec, setSeekSec] = useState<number | undefined>(undefined);
   const [showSignModal, setShowSignModal] = useState(false);
   const [correctionMode, setCorrectionMode] = useState<'capsula' | 'completa' | null>(null);
   const [whatsappNotice, setWhatsappNotice] = useState(false);
+  const [critical0645, setCritical0645] = useState(false);
 
   const activeAdmin = 'Héctor Morales (Administrador)';
   const currentEpisode = versions.find((v) => v.version === selectedVersionId) ?? versions[0];
@@ -84,17 +89,23 @@ export default function App() {
     setActiveNav('aprobacion');
   };
 
-  const handleConfirmSign = () => {
+  const handleUpdateNewsStatus = (id: string, status: NewsStatus) => {
+    setNews((prev) => prev.map((n) => (n.id === id ? { ...n, status } : n)));
+  };
+
+  const handleConfirmSign = (selectedChannels: string[]) => {
     const timestamp = 'Mié 17 dic 2026, 06:34:18 CST';
+    setCritical0645(false);
     updateCurrentEpisode((ep) => ({
       ...ep,
+      versionStatus: 'Firmada',
       retainedByAbsence: false,
       signature: {
         admin: activeAdmin,
         timestamp,
         version: ep.version,
         sha256: ep.sha256,
-        channels: ['Web', 'YouTube', 'Facebook', 'TikTok', 'Instagram'],
+        channels: selectedChannels,
       },
     }));
     setShowSignModal(false);
@@ -128,6 +139,7 @@ export default function App() {
     const newVersion: EpisodeVersion = {
       ...currentEpisode,
       version: nextVersion,
+      versionStatus: 'Aprobada',
       createdAt: 'Mié 17 dic, 06:36:42',
       sha256: newHash,
       r2Sha256: newHash,
@@ -144,8 +156,11 @@ export default function App() {
           : `Regeneración completa desde ${currentEpisode.version}: ${payload.reason}`,
     };
 
-    // Preserve previous version and prepend the new version
-    setVersions((prev) => [newVersion, ...prev]);
+    setCritical0645(false);
+    setVersions((prev) => [
+      newVersion,
+      ...prev.map((v) => ({ ...v, versionStatus: 'Obsoleta' as const })),
+    ]);
     setSelectedVersionId(nextVersion);
     setJobs((prev) => [newJob, ...prev]);
     setCorrectionMode(null);
@@ -155,7 +170,7 @@ export default function App() {
     setChannels((prev) =>
       prev.map((ch) =>
         ch.id === channelId
-          ? { ...ch, status: 'publicado', attempts: ch.attempts + 1, errorMessage: undefined }
+          ? { ...ch, status: 'Publicado', attempts: ch.attempts + 1, errorMessage: undefined }
           : ch
       )
     );
@@ -167,7 +182,7 @@ export default function App() {
         ch.id === channelId
           ? {
               ...ch,
-              status: 'error',
+              status: 'Error',
               attempts: Math.max(1, ch.attempts + 1),
               errorMessage: `Timeout 504 al conectar con API de ${ch.name}. Reintenta usando la misma idempotency key.`,
             }
@@ -177,27 +192,21 @@ export default function App() {
   };
 
   const handleRetryChannel = (channelId: ChannelId) => {
-    // Retries ONLY that channel preserving the exact same idempotencyKey
     setChannels((prev) =>
       prev.map((ch) =>
         ch.id === channelId
-          ? {
-              ...ch,
-              status: 'publicado',
-              attempts: ch.attempts + 1,
-              errorMessage: undefined,
-            }
+          ? { ...ch, status: 'Publicado', attempts: ch.attempts + 1, errorMessage: undefined }
           : ch
       )
     );
   };
 
-  const handleSimulateState = (
-    mode: 'normal' | 'qa_blocked' | 'hash_mismatch' | 'absent' | 'channel_error'
-  ) => {
+  const handleSimulateState = (mode: SimulationMode) => {
     if (mode === 'normal') {
+      setCritical0645(false);
       updateCurrentEpisode((ep) => ({
         ...ep,
+        versionStatus: 'Aprobada',
         qaPassed: true,
         qaCapsulesPassed: 8,
         qaIssues: [],
@@ -206,9 +215,34 @@ export default function App() {
         signature: undefined,
       }));
       setChannels(INITIAL_CHANNELS);
-    } else if (mode === 'qa_blocked') {
+    } else if (mode === 'critical_0645') {
+      setCritical0645(true);
+      setWhatsappNotice(true);
       updateCurrentEpisode((ep) => ({
         ...ep,
+        versionStatus: 'Borrador',
+        qaPassed: false,
+        qaCapsulesPassed: 6,
+        signature: undefined,
+        r2Sha256: ep.sha256,
+        qaIssues: [
+          {
+            id: 'qa-err-silence',
+            capsuleId: 4,
+            timestampSec: 368,
+            timestampLabel: '06:08',
+            severity: 'bloqueante',
+            code: 'SILENCE_OVER_3S',
+            description: 'Silencio mayor a 3 segundos (3.8 s) detectado en Cápsula #4 (Michi Movilidad).',
+            nextAction: 'Corregir puntualmente audio de Cápsula #4 y re-ejecutar QA.',
+          },
+        ],
+      }));
+    } else if (mode === 'qa_blocked') {
+      setCritical0645(false);
+      updateCurrentEpisode((ep) => ({
+        ...ep,
+        versionStatus: 'Borrador',
         qaPassed: false,
         qaCapsulesPassed: 7,
         signature: undefined,
@@ -221,13 +255,16 @@ export default function App() {
             timestampLabel: '04:18',
             severity: 'bloqueante',
             code: 'LIPSYNC_DRIFT_GT_120MS',
-            description: 'Desfase de lip-sync (+160 ms) detectado en Cápsula 3 (Michi Analista).',
+            description: 'Desfase labial crítico (+160 ms) detectado en Cápsula #3 (CAT-03 · Michi Analista).',
+            nextAction: 'Aplicar corrección puntual en Cápsula #3 o regenerar episodio.',
           },
         ],
       }));
     } else if (mode === 'hash_mismatch') {
+      setCritical0645(false);
       updateCurrentEpisode((ep) => ({
         ...ep,
+        versionStatus: 'Borrador',
         qaPassed: true,
         qaCapsulesPassed: 8,
         qaIssues: [],
@@ -235,8 +272,10 @@ export default function App() {
         r2Sha256: MISMATCH_R2_SHA256,
       }));
     } else if (mode === 'absent') {
+      setCritical0645(false);
       updateCurrentEpisode((ep) => ({
         ...ep,
+        versionStatus: 'Aprobada',
         qaPassed: true,
         qaCapsulesPassed: 8,
         qaIssues: [],
@@ -245,8 +284,10 @@ export default function App() {
         signature: undefined,
       }));
     } else if (mode === 'channel_error') {
+      setCritical0645(false);
       updateCurrentEpisode((ep) => ({
         ...ep,
+        versionStatus: 'Firmada',
         qaPassed: true,
         qaCapsulesPassed: 8,
         qaIssues: [],
@@ -257,7 +298,7 @@ export default function App() {
           timestamp: 'Mié 17 dic 2026, 06:34:18 CST',
           version: ep.version,
           sha256: ep.sha256,
-          channels: ['Web', 'YouTube', 'Facebook', 'TikTok', 'Instagram'],
+          channels: ['Web', 'YouTube', 'Facebook (paquete)', 'TikTok (paquete)', 'Instagram (paquete)'],
         },
       }));
       handleSimulateChannelError('youtube');
@@ -267,7 +308,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0b0e14] text-slate-100">
-      {/* Top Bar matching Wireframe 1 */}
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0e131d]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-4">
@@ -281,7 +321,9 @@ export default function App() {
               <span className="text-sm font-extrabold tracking-wider text-slate-100">EL MICHINOTICIERO</span>
             </button>
             <span className="hidden h-4 w-px bg-slate-700 sm:inline-block" />
-            <span className="font-mono text-xs text-slate-300">Mié 17 dic, 06:32</span>
+            <span className="font-mono text-xs text-slate-300">
+              Mié 17 dic, {critical0645 ? '06:46' : '06:32'} CST
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -300,15 +342,21 @@ export default function App() {
         </div>
 
         {whatsappNotice && (
-          <div className="border-t border-emerald-500/20 bg-emerald-950/40 px-4 py-2 text-center text-xs text-emerald-200">
-            Canal de alertas WhatsApp activo · Último ping 06:30:14 (“v12 lista para revisión”). Alerta automática programada a las 06:45 si sigue sin firma.
+          <div
+            className={`border-t px-4 py-2 text-center text-xs ${
+              critical0645
+                ? 'border-rose-500/40 bg-rose-950/60 text-rose-200'
+                : 'border-emerald-500/20 bg-emerald-950/40 text-emerald-200'
+            }`}
+          >
+            {critical0645
+              ? 'ALERTA CRÍTICA 06:45 · WhatsApp enviado a ambos administradores (Héctor Morales y Valeria Mendoza): episodio no listo para revisión.'
+              : 'Canal WhatsApp activo · Ambos administradores suscritos (Héctor Morales y Valeria Mendoza). Alerta crítica programada a las 06:45 si el episodio no está listo.'}
           </div>
         )}
       </header>
 
-      {/* Main Shell: Sidebar + Content */}
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 md:flex-row">
-        {/* Left Sidebar matching Wireframe 1 */}
         <aside className="w-full shrink-0 md:w-52">
           <nav className="flex gap-1 overflow-x-auto rounded-xl border border-slate-800 bg-[#111622] p-2 md:flex-col">
             {NAV_ITEMS.map((item) => {
@@ -318,10 +366,10 @@ export default function App() {
                 <button
                   key={item.id}
                   onClick={() => setActiveNav(item.id)}
-                  className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold transition ${
+                  className={`flex shrink-0 items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition ${
                     isActive
-                      ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                      : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent'
+                      ? 'border-amber-500/30 bg-amber-500/15 text-amber-300'
+                      : 'border-transparent text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -332,15 +380,48 @@ export default function App() {
           </nav>
         </aside>
 
-        {/* Active View */}
         <main className="min-w-0 flex-1">
           {activeNav === 'panel' && (
             <PanelView
               episode={currentEpisode}
               channels={channels}
+              critical0645={critical0645}
               onOpenApproval={handleOpenApproval}
               onNavigate={setActiveNav}
               onSimulateState={handleSimulateState}
+              onTriggerWhatsapp={() => setWhatsappNotice(true)}
+            />
+          )}
+
+          {activeNav === 'noticias' && (
+            <NoticiasView news={news} onUpdateNewsStatus={handleUpdateNewsStatus} />
+          )}
+
+          {activeNav === 'personajes' && <PersonajesView />}
+
+          {activeNav === 'guiones' && (
+            <GuionesView
+              capsules={INITIAL_CAPSULES}
+              versions={versions}
+              currentVersion={currentEpisode.version}
+            />
+          )}
+
+          {activeNav === 'produccion' && (
+            <ProduccionView
+              episode={currentEpisode}
+              capsules={INITIAL_CAPSULES}
+              jobs={jobs}
+              onOpenCorrection={(mode) => setCorrectionMode(mode)}
+              onOpenApproval={handleOpenApproval}
+            />
+          )}
+
+          {activeNav === 'edicion' && (
+            <EdicionView
+              episode={currentEpisode}
+              capsules={INITIAL_CAPSULES}
+              onOpenCorrection={(mode) => setCorrectionMode(mode)}
             />
           )}
 
@@ -349,6 +430,7 @@ export default function App() {
               episode={currentEpisode}
               allVersions={versions}
               capsules={INITIAL_CAPSULES}
+              channels={channels}
               initialSeekSec={seekSec}
               onBackToPanel={() => setActiveNav('panel')}
               onSelectVersion={(v) => setSelectedVersionId(v)}
@@ -367,17 +449,6 @@ export default function App() {
             />
           )}
 
-          {activeNav === 'costos' && (
-            <CostsView capsules={INITIAL_CAPSULES} currentVersion={currentEpisode.version} />
-          )}
-
-          {activeNav === 'noticias' && <NoticiasView capsules={INITIAL_CAPSULES} />}
-          {activeNav === 'personajes' && <PersonajesView />}
-          {activeNav === 'guiones' && (
-            <GuionesView capsules={INITIAL_CAPSULES} version={currentEpisode.version} />
-          )}
-          {activeNav === 'produccion' && <ProduccionView jobs={jobs} />}
-          {activeNav === 'edicion' && <EdicionView capsules={INITIAL_CAPSULES} />}
           {activeNav === 'archivos' && (
             <ArchivosView
               versions={versions}
@@ -387,10 +458,13 @@ export default function App() {
               }}
             />
           )}
+
+          {activeNav === 'configuracion' && (
+            <ConfiguracionView onTestWhatsapp={() => setWhatsappNotice(true)} />
+          )}
         </main>
       </div>
 
-      {/* Modals */}
       {showSignModal && (
         <SignModal
           episode={currentEpisode}

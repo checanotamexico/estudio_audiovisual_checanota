@@ -8,9 +8,79 @@
   | 'aprobacion'
   | 'distribucion'
   | 'archivos'
-  | 'costos';
+  | 'configuracion';
 
 export type ChapterKey = 'apertura' | 'política' | 'calle' | 'local' | 'cierre';
+
+// Estados de dominio exactos
+export type EpisodeStatus =
+  | 'En producción'
+  | 'QA bloqueado'
+  | 'Pendiente de aprobación'
+  | 'Aprobado para publicar'
+  | 'Retenido'
+  | 'Publicado';
+
+export type NewsStatus = 'Propuesta' | 'Verificada' | 'Seleccionada' | 'Rechazada';
+
+export type CapsuleStatus =
+  | 'En cola'
+  | 'Renderizando'
+  | 'QA aprobado'
+  | 'QA bloqueado'
+  | 'Regenerando';
+
+export type VersionStatus = 'Borrador' | 'Aprobada' | 'Firmada' | 'Obsoleta';
+
+export type ChannelStatus = 'Preparado' | 'API pendiente' | 'Publicado' | 'Error';
+
+export type AlertSeverity = 'Crítica' | 'Bloqueante' | 'Acción requerida' | 'Informativa';
+
+export interface PriorityAlert {
+  id: string;
+  severity: AlertSeverity;
+  title: string;
+  description: string;
+  time: string;
+  actionLabel?: string;
+  targetNav?: NavSection;
+  jumpToSec?: number;
+}
+
+export interface NewsItem {
+  id: string;
+  headline: string;
+  summary: string;
+  sourceName: string;
+  sourceUrl: string;
+  reliability: 'Alta' | 'Media' | 'En verificación';
+  reliabilityScore: number;
+  status: NewsStatus;
+  segment: ChapterKey;
+  verifiedBy?: string;
+  detectedAt: string;
+  autoSelectedAt0430?: boolean;
+}
+
+export interface CharacterProfile {
+  id: string;
+  code: string; // CAT-01 .. CAT-08
+  name: string;
+  role: string;
+  segmentFocus: string;
+  voiceId: string;
+  voiceModel: string;
+  masterImage: string;
+  masterImageAccent: string;
+  rigAsset: string;
+  doc06Governance: {
+    tone: string;
+    editorialLimits: string;
+    visualRules: string;
+    approvedDate: string;
+  };
+  status: 'Activo' | 'En ajuste';
+}
 
 export interface QAIssue {
   id: string;
@@ -20,6 +90,7 @@ export interface QAIssue {
   severity: 'bloqueante' | 'advertencia';
   code: string;
   description: string;
+  nextAction: string;
 }
 
 export interface EpisodeSignature {
@@ -32,6 +103,7 @@ export interface EpisodeSignature {
 
 export interface EpisodeVersion {
   version: string;
+  versionStatus: VersionStatus;
   createdAt: string;
   durationSeconds: number;
   sha256: string;
@@ -45,6 +117,7 @@ export interface EpisodeVersion {
   sourcesVerified: number;
   notes: string;
   retainedByAbsence: boolean;
+  autoAdvancedAt0430: boolean;
   signature?: EpisodeSignature;
 }
 
@@ -55,13 +128,17 @@ export interface Capsule {
   startSec: number;
   endSec: number;
   character: string;
+  characterCode: string;
   assets: string[];
+  status: CapsuleStatus;
   qaStatus: 'ok' | 'error';
   qaNote?: string;
+  qaNextAction?: string;
   costUsd: number;
   provider: string;
   sourceUrl: string;
   sourceName: string;
+  reliability: 'Alta' | 'Media';
   scriptExcerpt: string;
 }
 
@@ -86,7 +163,8 @@ export interface DistributionChannel {
   id: ChannelId;
   name: string;
   type: 'auto' | 'paquete';
-  status: 'preparado' | 'publicando' | 'publicado' | 'error' | 'paquete_listo';
+  status: ChannelStatus;
+  adaptation: string;
   idempotencyKey: string;
   errorMessage?: string;
   attempts: number;
@@ -96,9 +174,22 @@ export interface DistributionChannel {
   publishedUrl?: string;
 }
 
+export interface ArchiveFile {
+  id: string;
+  category: 'finales' | 'intermedios' | 'maestros';
+  name: string;
+  version: string;
+  versionStatus: VersionStatus;
+  r2Key: string;
+  sizeLabel: string;
+  sha256: string;
+  updatedAt: string;
+}
+
 export interface ProviderCost {
   provider: string;
   category: 'Voz TTS' | 'Video / Avatar' | 'Guion / LLM' | 'Render / Transcode' | 'Almacenamiento R2';
+  status: 'Operativo' | 'Degradado';
   episodeUsd: number;
   monthUsd: number;
   retriesUsd: number;

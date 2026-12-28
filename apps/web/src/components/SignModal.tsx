@@ -6,18 +6,25 @@ interface SignModalProps {
   episode: EpisodeVersion;
   activeAdmin: string;
   onClose: () => void;
-  onConfirmSign: () => void;
+  onConfirmSign: (channels: string[]) => void;
 }
 
 const TARGET_CHANNELS = ['Web', 'YouTube', 'Facebook (paquete)', 'TikTok (paquete)', 'Instagram (paquete)'];
 
 export function SignModal({ episode, activeAdmin, onClose, onConfirmSign }: SignModalProps) {
   const [explicitConfirm, setExplicitConfirm] = useState(false);
+  const [selectedChannels, setSelectedChannels] = useState<string[]>(TARGET_CHANNELS);
 
   const hashMatches = episode.sha256 === episode.r2Sha256;
   const qaOk = episode.qaPassed;
-  const canSubmit = hashMatches && qaOk && explicitConfirm;
+  const canSubmit = hashMatches && qaOk && explicitConfirm && selectedChannels.length > 0;
   const nowLabel = 'Mié 17 dic 2026, 06:34:18 CST';
+
+  const toggleChannel = (channel: string) => {
+    setSelectedChannels((prev) =>
+      prev.includes(channel) ? prev.filter((c) => c !== channel) : [...prev, channel]
+    );
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
@@ -25,7 +32,7 @@ export function SignModal({ episode, activeAdmin, onClose, onConfirmSign }: Sign
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-emerald-400" />
-            <h3 className="text-base font-bold text-slate-100">Firma final de aprobación</h3>
+            <h3 className="text-base font-bold text-slate-100">Firmar aprobación final</h3>
           </div>
           <button
             onClick={onClose}
@@ -37,7 +44,6 @@ export function SignModal({ episode, activeAdmin, onClose, onConfirmSign }: Sign
         </div>
 
         <div className="space-y-4 p-5 text-sm">
-          {/* Validation checks */}
           {(!hashMatches || !qaOk) && (
             <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
               <div className="flex items-center gap-2 font-semibold">
@@ -53,20 +59,20 @@ export function SignModal({ episode, activeAdmin, onClose, onConfirmSign }: Sign
 
           <dl className="space-y-3 rounded-lg border border-slate-800 bg-[#0c101a] p-4 text-xs">
             <div className="flex justify-between">
-              <dt className="text-slate-400">Versión</dt>
+              <dt className="text-slate-400">Versión concreta</dt>
               <dd className="font-mono font-bold text-amber-300">{episode.version}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-slate-400">Fecha</dt>
+              <dt className="text-slate-400">Fecha de registro</dt>
               <dd className="font-mono text-slate-200">{nowLabel}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-slate-400">Administrador activo</dt>
+              <dt className="text-slate-400">Administrador</dt>
               <dd className="font-semibold text-slate-100">{activeAdmin}</dd>
             </div>
             <div className="border-t border-slate-800 pt-2.5">
               <dt className="mb-1 flex items-center justify-between text-slate-400">
-                <span>Hash SHA-256 completo (expediente)</span>
+                <span>Hash SHA-256 de la versión actual</span>
                 {hashMatches ? (
                   <span className="inline-flex items-center gap-1 text-emerald-400">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Coincide con R2
@@ -80,27 +86,29 @@ export function SignModal({ episode, activeAdmin, onClose, onConfirmSign }: Sign
               <dd className="break-all rounded bg-slate-900/90 p-2 font-mono text-[11px] text-slate-200">
                 {episode.sha256}
               </dd>
-              {!hashMatches && (
-                <div className="mt-1.5">
-                  <span className="text-[11px] text-rose-300">Hash reportado por R2:</span>
-                  <div className="break-all rounded bg-rose-950/50 p-2 font-mono text-[11px] text-rose-200">
-                    {episode.r2Sha256}
-                  </div>
-                </div>
-              )}
             </div>
 
             <div className="border-t border-slate-800 pt-2.5">
-              <dt className="mb-1.5 text-slate-400">Canales alcanzados</dt>
+              <dt className="mb-1.5 text-slate-400">Alcance de canales autorizados</dt>
               <dd className="flex flex-wrap gap-1.5">
-                {TARGET_CHANNELS.map((ch) => (
-                  <span
-                    key={ch}
-                    className="rounded border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[11px] text-slate-200"
-                  >
-                    {ch}
-                  </span>
-                ))}
+                {TARGET_CHANNELS.map((ch) => {
+                  const checked = selectedChannels.includes(ch);
+                  return (
+                    <button
+                      key={ch}
+                      type="button"
+                      onClick={() => toggleChannel(ch)}
+                      className={`rounded border px-2 py-1 text-[11px] font-medium transition ${
+                        checked
+                          ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
+                          : 'border-slate-700 bg-slate-800/60 text-slate-400'
+                      }`}
+                    >
+                      {checked ? '✓ ' : ''}
+                      {ch}
+                    </button>
+                  );
+                })}
               </dd>
             </div>
           </dl>
@@ -113,9 +121,9 @@ export function SignModal({ episode, activeAdmin, onClose, onConfirmSign }: Sign
               className="mt-0.5 h-4 w-4 rounded border-slate-600 accent-emerald-500"
             />
             <span>
-              Confirmo explícitamente la aprobación editorial de la versión{' '}
-              <strong className="font-mono text-amber-300">{episode.version}</strong> y autorizo habilitar la
-              distribución en Web, YouTube y paquetes sociales.
+              Confirmo la versión <strong className="font-mono text-amber-300">{episode.version}</strong>, su hash
+              SHA-256 y el alcance de canales. El episodio pasará a <strong>Aprobado para publicar</strong> y podrá
+              distribuirse a las 08:00.
             </span>
           </label>
         </div>
@@ -128,7 +136,7 @@ export function SignModal({ episode, activeAdmin, onClose, onConfirmSign }: Sign
             Cancelar
           </button>
           <button
-            onClick={onConfirmSign}
+            onClick={() => onConfirmSign(selectedChannels)}
             disabled={!canSubmit}
             className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold transition ${
               canSubmit
@@ -137,7 +145,7 @@ export function SignModal({ episode, activeAdmin, onClose, onConfirmSign }: Sign
             }`}
           >
             <ShieldCheck className="h-4 w-4" />
-            Firmar y aprobar episodio
+            Firmar aprobación final
           </button>
         </div>
       </div>
