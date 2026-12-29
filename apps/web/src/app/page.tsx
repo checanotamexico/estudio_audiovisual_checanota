@@ -1,5 +1,16 @@
-import AdminPanel from "./Panel";
+import { createSupabaseServerClient } from "@/lib/supabase-server";
+import {
+  fetchPanelSnapshot,
+  getOperationalDateCST,
+} from "@/lib/supabase/panel";
+import { PanelDashboard } from "@/components/panel/PanelDashboard";
 
-export default function Home() {
-  return <AdminPanel initialDate={process.env.F4_REVIEW_DATE} />;
+export const dynamic = "force-dynamic";
+
+export default async function PanelPage() {
+  const supabase = await createSupabaseServerClient();
+  const operationalDate = getOperationalDateCST();
+  const initialSnapshot = await fetchPanelSnapshot(supabase, operationalDate);
+
+  return <PanelDashboard initialSnapshot={initialSnapshot} />;
 }
