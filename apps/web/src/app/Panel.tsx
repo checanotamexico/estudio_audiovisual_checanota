@@ -9,11 +9,12 @@ import {
   AlertTriangle,
   Bell,
   CalendarClock,
+  Check,
   CheckCircle2,
   CheckSquare,
   Copy,
-  Check,
   Cpu,
+  Download,
   ExternalLink,
   FileText,
   Film,
@@ -24,6 +25,7 @@ import {
   Lock,
   LogOut,
   Newspaper,
+  Package,
   Play,
   Radio,
   RefreshCw,
@@ -34,13 +36,32 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
-import {
-  ADMINISTRATORS,
-  CHARACTERS,
-  OPERATIONAL_CALENDAR,
-  shortHash,
-} from "@/data/mockData";
-import type { NavSection } from "@/types/editorial";
+import type { ChannelId, DistributionChannel, EpisodeVersion, NavSection } from "@/types/editorial";
+import { downloadSocialPackage } from "@/utils/packageDownload";
+
+type MediaAssetRow = {
+  id: string;
+  asset_type: string;
+  storage_key: string;
+  sha256: string | null;
+  duration_seconds: number | null;
+  metadata?: Record<string, unknown> | null;
+  created_at: string;
+};
+
+type NewsRow = {
+  id: string;
+  headline: string;
+  source_url: string;
+  episode_id?: string | null;
+  collected_at?: string;
+  metadata: {
+    status?: string;
+    verificationStatus?: string;
+    reliability?: string;
+    evaluation?: { editorialScore?: number; region?: string };
+  };
+};
 
 type Snapshot = {
   episode: {
@@ -53,19 +74,7 @@ type Snapshot = {
     editorial_hold: boolean;
     editorial_hold_reason: string;
   };
-  news:
-    | {
-        id: string;
-        headline: string;
-        source_url: string;
-        metadata: {
-          status?: string;
-          verificationStatus?: string;
-          reliability?: string;
-          evaluation?: { editorialScore?: number; region?: string };
-        };
-      }[]
-    | null;
+  news: NewsRow[] | null;
   segments:
     | {
         id: string;
@@ -84,6 +93,7 @@ type Snapshot = {
     metadata?: { captionsVtt?: string; cues?: number; model?: string };
   } | null;
   preview: string | null;
+  assets?: MediaAssetRow[];
   render: { id: string; status: string } | null;
   qa: {
     passed: boolean;
@@ -124,6 +134,78 @@ type Snapshot = {
     | { id: string; channel: string; status: string; remote_post_id?: string }[]
     | null;
 };
+
+type CharacterRow = {
+  id: string;
+  slug: string;
+  name: string;
+  role: string;
+  voice_model: string;
+  rig_asset_key: string;
+  is_active: boolean;
+};
+
+type VoiceRow = {
+  id: string;
+  character_key: string;
+  display_name: string;
+  provider: string;
+  voice_id: string;
+  model_id: string;
+  language: string;
+  is_active: boolean;
+  validated_at: string | null;
+};
+
+type AdminProfileRow = {
+  id: string;
+  email: string | null;
+  full_name: string;
+  role: string;
+  is_active: boolean;
+  created_at: string;
+};
+
+type LedgerRow = {
+  provider: string;
+  model: string | null;
+  operation: string;
+  estimated_cost: number;
+  currency: string;
+  created_at: string;
+};
+
+const OPERATIONAL_CALENDAR = [
+  { time: "03:00", stage: "Investigación", detail: "Recolección automática de propuestas y fuentes primarias", owner: "Worker automático" },
+  { time: "03:30", stage: "Evaluación y verificación", detail: "Cruce de fuentes, confiabilidad y clasificación editorial", owner: "Pipeline" },
+  { time: "04:30", stage: "Corte de selección editorial", detail: "Si no hay selección humana, avance automático con nota de retención", owner: "Administrador / Auto" },
+  { time: "04:45", stage: "Guion y escaleta", detail: "Generación de escaleta de 5 segmentos y guion por cápsula", owner: "LLM + DOC-06" },
+  { time: "05:00", stage: "Render de cápsulas + QA", detail: "Render audio/video y QA bloqueante (>3s silencio, lip-sync, LUFS)", owner: "Worker de producción" },
+  { time: "06:30", stage: "Centro de aprobación", detail: "Expediente editorial listo para revisión de video y firma SHA-256", owner: "Administradores" },
+  { time: "06:45", stage: "Alerta crítica WhatsApp", detail: "Si el episodio no está listo, notificación inmediata a ambos administradores", owner: "Sistema de alertas" },
+  { time: "08:00", stage: "Distribución", detail: "Publicación automática Web/YouTube y paquetes descargables sociales", owner: "Distribución (requiere firma)" },
+];
+
+const SOCIAL_MVP_PACKAGES: { id: ChannelId; name: string; adaptation: string; artifacts: string[] }[] = [
+  {
+    id: "facebook",
+    name: "Facebook",
+    adaptation: "Video 16:9 + copy + hashtags + miniatura (API pendiente · paquete MVP)",
+    artifacts: ["video_facebook_16x9.mp4", "copy_facebook.txt", "hashtags_facebook.txt", "miniatura_facebook.png"],
+  },
+  {
+    id: "tiktok",
+    name: "TikTok",
+    adaptation: "Video vertical 9:16 + subtítulos + copy + hashtags (API pendiente · paquete MVP)",
+    artifacts: ["video_vertical_9x16.mp4", "copy_tiktok.txt", "hashtags_tiktok.txt", "miniatura_tiktok_cover.png"],
+  },
+  {
+    id: "instagram",
+    name: "Instagram",
+    adaptation: "Reel 9:16 + portada + copy + hashtags (API pendiente · paquete MVP)",
+    artifacts: ["reel_instagram_9x16.mp4", "copy_instagram.txt", "hashtags_instagram.txt", "miniatura_reel.png"],
+  },
+];
 
 const NAV_ITEMS: { id: NavSection; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "panel", label: "Panel", icon: LayoutDashboard },
@@ -188,6 +270,11 @@ const time = (iso: string) =>
     second: "2-digit",
   });
 
+function shortHash(hash: string): string {
+  if (hash.length <= 12) return hash;
+  return `${hash.slice(0, 6)}…${hash.slice(-6)}`;
+}
+
 async function api(path: string, body?: object) {
   const response = await fetch("/api/v1/" + path, {
     cache: "no-store",
@@ -243,16 +330,24 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
+  // Backend-loaded secondary catalogs (real Supabase tables via /api/v1)
+  const [characters, setCharacters] = useState<CharacterRow[]>([]);
+  const [voices, setVoices] = useState<VoiceRow[]>([]);
+  const [admins, setAdmins] = useState<AdminProfileRow[]>([]);
+  const [ledger, setLedger] = useState<LedgerRow[]>([]);
+  const [globalNews, setGlobalNews] = useState<NewsRow[]>([]);
+  const [newsScope, setNewsScope] = useState<"episodio" | "global">("episodio");
+
   const [reason, setReason] = useState("");
   const [segment, setSegment] = useState("");
   const [chosen, setChosen] = useState<string[]>([]);
   const [confirmation, setConfirmation] = useState<"" | "sign" | "publish">("");
   const [panelTab, setPanelTab] = useState<"Resumen" | "Historial">("Resumen");
-  const [charTab, setCharTab] = useState<"catalogo" | "doc06" | "maestros">("catalogo");
-  const [selectedChar, setSelectedChar] = useState("CAT-01");
+  const [charTab, setCharTab] = useState<"voces" | "personajes">("voces");
   const [configTab, setConfigTab] = useState<"proveedores" | "calendario" | "notificaciones" | "administradores">("proveedores");
   const [archiveTab, setArchiveTab] = useState<"finales" | "intermedios" | "maestros">("finales");
   const [copiedHash, setCopiedHash] = useState(false);
+  const [downloadingPkg, setDownloadingPkg] = useState<ChannelId | null>(null);
 
   const current = useRef(0);
   const video = useRef<HTMLVideoElement>(null);
@@ -296,10 +391,40 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
     }
   }, [date]);
 
+  const loadCatalogs = useCallback(async () => {
+    try {
+      const [charRes, cfgRes] = await Promise.all([
+        api("characters").catch(() => null),
+        api("config").catch(() => null),
+      ]);
+      if (charRes?.data) {
+        setCharacters(charRes.data.characters ?? []);
+        setVoices(charRes.data.voices ?? []);
+      }
+      if (cfgRes?.data) {
+        setAdmins(cfgRes.data.admins ?? []);
+        setLedger(cfgRes.data.ledger ?? []);
+      }
+    } catch {
+      // ignore catalog errors; main episode view handles errors
+    }
+  }, []);
+
   useEffect(() => {
-    const initial = setTimeout(load, 0);
+    const initial = setTimeout(() => {
+      void load();
+      void loadCatalogs();
+    }, 0);
     return () => clearTimeout(initial);
-  }, [load]);
+  }, [load, loadCatalogs]);
+
+  useEffect(() => {
+    if (activeNav === "noticias" && newsScope === "global" && globalNews.length === 0) {
+      void api("news")
+        .then((res) => setGlobalNews(res.data ?? []))
+        .catch((err) => setNotice(String((err as Error).message)));
+    }
+  }, [activeNav, newsScope, globalNews.length]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -371,11 +496,7 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
         ? "Aprobado para publicar (08:00)"
         : "Retenido · No publicar";
 
-  const versionStatus = signed
-    ? "Firmada"
-    : ep?.status === "approved"
-      ? "Aprobada"
-      : "Borrador";
+  const versionStatus = signed ? "Firmada" : ep?.status === "approved" ? "Aprobada" : "Borrador";
 
   const changeDate = (v: string) => {
     setDate(v);
@@ -405,6 +526,72 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
     setCopiedHash(true);
     setTimeout(() => setCopiedHash(false), 1600);
   };
+
+  const handleDownloadSocialPackage = async (pkg: (typeof SOCIAL_MVP_PACKAGES)[number]) => {
+    if (!ep) return;
+    setDownloadingPkg(pkg.id);
+    try {
+      const channelObj: DistributionChannel = {
+        id: pkg.id,
+        name: pkg.name,
+        type: "paquete",
+        status: "API pendiente",
+        adaptation: pkg.adaptation,
+        idempotencyKey: `${ep.panel_version}:${pkg.id}`,
+        attempts: 0,
+        artifacts: pkg.artifacts,
+      };
+      const epObj: EpisodeVersion = {
+        version: `v${ep.panel_revision}`,
+        versionStatus: versionStatus as EpisodeVersion["versionStatus"],
+        createdAt: ep.episode_date,
+        durationSeconds: data?.master?.duration_seconds ?? 900,
+        sha256: hash ?? "pendiente",
+        r2Sha256: hash ?? "pendiente",
+        r2Key: data?.master?.storage_key ?? "pendiente",
+        isPreviewOnly: !signed,
+        qaPassed: canReview,
+        qaCapsulesPassed: data?.segments?.length ?? 0,
+        qaCapsulesTotal: data?.segments?.length ?? 0,
+        qaIssues: [],
+        sourcesVerified: data?.news?.length ?? 0,
+        notes: ep.title,
+        retainedByAbsence: ep.editorial_hold,
+        autoAdvancedAt0430: false,
+      };
+      await downloadSocialPackage(channelObj, epObj);
+      setNotice(`Paquete MVP descargado para ${pkg.name} (V${ep.panel_revision}).`);
+    } finally {
+      setDownloadingPkg(null);
+    }
+  };
+
+  // Real provider cost aggregation from cost_ledger
+  const providerTotals = Object.values(
+    ledger.reduce<Record<string, { provider: string; totalUsd: number; count: number; lastAt: string }>>(
+      (acc, row) => {
+        const key = row.provider || "desconocido";
+        if (!acc[key]) acc[key] = { provider: key, totalUsd: 0, count: 0, lastAt: row.created_at };
+        acc[key].totalUsd += Number(row.estimated_cost ?? 0);
+        acc[key].count += 1;
+        return acc;
+      },
+      {},
+    ),
+  );
+
+  // Real media_assets partitioned by Sitemap (Finales / Intermedios / Maestros)
+  const allAssets = data?.assets ?? [];
+  const finalAssets = allAssets.filter(
+    (a) => a.asset_type === "master" || a.storage_key.startsWith("finales/"),
+  );
+  const intermediateAssets = allAssets.filter(
+    (a) =>
+      a.asset_type !== "master" &&
+      !a.storage_key.startsWith("finales/") &&
+      !a.storage_key.startsWith("maestros/"),
+  );
+  const masterAssets = allAssets.filter((a) => a.storage_key.startsWith("maestros/"));
 
   // Alertas prioritarias derivadas del estado real
   const alerts: {
@@ -521,11 +708,10 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
     </section>
   );
 
-  const selectedCharProfile = CHARACTERS.find((c) => c.code === selectedChar) ?? CHARACTERS[0];
+  const displayedNews = newsScope === "global" ? globalNews : data?.news ?? [];
 
   return (
     <div className="min-h-screen bg-[#0b0e14] text-slate-100">
-      {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0e131d]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
@@ -552,6 +738,7 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
               onClick={() => {
                 setNotice("");
                 void load();
+                void loadCatalogs();
               }}
               className="rounded-lg border border-slate-700 bg-slate-800/80 p-2 text-slate-200 hover:bg-slate-700"
             >
@@ -572,7 +759,6 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
       </header>
 
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 md:flex-row">
-        {/* Sidebar MVP 10 secciones */}
         <aside className="w-full shrink-0 md:w-52">
           <nav className="flex gap-1 overflow-x-auto rounded-xl border border-slate-800 bg-[#111622] p-2 md:flex-col">
             {NAV_ITEMS.map((item) => {
@@ -596,7 +782,6 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
           </nav>
         </aside>
 
-        {/* Main Content */}
         <main className="min-w-0 flex-1 space-y-5">
           {notice && (
             <div
@@ -607,7 +792,8 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
             </div>
           )}
 
-          {!ep || !data ? (
+          {/* Personajes y Configuración funcionan incluso si no hay episodio en la fecha seleccionada */}
+          {(!ep || !data) && activeNav !== "personajes" && activeNav !== "configuracion" ? (
             <section className="rounded-xl border border-slate-800 bg-[#111622] p-8 text-center">
               <h1 className="text-lg font-bold text-slate-100">
                 {loading
@@ -620,64 +806,64 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
             </section>
           ) : (
             <>
-              {/* Headline (preserves .headline selector for E2E checks) */}
-              <div className="headline flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-800 bg-[#111622] p-5">
-                <div>
-                  <small className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
-                    EMISIÓN DIARIA · {ep.episode_date} · CDMX
-                  </small>
-                  <h1 className="mt-1 text-xl font-bold text-slate-100">{ep.title || "Emisión sin título"}</h1>
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                    <span className="rounded-md border border-slate-700 bg-[#0c101a] px-2.5 py-1 text-slate-300">
-                      Producción:{" "}
-                      <strong
-                        className={
-                          productionStatus === "Aprobado para publicar"
-                            ? "text-emerald-300"
-                            : productionStatus === "QA bloqueado"
-                              ? "text-rose-300"
-                              : "text-amber-300"
-                        }
-                      >
-                        {productionStatus}
-                      </strong>
-                    </span>
-                    <span className="rounded-md border border-slate-700 bg-[#0c101a] px-2.5 py-1 text-slate-300">
-                      Publicación:{" "}
-                      <strong className={signed ? "text-emerald-300" : "text-amber-300"}>
-                        {publicationStatus}
-                      </strong>
-                    </span>
-                    <span className="rounded-md border border-slate-700 bg-[#0c101a] px-2.5 py-1 font-mono text-amber-300">
-                      V{ep.panel_revision} · {versionStatus}
-                    </span>
+              {ep && data && (
+                <div className="headline flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-800 bg-[#111622] p-5">
+                  <div>
+                    <small className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                      EMISIÓN DIARIA · {ep.episode_date} · CDMX
+                    </small>
+                    <h1 className="mt-1 text-xl font-bold text-slate-100">{ep.title || "Emisión sin título"}</h1>
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                      <span className="rounded-md border border-slate-700 bg-[#0c101a] px-2.5 py-1 text-slate-300">
+                        Producción:{" "}
+                        <strong
+                          className={
+                            productionStatus === "Aprobado para publicar"
+                              ? "text-emerald-300"
+                              : productionStatus === "QA bloqueado"
+                                ? "text-rose-300"
+                                : "text-amber-300"
+                          }
+                        >
+                          {productionStatus}
+                        </strong>
+                      </span>
+                      <span className="rounded-md border border-slate-700 bg-[#0c101a] px-2.5 py-1 text-slate-300">
+                        Publicación:{" "}
+                        <strong className={signed ? "text-emerald-300" : "text-amber-300"}>
+                          {publicationStatus}
+                        </strong>
+                      </span>
+                      <span className="rounded-md border border-slate-700 bg-[#0c101a] px-2.5 py-1 font-mono text-amber-300">
+                        V{ep.panel_revision} · {versionStatus}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/episodes/${ep.id}`}
+                      className="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                    >
+                      Vista detallada
+                    </Link>
+                    <button
+                      onClick={() => setActiveNav("aprobacion")}
+                      className="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
+                    >
+                      Centro de Aprobación
+                    </button>
                   </div>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href={`/episodes/${ep.id}`}
-                    className="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
-                  >
-                    Vista detallada
-                  </Link>
-                  <button
-                    onClick={() => setActiveNav("aprobacion")}
-                    className="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
-                  >
-                    Centro de Aprobación
-                  </button>
-                </div>
-              </div>
+              )}
 
               {/* VIEW 1: PANEL */}
-              {activeNav === "panel" && (
+              {activeNav === "panel" && ep && data && (
                 <div className="space-y-5">
                   <div className="grid gap-5 lg:grid-cols-12">
                     <div className="space-y-4 lg:col-span-7">
                       {renderVideoBlock()}
 
-                      {/* Tabs Resumen / Historial (preserves exact "Historial" button) */}
                       <div className="rounded-xl border border-slate-800 bg-[#111622] p-4">
                         <div className="mb-3 flex gap-2 border-b border-slate-800 pb-3">
                           {(["Resumen", "Historial"] as const).map((t) => (
@@ -725,7 +911,9 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                                     ) : (
                                       <Info className="h-3.5 w-3.5" />
                                     )}
-                                    <span>[{al.severity}] {al.title}</span>
+                                    <span>
+                                      [{al.severity}] {al.title}
+                                    </span>
                                   </div>
                                   <p className="mt-1 opacity-90">{al.detail}</p>
                                 </div>
@@ -760,7 +948,6 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                       </div>
                     </div>
 
-                    {/* Right Column: QA + Decisión editorial rápida */}
                     <aside className="space-y-4 lg:col-span-5">
                       <section className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
                         <div className="flex items-center justify-between">
@@ -855,7 +1042,6 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                     </aside>
                   </div>
 
-                  {/* Línea de tiempo operativa 03:00 -> 08:00 */}
                   <section className="rounded-xl border border-slate-800 bg-[#111622] p-5">
                     <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-300">
                       Línea de tiempo operativa (03:00 → 08:00)
@@ -866,9 +1052,7 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                           key={st.label}
                           onClick={() => setActiveNav(st.nav)}
                           className={`rounded-lg border p-3 text-left text-xs transition hover:border-amber-500/50 ${
-                            st.done
-                              ? "border-emerald-500/30 bg-[#0d121c]"
-                              : "border-slate-800 bg-[#0b0f18]"
+                            st.done ? "border-emerald-500/30 bg-[#0d121c]" : "border-slate-800 bg-[#0b0f18]"
                           }`}
                         >
                           <div className="flex items-center justify-between font-mono text-[11px]">
@@ -887,8 +1071,8 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                 </div>
               )}
 
-              {/* VIEW 2: NOTICIAS */}
-              {activeNav === "noticias" && (
+              {/* VIEW 2: NOTICIAS (conectado a snapshot + GET /api/v1/news) */}
+              {activeNav === "noticias" && ep && data && (
                 <section className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#111622] p-4">
                     <div>
@@ -896,26 +1080,43 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                         Noticias · Propuestas, verificación y selección editorial
                       </h2>
                       <p className="text-xs text-slate-400">
-                        Nunca se oculta la fuente ni el estado de verificación. Corte humano 04:30.
+                        Fuente y confiabilidad siempre visibles. Corte humano 04:30.
                       </p>
                     </div>
-                    <button
-                      disabled={!chosen.length || busy}
-                      onClick={() =>
-                        act("select-news", {
-                          news_item_ids: chosen,
-                          selection_note: reason,
-                        })
-                      }
-                      className="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
-                    >
-                      Confirmar selección ({chosen.length})
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {(["episodio", "global"] as const).map((sc) => (
+                        <button
+                          key={sc}
+                          onClick={() => setNewsScope(sc)}
+                          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                            newsScope === sc
+                              ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
+                              : "border-slate-800 bg-[#0d121c] text-slate-400"
+                          }`}
+                        >
+                          {sc === "episodio" ? "Del episodio" : "Bandeja global"}
+                        </button>
+                      ))}
+                      {newsScope === "episodio" && (
+                        <button
+                          disabled={!chosen.length || busy}
+                          onClick={() =>
+                            act("select-news", {
+                              news_item_ids: chosen,
+                              selection_note: reason,
+                            })
+                          }
+                          className="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+                        >
+                          Confirmar selección ({chosen.length})
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <div className="grid gap-3 md:grid-cols-2">
-                    {data.news?.length ? (
-                      data.news.map((n) => {
+                    {displayedNews.length ? (
+                      displayedNews.map((n) => {
                         const domainSt = newsDomainStatus(n.metadata);
                         return (
                           <article key={n.id} className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
@@ -930,19 +1131,21 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                               )}
                             </div>
                             <label className="mt-2.5 flex items-start gap-2 font-semibold text-slate-100">
-                              <input
-                                type="checkbox"
-                                checked={chosen.includes(n.id)}
-                                disabled={n.metadata.status !== "approved"}
-                                onChange={() =>
-                                  setChosen(
-                                    chosen.includes(n.id)
-                                      ? chosen.filter((x) => x !== n.id)
-                                      : [...chosen, n.id],
-                                  )
-                                }
-                                className="mt-0.5 accent-amber-500"
-                              />
+                              {newsScope === "episodio" && (
+                                <input
+                                  type="checkbox"
+                                  checked={chosen.includes(n.id)}
+                                  disabled={n.metadata?.status !== "approved"}
+                                  onChange={() =>
+                                    setChosen(
+                                      chosen.includes(n.id)
+                                        ? chosen.filter((x) => x !== n.id)
+                                        : [...chosen, n.id],
+                                    )
+                                  }
+                                  className="mt-0.5 accent-amber-500"
+                                />
+                              )}
                               <span>{n.headline}</span>
                             </label>
                             {/^https?:\/\//.test(n.source_url) && (
@@ -955,130 +1158,144 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                                 {n.source_url} <ExternalLink size={12} />
                               </a>
                             )}
-                            {["draft", "researching"].includes(ep.status) && n.metadata.status !== "approved" && (
-                              <div className="mt-3">
-                                <button
-                                  disabled={busy}
-                                  onClick={() => {
-                                    if (n.metadata.status === "verified") {
-                                      void act("news/" + n.id + "/approve");
-                                    } else {
-                                      const url = prompt("URL de la fuente independiente");
-                                      if (url) {
-                                        void act("news/" + n.id + "/verify", {
-                                          status: "verified",
-                                          independent_sources: [url],
-                                        });
+                            {newsScope === "episodio" &&
+                              ["draft", "researching"].includes(ep.status) &&
+                              n.metadata?.status !== "approved" && (
+                                <div className="mt-3">
+                                  <button
+                                    disabled={busy}
+                                    onClick={() => {
+                                      if (n.metadata?.status === "verified") {
+                                        void act("news/" + n.id + "/approve");
+                                      } else {
+                                        const url = prompt("URL de la fuente independiente");
+                                        if (url) {
+                                          void act("news/" + n.id + "/verify", {
+                                            status: "verified",
+                                            independent_sources: [url],
+                                          });
+                                        }
                                       }
-                                    }
-                                  }}
-                                  className="rounded-md border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 font-semibold text-sky-200 hover:bg-sky-500/25"
-                                >
-                                  {n.metadata.status === "verified" ? "Aprobar noticia" : "Verificar fuente"}
-                                </button>
-                              </div>
-                            )}
+                                    }}
+                                    className="rounded-md border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 font-semibold text-sky-200 hover:bg-sky-500/25"
+                                  >
+                                    {n.metadata?.status === "verified" ? "Aprobar noticia" : "Verificar fuente"}
+                                  </button>
+                                </div>
+                              )}
                           </article>
                         );
                       })
                     ) : (
-                      <p className="text-xs text-slate-400">Sin fuentes registradas para esta fecha.</p>
+                      <p className="text-xs text-slate-400">Sin fuentes registradas.</p>
                     )}
                   </div>
                 </section>
               )}
 
-              {/* VIEW 3: PERSONAJES (CAT-01 a CAT-08 + DOC-06 + voice_id) */}
+              {/* VIEW 3: PERSONAJES (conectado a public.voice_catalog + public.characters vía /api/v1/characters) */}
               {activeNav === "personajes" && (
                 <section className="space-y-4">
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      { id: "catalogo", label: "CAT-01 a CAT-08" },
-                      { id: "doc06", label: "Ficha y gobernanza DOC-06" },
-                      { id: "maestros", label: "Imagen maestra y voice_id" },
-                    ].map((t) => (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#111622] p-4">
+                    <div>
+                      <h2 className="text-base font-bold text-slate-100">
+                        Personajes · Catálogo en Supabase (voice_catalog + characters)
+                      </h2>
+                      <p className="text-xs text-slate-400">
+                        Datos en vivo desde la base de datos: {voices.length} voces registradas · {characters.length} perfiles de estudio.
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
                       <button
-                        key={t.id}
-                        onClick={() => setCharTab(t.id as "catalogo" | "doc06" | "maestros")}
+                        onClick={() => setCharTab("voces")}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                          charTab === t.id
+                          charTab === "voces"
                             ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-                            : "border-slate-800 bg-[#111622] text-slate-400"
+                            : "border-slate-800 bg-[#0d121c] text-slate-400"
                         }`}
                       >
-                        {t.label}
+                        Catálogo de voces ({voices.length})
                       </button>
-                    ))}
+                      <button
+                        onClick={() => setCharTab("personajes")}
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                          charTab === "personajes"
+                            ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
+                            : "border-slate-800 bg-[#0d121c] text-slate-400"
+                        }`}
+                      >
+                        Rigs y fichas ({characters.length})
+                      </button>
+                    </div>
                   </div>
 
-                  {charTab === "catalogo" && (
+                  {charTab === "voces" ? (
                     <div className="grid gap-3 sm:grid-cols-2">
-                      {CHARACTERS.map((ch) => (
-                        <div key={ch.code} className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
-                          <div className="flex items-center justify-between">
-                            <span className="font-mono font-bold text-amber-300">
-                              {ch.code} · {ch.name}
-                            </span>
-                            <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-300">{ch.status}</span>
+                      {voices.length ? (
+                        voices.map((v, idx) => (
+                          <div key={v.id} className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono font-bold text-amber-300">
+                                CAT-{String(idx + 1).padStart(2, "0")} · {v.display_name}
+                              </span>
+                              <span
+                                className={`rounded px-2 py-0.5 font-semibold ${
+                                  v.is_active
+                                    ? "bg-emerald-500/15 text-emerald-300"
+                                    : "bg-slate-800 text-slate-300"
+                                }`}
+                              >
+                                {v.is_active ? "Activa" : "Pendiente validación"}
+                              </span>
+                            </div>
+                            <div className="mt-2 space-y-1 rounded-lg border border-slate-800 bg-[#0d121c] p-2.5 font-mono text-[11px] text-slate-300">
+                              <div>character_key: {v.character_key}</div>
+                              <div>voice_id: {v.voice_id}</div>
+                              <div className="text-slate-400">
+                                {v.provider} · {v.model_id} · {v.language}
+                              </div>
+                            </div>
                           </div>
-                          <p className="mt-1 text-slate-400">{ch.role}</p>
-                          <div className="mt-2 font-mono text-[11px] text-slate-300">voice_id: {ch.voiceId}</div>
-                        </div>
-                      ))}
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-400">Sin voces registradas en voice_catalog.</p>
+                      )}
                     </div>
-                  )}
-
-                  {charTab === "doc06" && (
-                    <div className="grid gap-4 lg:grid-cols-12">
-                      <div className="space-y-1.5 lg:col-span-4">
-                        {CHARACTERS.map((ch) => (
-                          <button
-                            key={ch.code}
-                            onClick={() => setSelectedChar(ch.code)}
-                            className={`w-full rounded-lg border px-3 py-2 text-left text-xs ${
-                              selectedChar === ch.code
-                                ? "border-amber-500/50 bg-amber-500/15 text-amber-200"
-                                : "border-slate-800 bg-[#111622] text-slate-300"
-                            }`}
-                          >
-                            <strong className="font-mono">{ch.code}</strong> · {ch.name}
-                          </button>
-                        ))}
-                      </div>
-                      <div className="rounded-xl border border-slate-800 bg-[#111622] p-5 text-xs lg:col-span-8">
-                        <h3 className="text-sm font-bold text-slate-100">
-                          {selectedCharProfile.code} · {selectedCharProfile.name} (DOC-06)
-                        </h3>
-                        <p className="mt-3 text-slate-300">
-                          <strong>Tono:</strong> {selectedCharProfile.doc06Governance.tone}
-                        </p>
-                        <p className="mt-2 text-slate-300">
-                          <strong>Límites:</strong> {selectedCharProfile.doc06Governance.editorialLimits}
-                        </p>
-                        <p className="mt-2 text-slate-300">
-                          <strong>Visual:</strong> {selectedCharProfile.doc06Governance.visualRules}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {charTab === "maestros" && (
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      {CHARACTERS.map((ch) => (
-                        <div key={ch.code} className="rounded-xl border border-slate-800 bg-[#111622] p-3 text-xs">
-                          <div className="font-mono font-bold text-amber-300">{ch.code}</div>
-                          <div className="font-semibold text-slate-100">{ch.name}</div>
-                          <div className="mt-2 font-mono text-[11px] text-emerald-300">{ch.voiceId}</div>
-                          <div className="mt-1 truncate font-mono text-[10px] text-slate-400">{ch.masterImage}</div>
-                        </div>
-                      ))}
+                  ) : (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {characters.length ? (
+                        characters.map((ch) => (
+                          <div key={ch.id} className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
+                            <div className="flex items-center justify-between">
+                              <strong className="text-sm text-slate-100">{ch.name}</strong>
+                              <span
+                                className={`rounded px-2 py-0.5 font-semibold ${
+                                  ch.is_active
+                                    ? "bg-emerald-500/15 text-emerald-300"
+                                    : "bg-slate-800 text-slate-400"
+                                }`}
+                              >
+                                {ch.is_active ? "Activo" : "Inactivo"}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-slate-400">{ch.role}</p>
+                            <div className="mt-2 space-y-1 rounded-lg border border-slate-800 bg-[#0d121c] p-2.5 font-mono text-[11px] text-slate-300">
+                              <div>slug: {ch.slug}</div>
+                              <div>voz: {ch.voice_model}</div>
+                              <div className="truncate text-slate-400">rig R2: {ch.rig_asset_key}</div>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-400">Sin registros en public.characters.</p>
+                      )}
                     </div>
                   )}
                 </section>
               )}
 
               {/* VIEW 4: GUIONES */}
-              {activeNav === "guiones" && (
+              {activeNav === "guiones" && ep && data && (
                 <section className="space-y-3">
                   <div className="rounded-xl border border-slate-800 bg-[#111622] p-4">
                     <h2 className="text-base font-bold text-slate-100">
@@ -1120,7 +1337,7 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
               )}
 
               {/* VIEW 5: PRODUCCIÓN */}
-              {activeNav === "produccion" && (
+              {activeNav === "produccion" && ep && data && (
                 <section className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#111622] p-4">
                     <h2 className="text-base font-bold text-slate-100">
@@ -1174,8 +1391,8 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
               )}
 
               {/* VIEW 6: EDICIÓN */}
-              {activeNav === "edicion" && (
-                <section className="rounded-xl border border-slate-800 bg-[#111622] p-5 text-xs space-y-4">
+              {activeNav === "edicion" && ep && data && (
+                <section className="space-y-4 rounded-xl border border-slate-800 bg-[#111622] p-5 text-xs">
                   <div className="flex items-center gap-2 text-base font-bold text-slate-100">
                     <Wrench className="h-4 w-4 text-amber-400" />
                     Edición · Corrección puntual, regeneración completa y retención
@@ -1209,7 +1426,9 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                     </select>
                   </label>
 
-                  <p className="text-slate-400">Al regenerar se invalida la firma vigente y se exige otro QA automático.</p>
+                  <p className="text-slate-400">
+                    Al regenerar se invalida la firma vigente y se exige otro QA automático.
+                  </p>
 
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -1236,11 +1455,11 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
               )}
 
               {/* VIEW 7: APROBACIÓN */}
-              {activeNav === "aprobacion" && (
+              {activeNav === "aprobacion" && ep && data && (
                 <div className="grid gap-5 lg:grid-cols-12">
                   <div className="space-y-4 lg:col-span-7">{renderVideoBlock()}</div>
                   <div className="space-y-4 lg:col-span-5">
-                    <section className="rounded-xl border border-slate-800 bg-[#111622] p-5 text-xs space-y-3">
+                    <section className="space-y-3 rounded-xl border border-slate-800 bg-[#111622] p-5 text-xs">
                       <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
                         Expediente editorial · Firma SHA-256
                       </h2>
@@ -1317,13 +1536,13 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                 </div>
               )}
 
-              {/* VIEW 8: DISTRIBUCIÓN */}
-              {activeNav === "distribucion" && (
+              {/* VIEW 8: DISTRIBUCIÓN (canales reales + paquetes descargables MVP) */}
+              {activeNav === "distribucion" && ep && data && (
                 <section className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#111622] p-4">
                     <div>
                       <h2 className="text-base font-bold text-slate-100">
-                        Distribución · Canales web / YouTube y paquetes MVP
+                        Distribución · Canales web / YouTube y paquetes descargables MVP
                       </h2>
                       <p className="text-xs text-slate-400">
                         Los paquetes descargables son una salida válida del MVP para redes con API pendiente.
@@ -1354,9 +1573,9 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                         </div>
                       ))
                     ) : (
-                      <div className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs text-slate-400">
+                      <div className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs text-slate-400 md:col-span-2">
                         {signed ? (
-                          "Listo para encolar publicación web."
+                          "Firma vigente detectada: listo para encolar publicación web."
                         ) : (
                           <span className="inline-flex items-center gap-1.5 text-amber-300">
                             <Lock className="h-3.5 w-3.5" /> Retenido hasta contar con firma SHA-256 vigente.
@@ -1365,56 +1584,126 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                       </div>
                     )}
                   </div>
+
+                  <div className="rounded-xl border border-slate-800 bg-[#111622] p-4">
+                    <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
+                      <Package className="h-4 w-4 text-sky-400" />
+                      Paquetes descargables para redes (MVP)
+                    </h3>
+                    <div className="grid gap-3 md:grid-cols-3">
+                      {SOCIAL_MVP_PACKAGES.map((pkg) => (
+                        <div key={pkg.id} className="rounded-lg border border-slate-800 bg-[#0d121c] p-3 text-xs">
+                          <div className="flex items-center justify-between">
+                            <strong className="text-slate-100">{pkg.name}</strong>
+                            <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                              API pendiente
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11px] text-slate-400">{pkg.adaptation}</p>
+                          <button
+                            onClick={() => void handleDownloadSocialPackage(pkg)}
+                            disabled={downloadingPkg === pkg.id}
+                            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-amber-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            {downloadingPkg === pkg.id ? "Empaquetando…" : "Descargar .zip"}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </section>
               )}
 
-              {/* VIEW 9: ARCHIVOS */}
-              {activeNav === "archivos" && (
+              {/* VIEW 9: ARCHIVOS (conectado a public.media_assets + character rigs) */}
+              {activeNav === "archivos" && ep && data && (
                 <section className="space-y-4">
                   <div className="flex flex-wrap gap-2">
-                    {(["finales", "intermedios", "maestros"] as const).map((t) => (
+                    {[
+                      { id: "finales", label: `Finales (${finalAssets.length})` },
+                      { id: "intermedios", label: `Intermedios (${intermediateAssets.length})` },
+                      { id: "maestros", label: `Maestros (${masterAssets.length + characters.length})` },
+                    ].map((t) => (
                       <button
-                        key={t}
-                        onClick={() => setArchiveTab(t)}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize ${
-                          archiveTab === t
+                        key={t.id}
+                        onClick={() => setArchiveTab(t.id as "finales" | "intermedios" | "maestros")}
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                          archiveTab === t.id
                             ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
                             : "border-slate-800 bg-[#111622] text-slate-400"
                         }`}
                       >
-                        {t}
+                        {t.label}
                       </button>
                     ))}
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
-                    {archiveTab === "finales" ? (
-                      data.master ? (
-                        <div className="space-y-1">
-                          <div className="font-mono font-bold text-slate-100">
-                            {data.master.storage_key || `master_v${ep.panel_revision}.mp4`}
+
+                  <div className="space-y-2.5">
+                    {archiveTab === "finales" &&
+                      (finalAssets.length ? (
+                        finalAssets.map((a) => (
+                          <div key={a.id} className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
+                            <div className="font-mono font-bold text-slate-100">{a.storage_key}</div>
+                            <div className="mt-1 font-mono text-[11px] text-emerald-300">
+                              SHA-256: {a.sha256 ? shortHash(a.sha256) : "Pendiente"}
+                            </div>
+                            <div className="mt-0.5 text-slate-400">
+                              Tipo: {a.asset_type} · V{ep.panel_revision} ({versionStatus})
+                            </div>
                           </div>
-                          <div className="font-mono text-[11px] text-emerald-300">SHA-256: {data.master.sha256}</div>
-                          <div className="text-slate-400">
-                            Versión V{ep.panel_revision} · {versionStatus}
-                          </div>
-                        </div>
+                        ))
                       ) : (
-                        <p className="text-slate-400">Aún no hay archivo final registrado para esta versión.</p>
-                      )
-                    ) : archiveTab === "intermedios" ? (
-                      <p className="text-slate-400">
-                        Segmentos y renders intermedios de la versión V{ep.panel_revision} ({data.segments?.length ?? 0} segmentos).
-                      </p>
-                    ) : (
-                      <p className="text-slate-400">
-                        Maestros de personajes CAT-01 a CAT-08 (DOC-06) y cortinillas 4K almacenados en R2.
-                      </p>
+                        <p className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs text-slate-400">
+                          Sin archivos finales registrados en media_assets para este episodio.
+                        </p>
+                      ))}
+
+                    {archiveTab === "intermedios" &&
+                      (intermediateAssets.length ? (
+                        intermediateAssets.map((a) => (
+                          <div key={a.id} className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
+                            <div className="font-mono font-bold text-slate-100">{a.storage_key}</div>
+                            <div className="mt-1 text-slate-400">
+                              Tipo: {a.asset_type} · {a.sha256 ? `SHA-256 ${shortHash(a.sha256)}` : "Sin hash"}
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs text-slate-400">
+                          Sin archivos intermedios registrados en media_assets para este episodio.
+                        </p>
+                      ))}
+
+                    {archiveTab === "maestros" && (
+                      <>
+                        {masterAssets.map((a) => (
+                          <div key={a.id} className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
+                            <div className="font-mono font-bold text-slate-100">{a.storage_key}</div>
+                            <div className="mt-1 font-mono text-[11px] text-emerald-300">
+                              SHA-256: {a.sha256 ? shortHash(a.sha256) : "N/A"}
+                            </div>
+                          </div>
+                        ))}
+                        {characters.map((ch) => (
+                          <div key={ch.id} className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
+                            <div className="font-mono font-bold text-amber-300">{ch.rig_asset_key}</div>
+                            <div className="mt-1 text-slate-400">
+                              Maestro de personaje · {ch.name} ({ch.slug})
+                            </div>
+                          </div>
+                        ))}
+                        {masterAssets.length === 0 && characters.length === 0 && (
+                          <p className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs text-slate-400">
+                            Sin archivos maestros registrados.
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
                 </section>
               )}
 
-              {/* VIEW 10: CONFIGURACIÓN */}
+              {/* VIEW 10: CONFIGURACIÓN (conectado a public.profiles + public.cost_ledger vía /api/v1/config) */}
               {activeNav === "configuracion" && (
                 <section className="space-y-4">
                   <div className="flex flex-wrap gap-2">
@@ -1422,7 +1711,7 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                       { id: "proveedores", label: "Proveedores y costos" },
                       { id: "calendario", label: "Calendario operativo" },
                       { id: "notificaciones", label: "Notificaciones" },
-                      { id: "administradores", label: "Administradores" },
+                      { id: "administradores", label: `Administradores (${admins.length})` },
                     ].map((t) => (
                       <button
                         key={t.id}
@@ -1441,27 +1730,48 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                   </div>
 
                   {configTab === "proveedores" && (
-                    <div className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs space-y-3">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-bold text-slate-100">Costos registrados de esta emisión</h3>
-                        <Link href="/costs" className="text-amber-300 hover:underline">
-                          Abrir tablero completo (/costs) →
-                        </Link>
-                      </div>
-                      {data.costs?.length ? (
-                        data.costs.map((c, i) => (
-                          <div key={i} className="flex justify-between rounded border border-slate-800 bg-[#0d121c] p-2.5">
-                            <span>
-                              {c.provider} · {c.operation}
-                            </span>
-                            <strong className="font-mono text-emerald-300">
-                              {c.amount} {c.currency}
-                            </strong>
+                    <div className="space-y-4">
+                      <div className="space-y-3 rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-bold text-slate-100">Acumulado por proveedor (cost_ledger)</h3>
+                          <Link href="/costs" className="text-amber-300 hover:underline">
+                            Abrir tablero completo (/costs) →
+                          </Link>
+                        </div>
+                        {providerTotals.length ? (
+                          <div className="grid gap-2.5 sm:grid-cols-2">
+                            {providerTotals.map((p) => (
+                              <div key={p.provider} className="rounded-lg border border-slate-800 bg-[#0d121c] p-3">
+                                <div className="flex items-center justify-between">
+                                  <strong className="text-slate-100">{p.provider}</strong>
+                                  <span className="font-mono font-bold text-emerald-300">
+                                    ${p.totalUsd.toFixed(4)} USD
+                                  </span>
+                                </div>
+                                <div className="mt-1 text-[11px] text-slate-400">{p.count} operaciones registradas</div>
+                              </div>
+                            ))}
                           </div>
-                        ))
-                      ) : (
-                        <p className="text-slate-400">Sin costos registrados para este episodio.</p>
-                      )}
+                        ) : (
+                          <p className="text-slate-400">Aún no hay registros en cost_ledger.</p>
+                        )}
+                      </div>
+
+                      {data?.costs?.length ? (
+                        <div className="space-y-2 rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
+                          <h3 className="font-bold text-slate-100">Costos de este episodio</h3>
+                          {data.costs.map((c, i) => (
+                            <div key={i} className="flex justify-between rounded border border-slate-800 bg-[#0d121c] p-2.5">
+                              <span>
+                                {c.provider} · {c.operation}
+                              </span>
+                              <strong className="font-mono text-emerald-300">
+                                {c.amount} {c.currency}
+                              </strong>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
                   )}
 
@@ -1503,13 +1813,30 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
 
                   {configTab === "administradores" && (
                     <div className="grid gap-3 md:grid-cols-2">
-                      {ADMINISTRATORS.map((adm) => (
-                        <div key={adm.id} className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
-                          <div className="font-bold text-slate-100">{adm.name}</div>
-                          <div className="text-slate-400">{adm.role}</div>
-                          <div className="mt-2 font-mono text-[11px] text-slate-300">{adm.email}</div>
-                        </div>
-                      ))}
+                      {admins.length ? (
+                        admins.map((adm) => (
+                          <div key={adm.id} className="rounded-xl border border-slate-800 bg-[#111622] p-4 text-xs">
+                            <div className="flex items-center justify-between">
+                              <div className="font-bold text-slate-100">
+                                {adm.full_name || adm.email || "Administrador"}
+                              </div>
+                              <span
+                                className={`rounded px-2 py-0.5 font-semibold ${
+                                  adm.is_active
+                                    ? "bg-emerald-500/15 text-emerald-300"
+                                    : "bg-slate-800 text-slate-400"
+                                }`}
+                              >
+                                {adm.is_active ? "Activo" : "Inactivo"}
+                              </span>
+                            </div>
+                            <div className="mt-1 font-mono text-[11px] text-slate-300">{adm.email || adm.id}</div>
+                            <div className="mt-1 text-slate-500">Rol: {adm.role} · Firma SHA-256</div>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-xs text-slate-400">No se encontraron administradores en public.profiles.</p>
+                      )}
                     </div>
                   )}
                 </section>
@@ -1533,9 +1860,7 @@ export default function Panel({ initialDate }: { initialDate?: string }) {
                 ? `Firmar aprobación final · V${ep.panel_revision}`
                 : `Confirmar envío a la cola web · V${ep.panel_revision}`}
             </div>
-            <p className="mt-2 text-slate-400">
-              Hash SHA-256 verificado para esta versión:
-            </p>
+            <p className="mt-2 text-slate-400">Hash SHA-256 verificado para esta versión:</p>
             <code className="mt-1.5 block break-all rounded bg-slate-950 p-2.5 font-mono text-[11px] text-emerald-300">
               {hash}
             </code>

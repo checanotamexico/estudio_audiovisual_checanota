@@ -171,6 +171,41 @@ async function route(req: Request, ctx: Context) {
           const { data, error } = await q;
           return error ? fail("NEWS_UNAVAILABLE", 503) : reply({ data });
         }
+        if (resource === "characters" && !id) {
+          const [charsRes, voicesRes] = await Promise.all([
+            db.from("characters").select("*").order("created_at", { ascending: true }),
+            db.from("voice_catalog").select("*").order("created_at", { ascending: true }),
+          ]);
+          if (charsRes.error && voicesRes.error)
+            return fail("SCHEMA_UNAVAILABLE", 503);
+          return reply({
+            data: {
+              characters: charsRes.data ?? [],
+              voices: voicesRes.data ?? [],
+            },
+          });
+        }
+        if (resource === "config" && !id) {
+          const [adminsRes, ledgerRes] = await Promise.all([
+            db
+              .from("profiles")
+              .select("id,email,full_name,role,is_active,created_at")
+              .eq("role", "admin")
+              .order("created_at", { ascending: true }),
+            db
+              .from("cost_ledger")
+              .select("provider,model,operation,estimated_cost,currency,created_at")
+              .order("created_at", { ascending: false })
+              .limit(200),
+          ]);
+          if (adminsRes.error) return fail("PROFILE_UNAVAILABLE", 503);
+          return reply({
+            data: {
+              admins: adminsRes.data ?? [],
+              ledger: ledgerRes.data ?? [],
+            },
+          });
+        }
         if (
           resource !== "episodes" ||
           !uuid.test(id) ||
@@ -182,9 +217,16 @@ async function route(req: Request, ctx: Context) {
         if (!data) return fail("NOT_FOUND", 404);
         if (action)
           return reply({ data: data[action] ?? (action === "qa" ? null : []) });
-        data.preview = data.master
-          ? await preview(data.master.storage_key)
-          : null;
+        const [previewUrl, assetsRes] = await Promise.all([
+          data.master ? preview(data.master.storage_key) : Promise.resolve(null),
+          db
+            .from("media_assets")
+            .select("id,asset_type,storage_key,sha256,duration_seconds,metadata,created_at")
+            .eq("episode_id", id)
+            .order("created_at", { ascending: false }),
+        ]);
+        data.preview = previewUrl;
+        data.assets = assetsRes.data ?? [];
         return reply({ data });
       }
       if (!uuid.test(id)) return fail("NOT_FOUND", 404);
