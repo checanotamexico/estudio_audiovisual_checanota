@@ -169,17 +169,17 @@ async function main() {
   ]);
   assert.equal(zipBuf.readUInt32LE(0), 0x04034b50);
 
-  // 6. Verify daily-worker.yml schedules 06:45 WhatsApp & 20:00 Resend
+  // 6. Verify daily-worker.yml schedules dynamic CST tick + manual notification overrides
   const wf = readFileSync(
     path.resolve(process.cwd(), "../../.github/workflows/daily-worker.yml"),
     "utf8",
   );
-  assert.match(wf, /45 12 \* \* \*/);
-  assert.match(wf, /0 2 \* \* \*/);
+  assert.match(wf, /\*\/15 \* \* \* \*/);
+  assert.match(wf, /schedule:tick/);
   assert.match(wf, /notify:whatsapp-0645/);
   assert.match(wf, /notify:resend-2000/);
 
-  console.log("TEST PASSED: F5 separacion simulacion/operacion, recibos, WhatsApp 06:45, Resend 20:00, ZIP y cron");
+  console.log("TEST PASSED: F5 separacion simulacion/operacion, recibos, WhatsApp, Resend, ZIP y cron dinamico");
 }
 
 main().catch((err: unknown) => {
