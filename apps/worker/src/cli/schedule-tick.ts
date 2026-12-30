@@ -1,3 +1,4 @@
+import { scheduledRender } from "../pipeline/scheduled-render.js";
 import "dotenv/config";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -8,6 +9,7 @@ import { runCutoffTask, runResearchTask } from "../pipeline/editorial-cycle.js";
 import {
   getMexicoCityTimeParts,
   isPastScheduleTime,
+  parseTimeToMinutes,
   loadOperationalSchedule,
 } from "../pipeline/editorial-schedule.js";
 import { fetchProposalsFromFeeds } from "../pipeline/sources.js";
@@ -42,6 +44,13 @@ async function main() {
   });
 
   const { schedule, source: scheduleSource } = await loadOperationalSchedule(db);
+
+  if (args.includes("--render-only")) {
+    if (scheduleSource !== "database") throw new Error("RENDER_SCHEDULE_UNAVAILABLE");
+    const status = await scheduledRender(db, episodeDate, schedule.inicio_renderizado, now);
+    console.log(JSON.stringify({ phase: "render", episodeDate, status }));
+    return;
+  }
 
   const [jobsRes, epRes, costKeysRes] = await Promise.all([
     db
@@ -249,6 +258,22 @@ async function main() {
       detail: { scheduled: schedule.resumen_diario_operativo },
     });
   }
+
+  if (scheduleSource !== "database") throw new Error("RENDER_SCHEDULE_UNAVAILABLE");
+  // Keep the preceding runner warm, then refresh the calendar before claiming work.
+  if (args.includes("--wait-render") && !nowArg && episodeDate === cdmx.dateStr) {
+    const delay = (parseTimeToMinutes(schedule.inicio_renderizado).totalMinutes -
+      cdmx.hour * 60 - cdmx.minute) * 60000 - now.getSeconds()*1000 - now.getMilliseconds();
+    if (delay > 0 && delay <= 15 * 60000 && process.env.R2_ENDPOINT)
+      await new Promise(resolve => setTimeout(resolve, delay));
+  }
+  const refreshed = await loadOperationalSchedule(db);
+  if (refreshed.source !== "database") throw new Error("RENDER_SCHEDULE_UNAVAILABLE");
+  const renderTime = refreshed.schedule.inicio_renderizado;
+  const status = args.includes("--wait-render") && !process.env.R2_ENDPOINT
+    ? "missing_remote_storage_config"
+    : await scheduledRender(db, episodeDate, renderTime, nowArg ? now : new Date());
+  actions.push({ phase: "render", status, detail: { scheduled: renderTime } });
 
   console.log(
     JSON.stringify(

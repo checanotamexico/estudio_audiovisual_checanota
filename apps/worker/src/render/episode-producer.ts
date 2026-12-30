@@ -174,6 +174,7 @@ export type ProduceEpisodeInput = {
   script: EpisodeScript;
   scriptVersion: number;
   workDir: string;
+  scheduledPanel?: string;
   audioGenerator?: AudioGenerator;
   faultInjection?: ProductionFaultInjection;
   /** Activos maestros aprobados y verificados por hash; si faltan, el productor usa sintéticos y los marca como provisionales */
@@ -923,6 +924,7 @@ export async function produceEpisode720p(
     already_exists: boolean;
   };
 
+  if (jobRow.already_exists && input.scheduledPanel) throw new Error("SCHEDULED_RENDER_ALREADY_CLAIMED");
   if (jobRow.already_exists) {
     const { data: existing } = await input.db
       .from("job_runs")
@@ -949,7 +951,11 @@ export async function produceEpisode720p(
     .eq("id", input.episodeId)
     .single();
   const currentStatus = (epRow as { status: string } | null)?.status;
-  if (currentStatus === "scripted" || currentStatus === "qa_failed") {
+  if (input.scheduledPanel) {
+    const claim = await input.db.from("episodes").update({status:"rendering",updated_at:new Date().toISOString()})
+      .eq("id",input.episodeId).eq("panel_version",input.scheduledPanel).eq("status","scripted").select("id").single();
+    if (claim.error) throw new Error(claim.error.message);
+  } else if (currentStatus === "scripted" || currentStatus === "qa_failed") {
     const { error: transErr } = await input.db
       .from("episodes")
       .update({ status: "rendering", updated_at: new Date().toISOString() })
@@ -1098,6 +1104,7 @@ export async function produceEpisode720p(
     await mkdir(audioDir, { recursive: true });
     let totalAudioChars = 0;
     const audioDependencies = {
+      speech: Boolean(input.scheduledPanel),
       scriptVersion: input.scriptVersion,
       planHash: computeDependencyHash(
         plan.map((item) => ({
@@ -1127,12 +1134,14 @@ export async function produceEpisode720p(
       const generatedLines = await generateAudioPlan(plan, audioGen, input.db);
       totalAudioChars = generatedLines.reduce((s, item) => s + item.text.length, 0);
 
+      const paths: string[] = [];
       const audioFiles: Record<string, string> = {};
       for (const [idx, line] of generatedLines.entries()) {
         const linePath = join(
           audioDir,
           `line-${String(idx + 1).padStart(2, "0")}-${line.character}.wav`,
         );
+        paths.push(linePath);
         await writeFile(linePath, line.audio);
         audioFiles[linePath] = await sha256File(linePath);
       }
@@ -1143,7 +1152,17 @@ export async function produceEpisode720p(
         const injectSilence =
           fault.type === "silence_4_1s" &&
           (fault.atSegment ?? 2) === segment.number;
-        await generateNormalizedSegmentAudio({
+        if (input.scheduledPanel) {
+          const lines = paths.filter((_,i)=>generatedLines[i].segmentNumber===segment.number);
+          const raw = segAudioPath+".wav";
+          await execFileAsync("ffmpeg",["-y",...lines.flatMap(p=>["-i",p]),"-filter_complex",
+            lines.map((_,i)=>"["+i+":a]").join("")+"concat=n="+lines.length+":v=0:a=1","-ar","48000",raw]);
+          const probe = await execFileAsync("ffprobe",["-v","error","-show_entries","format=duration","-of","csv=p=0",raw]);
+          const rate = Number(probe.stdout.trim()) / segment.durationSeconds;
+          if (!(rate >= 0.5 && rate <= 2)) throw new Error("SPEECH_DURATION_OUT_OF_RANGE");
+          await execFileAsync("ffmpeg",["-y","-i",raw,"-af","atempo="+rate+",loudnorm=I=-16:TP=-1.5:LRA=11,apad",
+            "-t",String(segment.durationSeconds),"-ar","48000","-ac","2","-c:a","aac",segAudioPath]);
+        } else await generateNormalizedSegmentAudio({
           outputPath: segAudioPath,
           durationSeconds: segment.durationSeconds,
           baseFreqHz: segmentFreqs[(segment.number - 1) % segmentFreqs.length],

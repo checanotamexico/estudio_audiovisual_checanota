@@ -72,13 +72,22 @@ jobs:
           echo "task=$TASK" >> "$GITHUB_OUTPUT"
           echo "episode_date=$EPISODE_DATE" >> "$GITHUB_OUTPUT"
 
+      - name: Prepare FFmpeg for scheduled production
+        if: steps.resolve.outputs.task == 'auto_tick'
+        run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
       - name: Run dynamic operational schedule tick (America/Mexico_City)
         if: steps.resolve.outputs.task == 'auto_tick'
-        run: npm run schedule:tick -- --date "${{ steps.resolve.outputs.episode_date }}"
+        run: npm run schedule:tick -- --wait-render --date "${{ steps.resolve.outputs.episode_date }}"
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           PROVIDER_SECRETS_ENCRYPTION_KEY: ${{ secrets.PROVIDER_SECRETS_ENCRYPTION_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           EDITORIAL_FEED_URLS: ${{ vars.EDITORIAL_FEED_URLS }}
