@@ -78,7 +78,7 @@ export async function fetchPersonajesSnapshot(
     supabase
       .from("characters")
       .select(
-        "id, slug, name, role, voice_model, rig_asset_key, is_active, created_at",
+        "id, slug, cat_code, name, role, voice_model, rig_asset_key, is_active, created_at",
       )
       .order("created_at", { ascending: true }),
     supabase
@@ -90,10 +90,19 @@ export async function fetchPersonajesSnapshot(
       .limit(200),
   ]);
 
+  let rows: Array<Record<string, unknown>> = (charsRes.data ?? []) as Array<Record<string, unknown>>;
   if (charsRes.error) {
-    throw new Error(
-      `No se pudo cargar el catálogo de personajes: ${charsRes.error.message}`,
-    );
+    // Fallback si la columna cat_code aún no se ha migrado en el entorno remoto
+    const fallbackRes = await supabase
+      .from("characters")
+      .select("id, slug, name, role, voice_model, rig_asset_key, is_active, created_at")
+      .order("created_at", { ascending: true });
+    if (fallbackRes.error) {
+      throw new Error(
+        `No se pudo cargar el catálogo de personajes: ${fallbackRes.error.message}`,
+      );
+    }
+    rows = (fallbackRes.data ?? []) as Array<Record<string, unknown>>;
   }
 
   // Map latest governance metadata per character id
@@ -104,13 +113,24 @@ export async function fetchPersonajesSnapshot(
     }
   }
 
-  const characters: CharacterRecord[] = (charsRes.data ?? []).map((row, idx) => {
+  const characters: CharacterRecord[] = rows.map((raw, idx) => {
+    const row = {
+      id: String(raw.id),
+      slug: String(raw.slug),
+      cat_code: typeof raw.cat_code === "string" ? raw.cat_code : null,
+      name: String(raw.name),
+      role: String(raw.role),
+      voice_model: String(raw.voice_model ?? ""),
+      rig_asset_key: String(raw.rig_asset_key ?? ""),
+      is_active: Boolean(raw.is_active),
+      created_at: String(raw.created_at ?? ""),
+    };
     const gov = govMap.get(row.id) ?? {};
     const voiceEntry = voiceByKey?.get(row.slug);
     const derivedCode =
-      typeof gov.code === "string" && gov.code.trim()
-        ? gov.code.trim()
-        : deriveCharacterCode(row.slug, idx);
+      (row.cat_code && row.cat_code.trim()) ||
+      (typeof gov.code === "string" && gov.code.trim()) ||
+      deriveCharacterCode(row.slug, idx);
     const official =
       OFFICIAL_CHARACTER_BY_KEY.get(row.slug) ??
       OFFICIAL_CHARACTER_BY_CODE.get(
@@ -120,11 +140,17 @@ export async function fetchPersonajesSnapshot(
       official?.allowTragic ??
       (row.slug.includes("conductora") || row.slug === "anchor_01");
 
+    // Nunca usar voice_model (p. ej. "eleven_multilingual_v2") como fallback de voiceId
     const rawVoiceId =
       (typeof gov.voice_id === "string" && gov.voice_id.trim()) ||
       voiceEntry?.voice_id ||
       official?.voiceId ||
-      (row.voice_model && row.voice_model !== "pendiente_d07" ? row.voice_model : null);
+      null;
+
+    const resolvedPortrait =
+      /^(?:https?:\/\/|\/brand\/)/i.test(row.rig_asset_key)
+        ? row.rig_asset_key
+        : null;
 
     return {
       id: row.id,
@@ -137,9 +163,7 @@ export async function fetchPersonajesSnapshot(
       voiceId: rawVoiceId,
       voiceProvider: voiceEntry?.provider || "ElevenLabs",
       rigAssetKey: row.rig_asset_key,
-      imageUrl: /^https?:\/\//i.test(row.rig_asset_key)
-        ? row.rig_asset_key
-        : null,
+      imageUrl: resolvedPortrait,
       voiceSampleUrl:
         typeof gov.voice_sample_url === "string" &&
         /^https?:\/\//i.test(gov.voice_sample_url)

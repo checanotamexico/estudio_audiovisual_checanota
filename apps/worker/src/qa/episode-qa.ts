@@ -39,7 +39,7 @@ export type RecordedSyncCheck = {
 };
 
 export type EpisodeQaOptions = {
-  profile?: "720p" | "1080p" | "square" | "vertical";
+  profile?: "720p" | "1080p" | "square" | "vertical" | "youtube_banner";
   assetCheck?: RecordedAssetCheck;
   safeZoneCheck?: RecordedSafeZoneCheck;
   enforceLoudness?: boolean;
@@ -180,15 +180,23 @@ export async function validateRenderedEpisode(
   }
 
   const expectedWidth =
-    profile === "1080p" ? 1920 : profile === "720p" ? 1280 : 1080;
-  const expectedHeight =
-    profile === "1080p"
-      ? 1080
-      : profile === "720p"
-        ? 720
-        : profile === "vertical"
-          ? 1920
+    profile === "youtube_banner"
+      ? 2560
+      : profile === "1080p"
+        ? 1920
+        : profile === "720p"
+          ? 1280
           : 1080;
+  const expectedHeight =
+    profile === "youtube_banner"
+      ? 1440
+      : profile === "1080p"
+        ? 1080
+        : profile === "720p"
+          ? 720
+          : profile === "vertical"
+            ? 1920
+            : 1080;
 
   if (metrics.width !== expectedWidth || metrics.height !== expectedHeight) {
     failures.push(`resolution_must_be_${expectedWidth}x${expectedHeight}`);

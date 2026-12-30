@@ -80,35 +80,37 @@ export async function POST(request: Request) {
       const requestedCode = payload.code?.trim().toUpperCase() || "";
       const requestedVoiceId = payload.voiceId?.trim() || "";
 
-      // Evitar identificadores duplicados (código CAT-XX o voice_id) preservando historial
-      if (requestedCode || requestedVoiceId) {
-        const { data: existingAudits } = await db
-          .from("audit_logs")
-          .select("entity_id, metadata")
-          .eq("entity_type", "character")
-          .in("action", ["create_character", "update_character", "update_character_governance"])
-          .order("created_at", { ascending: false })
-          .limit(200);
+      // Bloquear creación activa de CAT-09 (Brisa Centella) sin autorización D07
+      const isCat09 =
+        requestedCode === "CAT-09" ||
+        slug === "meteorology_01" ||
+        slug === "brisa-centella";
 
-        const latestByChar = new Map<string, Record<string, unknown>>();
-        for (const row of existingAudits ?? []) {
-          if (!latestByChar.has(row.entity_id) && row.metadata && typeof row.metadata === "object") {
-            latestByChar.set(row.entity_id, row.metadata as Record<string, unknown>);
-          }
+      // Verificar unicidad de cat_code directamente en public.characters y voice_id en voice_catalog
+      if (requestedCode) {
+        const { data: dupCode } = await db
+          .from("characters")
+          .select("id")
+          .eq("cat_code", requestedCode)
+          .maybeSingle();
+        if (dupCode) {
+          return NextResponse.json(
+            { error: `El código de catálogo ${requestedCode} ya está asignado a otro personaje.` },
+            { status: 409 },
+          );
         }
-        for (const meta of latestByChar.values()) {
-          if (requestedCode && typeof meta.code === "string" && meta.code.trim().toUpperCase() === requestedCode) {
-            return NextResponse.json(
-              { error: `El código de catálogo ${requestedCode} ya está asignado a otro personaje.` },
-              { status: 409 },
-            );
-          }
-          if (requestedVoiceId && typeof meta.voice_id === "string" && meta.voice_id.trim() === requestedVoiceId) {
-            return NextResponse.json(
-              { error: `El Voice ID "${requestedVoiceId}" ya pertenece a otro personaje (duplicado bloqueado).` },
-              { status: 409 },
-            );
-          }
+      }
+      if (requestedVoiceId) {
+        const { data: dupVoice } = await db
+          .from("voice_catalog")
+          .select("id")
+          .eq("voice_id", requestedVoiceId)
+          .maybeSingle();
+        if (dupVoice) {
+          return NextResponse.json(
+            { error: `El Voice ID "${requestedVoiceId}" ya pertenece a otro personaje (duplicado bloqueado).` },
+            { status: 409 },
+          );
         }
       }
 
@@ -116,11 +118,12 @@ export async function POST(request: Request) {
         .from("characters")
         .insert({
           slug,
+          cat_code: requestedCode || null,
           name,
           role,
           voice_model: voiceModel,
           rig_asset_key: rigAssetKey,
-          is_active: true,
+          is_active: isCat09 ? false : true,
         })
         .select("id")
         .single();
@@ -143,8 +146,8 @@ export async function POST(request: Request) {
         entity_type: "character",
         entity_id: created.id,
         metadata: {
-          code: payload.code?.trim() || "",
-          voice_id: payload.voiceId?.trim() || voiceModel,
+          code: requestedCode,
+          voice_id: isCat09 ? null : requestedVoiceId || null,
           allow_tragic: Boolean(payload.governance?.allowTragic),
           max_segments_per_episode: Math.max(
             1,
@@ -178,14 +181,53 @@ export async function POST(request: Request) {
         );
       }
 
+      const requestedCode = payload.code?.trim().toUpperCase() || "";
+      const { data: currentRow } = await db
+        .from("characters")
+        .select("id, slug, cat_code, d07_approved")
+        .eq("id", payload.characterId)
+        .maybeSingle();
+
+      const isCat09 =
+        requestedCode === "CAT-09" ||
+        currentRow?.cat_code === "CAT-09" ||
+        currentRow?.slug === "meteorology_01" ||
+        currentRow?.slug === "brisa-centella";
+
+      if (isCat09 && Boolean(payload.isActive) && currentRow?.d07_approved !== true) {
+        return NextResponse.json(
+          {
+            error:
+              "D07_PENDING_BLOCK: CAT-09 Brisa Centella no puede activarse sin autorización independiente D07.",
+          },
+          { status: 403 },
+        );
+      }
+
+      if (requestedCode) {
+        const { data: dupCode } = await db
+          .from("characters")
+          .select("id")
+          .eq("cat_code", requestedCode)
+          .neq("id", payload.characterId)
+          .maybeSingle();
+        if (dupCode) {
+          return NextResponse.json(
+            { error: `El código de catálogo ${requestedCode} ya está asignado a otro personaje.` },
+            { status: 409 },
+          );
+        }
+      }
+
       const { error: updErr } = await db
         .from("characters")
         .update({
+          cat_code: requestedCode || currentRow?.cat_code || null,
           name,
           role,
           voice_model: payload.voiceModel?.trim() || "ElevenLabs · es-MX",
           rig_asset_key: payload.rigAssetKey?.trim() || "",
-          is_active: Boolean(payload.isActive),
+          is_active: isCat09 && currentRow?.d07_approved !== true ? false : Boolean(payload.isActive),
         })
         .eq("id", payload.characterId);
 
@@ -203,8 +245,8 @@ export async function POST(request: Request) {
         entity_type: "character",
         entity_id: payload.characterId,
         metadata: {
-          code: payload.code?.trim() || "",
-          voice_id: payload.voiceId?.trim() || payload.voiceModel?.trim() || "",
+          code: requestedCode,
+          voice_id: isCat09 ? null : payload.voiceId?.trim() || null,
           allow_tragic: Boolean(payload.governance?.allowTragic),
           max_segments_per_episode: Math.max(
             1,
@@ -226,6 +268,27 @@ export async function POST(request: Request) {
         return NextResponse.json(
           { error: "ID de personaje inválido." },
           { status: 400 },
+        );
+      }
+
+      const { data: targetChar } = await db
+        .from("characters")
+        .select("id, slug, cat_code, d07_approved")
+        .eq("id", payload.characterId)
+        .maybeSingle();
+
+      const isCat09 =
+        targetChar?.cat_code === "CAT-09" ||
+        targetChar?.slug === "meteorology_01" ||
+        targetChar?.slug === "brisa-centella";
+
+      if (isCat09 && Boolean(payload.isActive) && targetChar?.d07_approved !== true) {
+        return NextResponse.json(
+          {
+            error:
+              "D07_PENDING_BLOCK: CAT-09 Brisa Centella no puede activarse sin autorización independiente D07.",
+          },
+          { status: 403 },
         );
       }
 

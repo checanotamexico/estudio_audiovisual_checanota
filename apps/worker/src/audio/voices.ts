@@ -147,23 +147,38 @@ export async function getVoiceForCharacter(
   if (!ALL_CHARACTER_KEYS.includes(characterKey as ExtendedCharacterKey)) {
     throw new Error(`VOICE_CATALOG_NOT_FOUND: ${characterKey}`);
   }
+
+  // Candado independiente D07 para CAT-09 (Brisa Centella):
+  // Ninguna ruta (ni siquiera allowInactive=true o filas activas en DB) puede resolver
+  // CAT-09 sin aprobación explícita d07_approved=true y voice_id válido.
   const db = client ?? createWorkerSupabaseClient();
   const { data, error } = await db
     .from("voice_catalog")
-    .select("character_key, voice_id, model_id, is_active, validated_at")
+    .select("character_key, voice_id, model_id, is_active, validated_at, d07_approved")
     .eq("character_key", characterKey)
     .maybeSingle();
   if (error) throw new Error("VOICE_CATALOG_LOOKUP_FAILED");
-  if (!data) {
-    if (characterKey === "meteorology_01") {
-      throw new Error("VOICE_CATALOG_PENDING_D07: meteorology_01");
+
+  if (characterKey === "meteorology_01") {
+    const row = data as {
+      voice_id?: string | null;
+      d07_approved?: boolean | null;
+      is_active?: boolean | null;
+      validated_at?: string | null;
+    } | null;
+    const hasD07Approval = Boolean(row?.d07_approved === true);
+    const hasVoiceId = typeof row?.voice_id === "string" && row.voice_id.trim().length > 0;
+    if (!hasD07Approval || !hasVoiceId) {
+      throw new Error(
+        "VOICE_CATALOG_PENDING_D07: meteorology_01 (CAT-09 Brisa Centella bloqueada hasta autorización independiente D07)",
+      );
     }
+  }
+
+  if (!data) {
     throw new Error(`VOICE_CATALOG_NOT_FOUND: ${characterKey}`);
   }
   if (typeof data.voice_id !== "string" || !data.voice_id.trim()) {
-    if (characterKey === "meteorology_01") {
-      throw new Error("VOICE_CATALOG_PENDING_D07: meteorology_01");
-    }
     throw new Error(`VOICE_CATALOG_MISSING_ID: ${characterKey}`);
   }
   if (!data.is_active && !allowInactive) {

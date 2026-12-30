@@ -16,9 +16,20 @@ import {
   type EpisodeScript,
 } from "../pipeline/script.js";
 import {
+  BRAND_COLORS,
   FFMPEG_BRAND_COLORS,
+  OFFICIAL_SAFE_ZONES,
+  escapeFfmpegFilterPath,
   resolveBrandFontForFfmpeg,
+  resolveBrandFontsDir,
+  resolveBrandIdentityPng,
+  wrapTextStrict,
+  writeUtf8TextFile,
 } from "../brand/brand-v2-2.js";
+import {
+  validateSoberModeCompliance,
+  verifyV03ManifestIntegrity,
+} from "../qa/visual-qa.js";
 import {
   evaluateSafeZones,
   validateRenderedEpisode,
@@ -39,6 +50,17 @@ const CHARACTER_DISPLAY: Record<CharacterKey, string> = {
   comic_01: "MICHELLE MICHI",
   guest_01: "DON RONRONEO",
   narrator_01: "LA CHECADORA",
+};
+
+const CHARACTER_PLECA_DISPLAY: Record<CharacterKey, { name: string; role: string }> = {
+  anchor_01: { name: "Gatalina Ríos", role: "Conductora principal · Michinoticiero by Checa Nota México" },
+  anchor_02: { name: "Madame Miaurora", role: "Clima / horóscopo · Michinoticiero by Checa Nota México" },
+  reporter_01: { name: "Michi Reportero", role: "Reporte de calle · Michinoticiero by Checa Nota México" },
+  reporter_02: { name: "Mimoso", role: "Deportes · Michinoticiero by Checa Nota México" },
+  analyst_01: { name: "Lic. Garras", role: "Análisis político · Michinoticiero by Checa Nota México" },
+  comic_01: { name: "Michelle Michi", role: "Espectáculos · Michinoticiero by Checa Nota México" },
+  guest_01: { name: "Don Ronroneo", role: "Cultura y vida regional · Michinoticiero by Checa Nota México" },
+  narrator_01: { name: "La Checadora", role: "Verificación de datos · Michinoticiero by Checa Nota México" },
 };
 
 const SEGMENT_SCENARIOS = [
@@ -109,7 +131,7 @@ export type ProduceEpisodeResult = {
   elapsedMs: number;
 };
 
-function resolveSystemFont(): string | null {
+function resolveSystemFont(): string {
   return resolveBrandFontForFfmpeg("display");
 }
 
@@ -426,7 +448,7 @@ async function generateScenarioAsset(
   ]);
 }
 
-async function render720pSegment(params: {
+export async function renderProducerSegment720p(params: {
   scenarioPath: string;
   characterLoopPath: string;
   audioPath: string;
@@ -436,39 +458,85 @@ async function render720pSegment(params: {
   segmentNumber: number;
   title: string;
   characterLabel: string;
+  characterRole?: string;
+  primaryCharacterKey?: string;
   isTragic: boolean;
   fontFile: string | null;
-}): Promise<void> {
-  const bannerColor = params.isTragic ? "0x3f3f46" : "0x1d4ed8";
-  const safeChar = escapeDrawtext(params.characterLabel);
-  const safeTitle = escapeDrawtext(`SEG ${params.segmentNumber} | ${params.title}`);
-  const escapedSrt = escapeSubtitlesPath(params.segmentSrtPath);
+}): Promise<{ templateId: "BB-07" | "BB-08"; editorialMode: "estandar" | "sobrio"; brandAssetsUsed: string[] }> {
+  const editorialMode = params.isTragic ? "sobrio" : "estandar";
+  const templateId = params.isTragic ? "BB-08" : "BB-07";
 
-  // All visual elements strictly inside 5% title-safe margins: x in [64..1216], y in [36..684]
-  const filters: string[] = [
-    "[0:v]scale=1280:720,fps=30[bg]",
-    "[1:v]scale=320:320,fps=30[loop]",
-    "[bg][loop]overlay=(W-w)/2:118[stage]",
-  ];
-
-  const overlays = [
-    "[stage]drawbox=x=64:y=36:w=1152:h=52:color=" + bannerColor + "@0.92:t=fill",
-    "drawbox=x=64:y=496:w=1152:h=72:color=0x020617@0.90:t=fill",
-    "drawbox=x=64:y=496:w=12:h=72:color=" + bannerColor + ":t=fill",
-  ];
-
-  if (params.fontFile) {
-    overlays.push(
-      `drawtext=fontfile='${params.fontFile}':text='EL MICHINOTICIERO | ${safeChar}':x=84:y=52:fontsize=22:fontcolor=white`,
-      `drawtext=fontfile='${params.fontFile}':text='${safeTitle}':x=92:y=520:fontsize=23:fontcolor=white`,
+  if (params.isTragic && params.primaryCharacterKey && params.primaryCharacterKey !== "anchor_01") {
+    throw new Error(
+      `PRODUCER_SOBER_VIOLATION: segmento trágico ${params.segmentNumber} solo puede ser conducido por Gatalina Ríos (anchor_01), recibido=${params.primaryCharacterKey}`,
     );
   }
 
-  // Burn timed word-wrapped SRT subtitles cleanly below the lower-third inside 5% title-safe bottom margin
-  // (libass uses default PlayResY=288, so FontSize=11 ~ 27px @720p, MarginV=16 ~ 40px @720p)
-  overlays.push(
-    `subtitles='${escapedSrt}':force_style='FontName=Arial,FontSize=11,PrimaryColour=&H00FFFFFF,BackColour=&H99000000,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginL=24,MarginR=24,MarginV=16'`,
-  );
+  const displayFont = params.fontFile ?? resolveBrandFontForFfmpeg("display");
+  const bodyFont = resolveBrandFontForFfmpeg("body");
+  const fontsDir = escapeFfmpegFilterPath(resolveBrandFontsDir());
+  const isotipoPng = resolveBrandIdentityPng("BB-01");
+  const logoHorizontalPng = resolveBrandIdentityPng("BB-05");
+
+  const pleca = OFFICIAL_SAFE_ZONES["720p"].pleca; // x=73, y=563, w=640, h=91 (escala exacta de BB-07/BB-08)
+  const panelColor = params.isTragic
+    ? `${FFMPEG_BRAND_COLORS.grisPizarra}@0.96`
+    : `${FFMPEG_BRAND_COLORS.azulNoche}@0.94`;
+  const accentColor = params.isTragic
+    ? FFMPEG_BRAND_COLORS.grisPizarra
+    : FFMPEG_BRAND_COLORS.naranjaEditorial;
+
+  const textDir = join(params.outputPath, "..");
+  const wrappedTitle = wrapTextStrict(params.title, 56, 2, `segment_${params.segmentNumber}_title`);
+  const wrappedChar = wrapTextStrict(params.characterLabel, 34, 1, `segment_${params.segmentNumber}_character`);
+  const roleText =
+    params.characterRole ?? "Conductora principal · Michinoticiero by Checa Nota México";
+  const wrappedRole = wrapTextStrict(roleText, 62, 1, `segment_${params.segmentNumber}_role`);
+
+  const titleTxtPath = writeUtf8TextFile(textDir, `seg-${params.segmentNumber}-title.txt`, wrappedTitle);
+  const charTxtPath = writeUtf8TextFile(textDir, `seg-${params.segmentNumber}-char.txt`, wrappedChar);
+  const roleTxtPath = writeUtf8TextFile(textDir, `seg-${params.segmentNumber}-role.txt`, wrappedRole);
+  const escapedSrt = escapeSubtitlesPath(params.segmentSrtPath);
+
+  // Composición oficial Brand Book 2.2:
+  // [0:v] escenario Azul Noche (tenue en modo sobrio)
+  // [1:v] personaje
+  // [2:v] audio
+  // [3:v] isotipo huella v03 (BB-01 PNG RGBA) como marca de agua superior derecha (35% opacidad en estándar; omitida en sobrio)
+  // [4:v] logotipo horizontal v03 (BB-05 PNG RGBA) en cabecera institucional
+  const filters: string[] = [
+    params.isTragic
+      ? `[0:v]scale=1280:720,fps=30,eq=brightness=-0.08:saturation=0.55[bg]`
+      : `[0:v]scale=1280:720,fps=30[bg]`,
+    `[1:v]scale=320:320,fps=30[loop]`,
+    `[bg][loop]overlay=(W-w)/2:130[stage0]`,
+    params.isTragic
+      ? `[4:v]scale=210:-1,format=rgba,hue=s=0[logo_hdr]`
+      : `[4:v]scale=210:-1[logo_hdr]`,
+    `[stage0][logo_hdr]overlay=64:36[stage1]`,
+  ];
+
+  let stageRef = "[stage1]";
+  if (!params.isTragic) {
+    filters.push(
+      `[3:v]scale=52:52,format=rgba,colorchannelmixer=aa=0.38[wm]`,
+      `${stageRef}[wm]overlay=1164:38[stage2]`,
+    );
+    stageRef = "[stage2]";
+  }
+
+  const overlays = [
+    // Pleca oficial BB-07 / BB-08
+    `${stageRef}drawbox=x=${pleca.x}:y=${pleca.y}:w=${pleca.w}:h=${pleca.h}:color=${panelColor}:t=fill`,
+    `drawbox=x=${pleca.x}:y=${pleca.y}:w=8:h=${pleca.h}:color=${accentColor}:t=fill`,
+    // Titular superior dentro de zona segura (sin pérdida de acentos ni truncamiento silencioso)
+    `drawtext=fontfile='${displayFont}':textfile='${titleTxtPath}':x=296:y=46:fontsize=20:line_spacing=4:fontcolor=${FFMPEG_BRAND_COLORS.cremaPapel}`,
+    // Nombre y cargo en pleca BB-07 / BB-08
+    `drawtext=fontfile='${displayFont}':textfile='${charTxtPath}':x=${pleca.x + 22}:y=${pleca.y + 14}:fontsize=26:fontcolor=${FFMPEG_BRAND_COLORS.cremaPapel}`,
+    `drawtext=fontfile='${bodyFont}':textfile='${roleTxtPath}':x=${pleca.x + 22}:y=${pleca.y + 52}:fontsize=14:fontcolor=${FFMPEG_BRAND_COLORS.cremaPapel}@0.88`,
+    // Subtítulos con fuente oficial Inter (sin Arial) dentro de zona segura inferior
+    `subtitles='${escapedSrt}':fontsdir='${fontsDir}':force_style='FontName=Inter,FontSize=11,PrimaryColour=&H00EEF4F7,BackColour=&H99382213,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginL=24,MarginR=24,MarginV=12'`,
+  ];
 
   filters.push(`${overlays.join(",")}[outv]`);
 
@@ -486,6 +554,14 @@ async function render720pSegment(params: {
       params.characterLoopPath,
       "-i",
       params.audioPath,
+      "-loop",
+      "1",
+      "-i",
+      isotipoPng,
+      "-loop",
+      "1",
+      "-i",
+      logoHorizontalPng,
       "-filter_complex",
       filters.join(";"),
       "-map",
@@ -514,7 +590,15 @@ async function render720pSegment(params: {
     ],
     { maxBuffer: 10 * 1024 * 1024 },
   );
+
+  return {
+    templateId,
+    editorialMode,
+    brandAssetsUsed: [isotipoPng, logoHorizontalPng],
+  };
 }
+
+const render720pSegment = renderProducerSegment720p;
 
 export async function produceEpisode720p(
   input: ProduceEpisodeInput,
@@ -813,15 +897,15 @@ export async function produceEpisode720p(
       }
 
       const loopColors = [
-        "0x2563eb", "0x7c3aed", "0x0d9488", "0xd97706",
-        "0x4f46e5", "0xdb2777", "0x0284c7", "0x059669",
+        FFMPEG_BRAND_COLORS.azulNoche,
+        FFMPEG_BRAND_COLORS.grisPizarra,
       ];
       for (const [idx, charKey] of CHARACTER_KEYS.entries()) {
         const loopPath = join(assetsDir, `loop-${charKey}.mp4`);
         await generateCharacterLoopAsset(
           loopPath,
           loopColors[idx % loopColors.length],
-          CHARACTER_DISPLAY[charKey],
+          CHARACTER_PLECA_DISPLAY[charKey].name,
           fontFile,
         );
         assetFiles[loopPath] = await sha256File(loopPath);
@@ -885,6 +969,7 @@ export async function produceEpisode720p(
         const segSrtPath = join(assetsDir, `seg-0${segment.number}.srt`);
         const segOutPath = join(segmentsDir, `seg-0${segment.number}.mp4`);
 
+        const plecaInfo = CHARACTER_PLECA_DISPLAY[primaryChar];
         await render720pSegment({
           scenarioPath,
           characterLoopPath: loopPath,
@@ -894,8 +979,10 @@ export async function produceEpisode720p(
           durationSeconds: segment.durationSeconds,
           segmentNumber: segment.number,
           title: segment.title,
-          characterLabel: CHARACTER_DISPLAY[primaryChar] ?? primaryChar,
-          isTragic: Boolean(segment.isTragic),
+          characterLabel: plecaInfo?.name ?? CHARACTER_DISPLAY[primaryChar] ?? primaryChar,
+          characterRole: plecaInfo?.role,
+          primaryCharacterKey: primaryChar,
+          isTragic: Boolean(segment.isTragic || segment.tone === "sobrio"),
           fontFile,
         });
 
@@ -997,24 +1084,50 @@ export async function produceEpisode720p(
     }
 
     // =========================================================================
-    // STEP 6: Recorded QA (no default-true flags!)
+    // STEP 6: Recorded QA (fail-closed: liga integridad v03, modo sobrio y archivos reales)
     // =========================================================================
     executedSteps.push("qa_verification");
     const missingAssets = checkedAssetPaths.filter((p) => !existsSync(p));
+    const v03Integrity = verifyV03ManifestIntegrity();
+    const soberViolations: string[] = [];
+    for (const seg of input.script.segments) {
+      if (seg.isTragic || seg.tone === "sobrio") {
+        const primary = seg.primaryCharacter ?? seg.characters[0] ?? "";
+        const check = validateSoberModeCompliance({
+          editorialMode: "sobrio",
+          primaryCharacter: primary,
+          allowHumor: false,
+          accentHexUsed: BRAND_COLORS.grisPizarra,
+          templateId: "BB-08",
+        });
+        soberViolations.push(...check.violations);
+      }
+    }
+    const assetsReallyVerified =
+      checkedAssetPaths.length > 0 &&
+      missingAssets.length === 0 &&
+      v03Integrity.passed &&
+      soberViolations.length === 0;
+
     const assetCheck: RecordedAssetCheck = {
-      verified: true,
+      verified: assetsReallyVerified,
       checkedAssets: checkedAssetPaths,
-      missingAssets,
+      missingAssets: [
+        ...missingAssets,
+        ...v03Integrity.errors,
+        ...soberViolations,
+      ],
       voiceMappingValid: voiceValidation.valid,
       voiceMismatches: voiceValidation.mismatches,
       recordedAt: new Date().toISOString(),
     };
 
+    const pleca720 = OFFICIAL_SAFE_ZONES["720p"].pleca;
     const safeZoneCheck: RecordedSafeZoneCheck = evaluateSafeZones(1280, 720, [
-      { name: "top_banner", x: 64, y: 36, w: 1152, h: 52 },
+      { name: "header_logo", x: 64, y: 36, w: 210, h: 66 },
       { name: "character_stage", x: 480, y: 130, w: 320, h: 320 },
-      { name: "lower_third_cintillo", x: 64, y: 516, w: 1152, h: 76 },
-      { name: "subtitle_box", x: 96, y: 608, w: 1088, h: 68 },
+      { name: "pleca_oficial", x: pleca720.x, y: pleca720.y, w: pleca720.w, h: pleca720.h },
+      { name: "subtitle_box", x: 96, y: 656, w: 1088, h: 28 },
     ]);
 
     const qa = await validateRenderedEpisode(masterPath, {

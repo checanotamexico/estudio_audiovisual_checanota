@@ -43,6 +43,9 @@ export type ManifestIntegrityResult = {
   fontHashes: Record<string, string>;
 };
 
+export const EXPECTED_V03_ASSET_COUNT = 13;
+export const EXPECTED_V03_FONT_COUNT = 5;
+
 export function sha256Buffer(buf: Buffer): string {
   return createHash("sha256").update(buf).digest("hex");
 }
@@ -67,7 +70,6 @@ function relativeLuminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
 }
 
-/** Calcula el ratio de contraste sRGB WCAG 2.1 redondeado a 2 decimales */
 export function computeContrastRatio(fgHex: string, bgHex: string): number {
   const l1 = relativeLuminance(parseHexToRgb(fgHex));
   const l2 = relativeLuminance(parseHexToRgb(bgHex));
@@ -91,7 +93,11 @@ export function validateMinimumLogoSize(
   widthPx: number,
 ): { passed: boolean; minRequiredPx: number; actualPx: number; error?: string } {
   const minRequiredPx = BRAND_MIN_DIMENSIONS_PX[variant];
-  const passed = Number.isFinite(widthPx) && widthPx >= minRequiredPx;
+  const passed =
+    typeof widthPx === "number" &&
+    Number.isFinite(widthPx) &&
+    widthPx > 0 &&
+    widthPx >= minRequiredPx;
   return {
     passed,
     minRequiredPx,
@@ -102,15 +108,46 @@ export function validateMinimumLogoSize(
   };
 }
 
+/**
+ * Valida zonas seguras oficiales en modo fail-closed:
+ * - Rechaza listas vacías de elementos.
+ * - Rechaza geometrías con dimensiones <= 0, coordenadas negativas o no finitas.
+ */
 export function validateFormatSafeZones(
   format: keyof typeof OFFICIAL_SAFE_ZONES,
   elements: Array<{ name: string; x: number; y: number; w: number; h: number }>,
-): { passed: boolean; violations: string[]; bounds: { minX: number; minY: number; maxX: number; maxY: number } } {
+): {
+  passed: boolean;
+  violations: string[];
+  bounds: { minX: number; minY: number; maxX: number; maxY: number };
+} {
   const spec = OFFICIAL_SAFE_ZONES[format];
   const bounds = spec.safe;
   const violations: string[] = [];
 
+  if (!Array.isArray(elements) || elements.length === 0) {
+    violations.push(`safe_zone_empty_elements:${format}`);
+    return { passed: false, violations, bounds };
+  }
+
   for (const el of elements) {
+    if (
+      !el ||
+      !Number.isFinite(el.x) ||
+      !Number.isFinite(el.y) ||
+      !Number.isFinite(el.w) ||
+      !Number.isFinite(el.h) ||
+      el.x < 0 ||
+      el.y < 0 ||
+      el.w <= 0 ||
+      el.h <= 0
+    ) {
+      violations.push(
+        `safe_zone_invalid_geometry:${format}:${el?.name ?? "unknown"}(x=${el?.x},y=${el?.y},w=${el?.w},h=${el?.h})`,
+      );
+      continue;
+    }
+
     const inside =
       el.x >= bounds.minX &&
       el.y >= bounds.minY &&
@@ -132,6 +169,9 @@ export function inspectTemplateCandidateSvg(
 ): { passed: boolean; errors: string[] } {
   const errors: string[] = [];
 
+  if (!svgContent || !svgContent.trim()) {
+    return { passed: false, errors: ["SVG vacío"] };
+  }
   if (!svgContent.includes("http://www.w3.org/2000/svg")) {
     errors.push("Namespace SVG incorrecto");
   }
@@ -148,7 +188,6 @@ export function inspectTemplateCandidateSvg(
     errors.push("Importación externa no permitida");
   }
 
-  // Verificar ausencia de guías visibles
   const guideRegex = /<[^>]*id=["'](?:guias-|guia-)[^"']*["'][^>]*>/gi;
   for (const match of svgContent.matchAll(guideRegex)) {
     const tag = match[0];
@@ -158,7 +197,6 @@ export function inspectTemplateCandidateSvg(
     }
   }
 
-  // Verificar ausencia de rótulo EJEMPLO visible
   const ejemploRegex = /<[^>]*id=["'](?:rotulo-ejemplo|fondo-ejemplo)["'][^>]*>/gi;
   for (const match of svgContent.matchAll(ejemploRegex)) {
     const tag = match[0];
@@ -168,7 +206,6 @@ export function inspectTemplateCandidateSvg(
     }
   }
 
-  // Verificar ausencia de marcadores de demostración en nodos <text>
   const textRegex = /<text\b[^>]*>([\s\S]*?)<\/text>/gi;
   for (const match of svgContent.matchAll(textRegex)) {
     const fullTag = match[0];
@@ -188,6 +225,10 @@ export function inspectTemplateCandidateSvg(
   return { passed: errors.length === 0, errors };
 }
 
+/**
+ * Verificación fail-closed de integridad del manifiesto v03:
+ * Rechaza manifiestos vacíos, incompletos (<13 SVG o <5 TTF) o con SHA-256 distinto.
+ */
 export function verifyV03ManifestIntegrity(
   repoRoot = resolveBrandRepoRoot(),
 ): ManifestIntegrityResult {
@@ -203,14 +244,39 @@ export function verifyV03ManifestIntegrity(
     };
   }
 
-  const manifest = JSON.parse(
-    readFileSync(manifestPath, "utf8"),
-  ) as BrandManifest;
+  let manifest: BrandManifest;
+  try {
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as BrandManifest;
+  } catch (err: unknown) {
+    return {
+      passed: false,
+      checkedAssets: 0,
+      checkedFonts: 0,
+      errors: [`MANIFEST_INVALID_JSON: ${err instanceof Error ? err.message : String(err)}`],
+      assetHashes: {},
+      fontHashes: {},
+    };
+  }
+
   const errors: string[] = [];
   const assetHashes: Record<string, string> = {};
   const fontHashes: Record<string, string> = {};
 
-  for (const asset of manifest.activos) {
+  if (!Array.isArray(manifest.activos) || manifest.activos.length !== EXPECTED_V03_ASSET_COUNT) {
+    errors.push(
+      `MANIFEST_INCOMPLETE_ASSETS: se requieren ${EXPECTED_V03_ASSET_COUNT} activos SVG v03, encontrados=${Array.isArray(manifest.activos) ? manifest.activos.length : 0}`,
+    );
+  }
+  if (
+    !Array.isArray(manifest.fuentes_ficheros) ||
+    manifest.fuentes_ficheros.length !== EXPECTED_V03_FONT_COUNT
+  ) {
+    errors.push(
+      `MANIFEST_INCOMPLETE_FONTS: se requieren ${EXPECTED_V03_FONT_COUNT} fuentes TTF v03, encontradas=${Array.isArray(manifest.fuentes_ficheros) ? manifest.fuentes_ficheros.length : 0}`,
+    );
+  }
+
+  for (const asset of manifest.activos ?? []) {
     const fullPath = resolve(repoRoot, asset.archivo);
     if (!existsSync(fullPath)) {
       errors.push(`${asset.id}: archivo ausente (${asset.archivo})`);
@@ -240,7 +306,6 @@ export function verifyV03ManifestIntegrity(
       errors.push(`${asset.id}: importación externa no permitida`);
     }
 
-    // Identidades BB-01..BB-06 deben estar 100% trazadas (sin text, rect, ellipse)
     if (/^BB-0[1-6]$/.test(asset.id)) {
       if (/<(?:text|rect|ellipse)\b/i.test(svg)) {
         errors.push(`${asset.id}: identidad no convertida totalmente a trazados`);
@@ -248,7 +313,7 @@ export function verifyV03ManifestIntegrity(
     }
   }
 
-  for (const font of manifest.fuentes_ficheros) {
+  for (const font of manifest.fuentes_ficheros ?? []) {
     const fullPath = resolve(repoRoot, font.archivo);
     if (!existsSync(fullPath)) {
       errors.push(`FUENTE ausente: ${font.archivo}`);
@@ -261,8 +326,13 @@ export function verifyV03ManifestIntegrity(
     }
   }
 
+  const passed =
+    errors.length === 0 &&
+    Object.keys(assetHashes).length === EXPECTED_V03_ASSET_COUNT &&
+    Object.keys(fontHashes).length === EXPECTED_V03_FONT_COUNT;
+
   return {
-    passed: errors.length === 0,
+    passed,
     checkedAssets: Object.keys(assetHashes).length,
     checkedFonts: Object.keys(fontHashes).length,
     errors,
@@ -305,4 +375,64 @@ export function validateSoberModeCompliance(params: {
     violations.push("SOBER_MODE_TEMPLATE_VIOLATION: usar pleca BB-08 en lugar de BB-07");
   }
   return { passed: violations.length === 0, violations };
+}
+
+/**
+ * Control fail-closed de salida publicable ligado al hash SHA-256 del artefacto.
+ */
+export function validatePublishableArtifactGate(params: {
+  artifactPath: string;
+  expectedSha256: string;
+  usedProvisionalStage: boolean;
+  brandAssetsUsed: string[];
+  editorialMode: EditorialMode;
+  primaryCharacter: string;
+  accentHexUsed: string;
+  templateId: string;
+}): { passed: boolean; artifactSha256: string | null; violations: string[] } {
+  const violations: string[] = [];
+
+  if (!existsSync(params.artifactPath)) {
+    return {
+      passed: false,
+      artifactSha256: null,
+      violations: [`ARTIFACT_MISSING: ${params.artifactPath}`],
+    };
+  }
+
+  const actualSha = sha256Buffer(readFileSync(params.artifactPath));
+  if (actualSha !== params.expectedSha256) {
+    violations.push(
+      `ARTIFACT_HASH_MISMATCH: esperado=${params.expectedSha256}, actual=${actualSha}`,
+    );
+  }
+
+  if (params.usedProvisionalStage) {
+    violations.push("PROVISIONAL_ASSETS_IN_PUBLISHABLE_OUTPUT");
+  }
+
+  if (!params.brandAssetsUsed || params.brandAssetsUsed.length === 0) {
+    violations.push("BRAND_ASSETS_MISSING_IN_OUTPUT");
+  } else {
+    for (const p of params.brandAssetsUsed) {
+      if (!existsSync(p)) {
+        violations.push(`BRAND_ASSET_FILE_MISSING:${p}`);
+      }
+    }
+  }
+
+  const soberCheck = validateSoberModeCompliance({
+    editorialMode: params.editorialMode,
+    primaryCharacter: params.primaryCharacter,
+    allowHumor: false,
+    accentHexUsed: params.accentHexUsed,
+    templateId: params.templateId,
+  });
+  violations.push(...soberCheck.violations);
+
+  return {
+    passed: violations.length === 0,
+    artifactSha256: actualSha,
+    violations,
+  };
 }

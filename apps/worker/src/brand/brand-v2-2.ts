@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 export const BRAND_VERSION = "2.2 Master Edition" as const;
@@ -31,6 +31,13 @@ export type VerificationVerdict =
   | "Falsa"
   | "Engañosa"
   | "No concluyente";
+
+export const VALID_VERDICTS: readonly VerificationVerdict[] = [
+  "Confirmada",
+  "Falsa",
+  "Engañosa",
+  "No concluyente",
+] as const;
 
 export const VERDICT_FFMPEG_COLORS: Record<VerificationVerdict, string> = {
   Confirmada: FFMPEG_BRAND_COLORS.verdeTexto,
@@ -83,9 +90,6 @@ export const OFFICIAL_SAFE_ZONES = {
   },
 } as const;
 
-/**
- * Resuelve la ruta raíz de packages/config/brand-v2.2 tanto desde src/ (tsx) como desde dist/ (tsc).
- */
 export function resolveBrandRepoRoot(): string {
   const candidates = [
     resolve(__dirname, "../../../../packages/config/brand-v2.2"),
@@ -101,13 +105,21 @@ export function resolveBrandRepoRoot(): string {
   return candidates[0];
 }
 
+export function resolveBrandFontsDir(): string {
+  return resolve(resolveBrandRepoRoot(), "03_Fuentes/TTF");
+}
+
+export function escapeFfmpegFilterPath(filePath: string): string {
+  return filePath.replace(/\\/g, "/").replace(":", "\\:").replace(/'/g, "\\'");
+}
+
 export type BrandFontRole = "display" | "body" | "mono";
 
 /**
- * Resuelve primero las fuentes TTF oficiales del repositorio v03 (Plus Jakarta Sans, Inter, JetBrains Mono)
- * y solo recurre a fuentes del sistema si no existen en el entorno.
+ * Resuelve estrictamente las fuentes TTF oficiales v03 (Plus Jakarta Sans, Inter, JetBrains Mono).
+ * Nunca sustituye silenciosamente por Arial en flujo de marca.
  */
-export function resolveBrandFontForFfmpeg(role: BrandFontRole = "display"): string | null {
+export function resolveBrandFontForFfmpeg(role: BrandFontRole = "display"): string {
   const repoRoot = resolveBrandRepoRoot();
   const fontMap: Record<BrandFontRole, string[]> = {
     display: [
@@ -124,17 +136,86 @@ export function resolveBrandFontForFfmpeg(role: BrandFontRole = "display"): stri
     ],
   };
 
-  const fallbacks = [
-    "C:/Windows/Fonts/arial.ttf",
-    "C:/Windows/Fonts/segoeui.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-  ];
-
-  for (const candidate of [...fontMap[role], ...fallbacks]) {
+  for (const candidate of fontMap[role]) {
     if (existsSync(candidate)) {
-      return candidate.replace(/\\/g, "/").replace(":", "\\:");
+      return escapeFfmpegFilterPath(candidate);
     }
   }
-  return null;
+  throw new Error(`BRAND_FONT_MISSING: no se encontró fuente TTF oficial v03 para rol "${role}"`);
+}
+
+export type IdentityAssetId = "BB-01" | "BB-02" | "BB-03" | "BB-04" | "BB-05" | "BB-06";
+
+const IDENTITY_PNG_FILES: Record<IdentityAssetId, string> = {
+  "BB-01": "01_Identidad_PNG/michinoticiero_isotipo_huella_512_v03.png",
+  "BB-02": "01_Identidad_PNG/michinoticiero_isotipo_huella_positivo_512_v03.png",
+  "BB-03": "01_Identidad_PNG/michinoticiero_logo_cuadrado_2400_v03.png",
+  "BB-04": "01_Identidad_PNG/michinoticiero_logo_cuadrado_positivo_2400_v03.png",
+  "BB-05": "01_Identidad_PNG/michinoticiero_logo_horizontal_2400_v03.png",
+  "BB-06": "01_Identidad_PNG/michinoticiero_logo_horizontal_positivo_2400_v03.png",
+};
+
+/**
+ * Resuelve el maestro PNG RGBA de 32 bits generado desde el SVG oficial v03 (Brand Book 2.2 p. 12).
+ */
+export function resolveBrandIdentityPng(id: IdentityAssetId): string {
+  const fullPath = resolve(resolveBrandRepoRoot(), IDENTITY_PNG_FILES[id]);
+  if (!existsSync(fullPath)) {
+    throw new Error(`BRAND_ASSET_MISSING: falta maestro PNG RGBA v03 para ${id} (${fullPath})`);
+  }
+  return fullPath;
+}
+
+/**
+ * Envuelve texto preservando el 100% de acentos y signos en español (UTF-8).
+ * Rechaza desbordamientos en lugar de truncar silenciosamente o recortar a la derecha.
+ */
+export function wrapTextStrict(
+  rawText: string,
+  maxCharsPerLine: number,
+  maxLines: number,
+  fieldName: string,
+): string {
+  const clean = rawText.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) {
+    throw new Error(`RENDER_TEXT_EMPTY: campo "${fieldName}" no puede estar vacío`);
+  }
+
+  const words = clean.split(" ");
+  const lines: string[] = [];
+  let current = "";
+
+  for (const word of words) {
+    if (word.length > maxCharsPerLine) {
+      throw new Error(
+        `RENDER_TEXT_OVERFLOW: palabra "${word}" excede ancho máximo (${maxCharsPerLine} chars) en "${fieldName}"`,
+      );
+    }
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxCharsPerLine) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+
+  if (lines.length > maxLines) {
+    throw new Error(
+      `RENDER_TEXT_OVERFLOW: campo "${fieldName}" requiere ${lines.length} líneas (máximo permitido: ${maxLines} líneas de ${maxCharsPerLine} caracteres)`,
+    );
+  }
+
+  return lines.join("\n");
+}
+
+/**
+ * Escribe texto UTF-8 en un archivo temporal para drawtext=textfile=... preservando acentos,
+ * signos de puntuación (dos puntos, comillas, signos de interrogación) y saltos de línea.
+ */
+export function writeUtf8TextFile(dir: string, filename: string, content: string): string {
+  const fullPath = resolve(dir, filename);
+  writeFileSync(fullPath, content, "utf8");
+  return escapeFfmpegFilterPath(fullPath);
 }

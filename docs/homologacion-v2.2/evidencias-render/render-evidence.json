@@ -1,11 +1,46 @@
 {
-  "generatedAt": "2026-12-30T11:39:41.427Z",
+  "generatedAt": "2026-12-30T12:12:03.228Z",
   "brandVersion": "2.2 Master Edition",
   "assetsVersion": "v03",
-  "note": "Pruebas técnicas en entorno aislado. Sin publicación real. D07 sigue pendiente.",
+  "note": "Pruebas técnicas en entorno aislado (flujo real episode-producer.ts + episode-renderer.ts). Sin publicación real. D07 sigue pendiente.",
   "renders": [
     {
+      "id": "P01-producer-720p-estandar",
+      "engine": "episode-producer.ts",
+      "profile": "720p",
+      "editorialMode": "estandar",
+      "templateId": "BB-07",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "videoCodec": "h264",
+      "pixelFormat": "yuv420p",
+      "audioCodec": "pcm_s16le",
+      "audioSampleRate": 48000,
+      "mp4Sha256": "e3236703259fe4cfa3164a96b259e451df8bdbbe460aac3cf311504adc57a13a",
+      "frameFile": "P01-producer-720p-estandar.png",
+      "frameSha256": "bcbe6847f37ed42f45fd4ba9874afc5bafce61587071cb43ebd29c4e0bfa70b2"
+    },
+    {
+      "id": "P02-producer-720p-sobrio",
+      "engine": "episode-producer.ts",
+      "profile": "720p",
+      "editorialMode": "sobrio",
+      "templateId": "BB-08",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "videoCodec": "h264",
+      "pixelFormat": "yuv420p",
+      "audioCodec": "pcm_s16le",
+      "audioSampleRate": 48000,
+      "mp4Sha256": "e6a53d0ab3eb1790461d90c9dde5dec3ad5259fc34d37dcbb6270c5c8459b077",
+      "frameFile": "P02-producer-720p-sobrio.png",
+      "frameSha256": "bad0a962ac8da567912efc8b77d5e45e21ea0a1ada4ffb4f1e0a9b7666d47aa9"
+    },
+    {
       "id": "R01-720p-estandar",
+      "engine": "episode-renderer.ts",
       "profile": "720p",
       "editorialMode": "estandar",
       "templateId": "BB-07",
@@ -16,12 +51,13 @@
       "pixelFormat": "yuv420p",
       "audioCodec": "aac",
       "audioSampleRate": 48000,
-      "mp4Sha256": "83bce3025394d6ba4fc947ec3c45d9c6bcabf5b482f8954ef9e8db44a7eb84d7",
+      "mp4Sha256": "c938eec9e719f4b6556a20209196240145f3a134b9a19d31cd4acd838ecbeec3",
       "frameFile": "R01-720p-estandar.png",
-      "frameSha256": "f67aef72b9103bcf064157ce4188b47e6b174be68216a7e65c8173af3a7a79d4"
+      "frameSha256": "27c99fef8a82ba45c5ecb2a87216f4c6fa5cf5221e100e73e1b07cf321f0fe4f"
     },
     {
       "id": "R02-720p-sobrio",
+      "engine": "episode-renderer.ts",
       "profile": "720p",
       "editorialMode": "sobrio",
       "templateId": "BB-08",
@@ -32,12 +68,13 @@
       "pixelFormat": "yuv420p",
       "audioCodec": "aac",
       "audioSampleRate": 48000,
-      "mp4Sha256": "eace0ebc5e8341dfbbfd829ac00d2b7389c270fb826e8b79c170d6c7cf573925",
+      "mp4Sha256": "94f7a72427743ecdf0d40663f4022986961267f7ab36bac5d13fc3db1eea9906",
       "frameFile": "R02-720p-sobrio.png",
-      "frameSha256": "1d7375c9d69a37554205b4d4c41f1861347e4cb22a9f25538f0338686753e94f"
+      "frameSha256": "3a836e7aa030fcb6d71c0a10a9c8a62097bccae9666da94974c31c4464bad80e"
     },
     {
       "id": "R03-1080p-estandar",
+      "engine": "episode-renderer.ts",
       "profile": "1080p",
       "editorialMode": "estandar",
       "templateId": "BB-07",
@@ -48,12 +85,13 @@
       "pixelFormat": "yuv420p",
       "audioCodec": "aac",
       "audioSampleRate": 48000,
-      "mp4Sha256": "da8fbe45bc60aa62efd7080f64168480324f34f28d7dce123fa921529798925b",
+      "mp4Sha256": "fe2e78ca0018567a265116b0320dc0045d9478ffd5fb91c78485d35466609082",
       "frameFile": "R03-1080p-estandar.png",
-      "frameSha256": "67f7948423e54f66888ee1d6accdd003eebbefd7bc04fe23bffc94c3038e01ab"
+      "frameSha256": "ea542745d77bd2fd68e37812f849f48b8e42521c76c8580d6d3c9bbf94bb0808"
     },
     {
       "id": "R04-1080p-sobrio",
+      "engine": "episode-renderer.ts",
       "profile": "1080p",
       "editorialMode": "sobrio",
       "templateId": "BB-08",
@@ -64,12 +102,13 @@
       "pixelFormat": "yuv420p",
       "audioCodec": "aac",
       "audioSampleRate": 48000,
-      "mp4Sha256": "777d3ef543d59eab69b2f4c07cbee86dc58584fea02d6591ffe148630d6655d9",
+      "mp4Sha256": "dfbed09663632d952d5f839e55c33c0b82934c6a68c9d72a413969d8b058cf01",
       "frameFile": "R04-1080p-sobrio.png",
-      "frameSha256": "038b0b3ab1ae329113417143fd1d49b1a991f61e40a948ce632b468a93d282c6"
+      "frameSha256": "fde3afcbc1ca1561a083e17baa1db959d142d6f908654e89c1f098d193a0d640"
     },
     {
       "id": "R05-cuadrado-noticia-BB09",
+      "engine": "episode-renderer.ts",
       "profile": "square",
       "editorialMode": "estandar",
       "templateId": "BB-09",
@@ -80,12 +119,13 @@
       "pixelFormat": "yuv420p",
       "audioCodec": "aac",
       "audioSampleRate": 48000,
-      "mp4Sha256": "2b945c0c7d5a3262a23b6bc7b333a85877432c05161b6ec5335ed7cec76c7da0",
+      "mp4Sha256": "49389977eda5d36f1f74b36766d97edaaefbd5f52300076746801a2ede8bd549",
       "frameFile": "R05-cuadrado-noticia-BB09.png",
-      "frameSha256": "960b4fa3c82e64a1d3448c34d4cf696adb46d9adf750722bc27ae260c0debe07"
+      "frameSha256": "7154c94a39721b3ce6cc3c991317f114308e072380146edb5e58a1bb7c1803cc"
     },
     {
       "id": "R06-cuadrado-ultima-hora-BB10",
+      "engine": "episode-renderer.ts",
       "profile": "square",
       "editorialMode": "estandar",
       "templateId": "BB-10",
@@ -96,12 +136,13 @@
       "pixelFormat": "yuv420p",
       "audioCodec": "aac",
       "audioSampleRate": 48000,
-      "mp4Sha256": "ef24863afe20a8f5b5c0fdf564f0a7a2934721de86c0df562f130badc7ce81e2",
+      "mp4Sha256": "2dd7f0a265f2fe565bb6cbb8d31c6f109eb49a58eefbd7c83777cb3f111003a5",
       "frameFile": "R06-cuadrado-ultima-hora-BB10.png",
-      "frameSha256": "59c9527d1a37611623ca7829fc4dde5aaca451130db62ce9fac3ec76c5b98d77"
+      "frameSha256": "4b89dc1728b9103640db67bdb441ae6ee82b52345d43ca630a02703c80e4148c"
     },
     {
       "id": "R07-cuadrado-dato-verificado-BB11",
+      "engine": "episode-renderer.ts",
       "profile": "square",
       "editorialMode": "estandar",
       "templateId": "BB-11",
@@ -112,12 +153,13 @@
       "pixelFormat": "yuv420p",
       "audioCodec": "aac",
       "audioSampleRate": 48000,
-      "mp4Sha256": "4ccfa16e3e8fa1bccb4ace2267a33ee8023b0a8463d7a70760cc34a7fd7696e2",
+      "mp4Sha256": "dd8ae3a0ec82214241a6ed5eed18757368abe154221e283357de06173b51b4e0",
       "frameFile": "R07-cuadrado-dato-verificado-BB11.png",
-      "frameSha256": "d9deda0f1d808860f9c21dd2a2fd9b3f139b9796aa58c17f769cd9cdcf6591b3"
+      "frameSha256": "56fcd1cff6fca23ada60cb00f14a8a22fdbcb1f5b0e690d68cf93ec176a55113"
     },
     {
       "id": "R08-vertical-9x16-BB12",
+      "engine": "episode-renderer.ts",
       "profile": "vertical",
       "editorialMode": "estandar",
       "templateId": "BB-12",
@@ -128,9 +170,26 @@
       "pixelFormat": "yuv420p",
       "audioCodec": "aac",
       "audioSampleRate": 48000,
-      "mp4Sha256": "25a53a36a291a02f2f496858259ec64976e5ff92fbb7ede9ef90cb4c8802d1b5",
+      "mp4Sha256": "094cf652e870a79517bf21cd2a0f693fe66534f3de1d15533f84fb5e365f8524",
       "frameFile": "R08-vertical-9x16-BB12.png",
-      "frameSha256": "04af0b779eac07cfc28cc91d32fc5dcc961bb71661e0679a09061a5030a2df6a"
+      "frameSha256": "54036a98945dd2f15412b4f2af1987f13f86a14cb15ba59f3b81f49c65e361da"
+    },
+    {
+      "id": "R09-portada-youtube-BB13",
+      "engine": "episode-renderer.ts",
+      "profile": "youtube_banner",
+      "editorialMode": "estandar",
+      "templateId": "BB-13",
+      "width": 2560,
+      "height": 1440,
+      "fps": 30,
+      "videoCodec": "h264",
+      "pixelFormat": "yuv420p",
+      "audioCodec": "aac",
+      "audioSampleRate": 48000,
+      "mp4Sha256": "3fbf3dfb07c74276a4569d1b68714cc2fb8ee427a6885e8bb8d99136038e7ba7",
+      "frameFile": "R09-portada-youtube-BB13.png",
+      "frameSha256": "62a6795a2dffa506fd0844de5a6abdf5925ee31bc6cabe503bf6580b8f48fb34"
     }
   ]
 }

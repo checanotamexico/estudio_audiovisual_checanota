@@ -19,24 +19,24 @@ OMITIDAS en unitarias (npm run test:integration): [
 ]
 TEST PASSED: generador de audio por plan
 { generatedItems: 8, totalBytes: 32 }
-✔ src\audio\audio-generator.test.ts (1710.9934ms)
+✔ src\audio\audio-generator.test.ts (1984.9815ms)
 TEST PASSED: plan de audio creado
 { items: 8 }
-✔ src\audio\audio-plan.test.ts (1299.8097ms)
+✔ src\audio\audio-plan.test.ts (1073.5996ms)
 TEST PASSED: servicio de audio por personaje
 { character: 'anchor_01', audioBytes: 3, configuredVoice: true }
-✔ src\audio\character-audio.test.ts (1710.7888ms)
+✔ src\audio\character-audio.test.ts (1917.2952ms)
 TEST PASSED: voz no validada bloqueada
 VOICE_CATALOG_UNVALIDATED: anchor_01
-✔ src\audio\voices-validation.test.ts (949.6222ms)
+✔ src\audio\voices-validation.test.ts (1409.4508ms)
 TEST PASSED: stable voice keys
-✔ src\audio\voices.test.ts (1051.7078ms)
+✔ src\audio\voices.test.ts (1394.1761ms)
 TEST PASSED: F5 separacion simulacion/operacion, recibos, WhatsApp 06:45, Resend 20:00, ZIP y cron
-✔ src\distribution\distribution.test.ts (3073.8844ms)
+✔ src\distribution\distribution.test.ts (2686.7095ms)
 TEST PASSED: F2 ciclo editorial + OBS-01 (duración real), OBS-02 (fuentes/contradicción/agencia/404) y OBS-04 (recuperación 503) verificados
-✔ src\pipeline\editorial-cycle.test.ts (3384.8288ms)
+✔ src\pipeline\editorial-cycle.test.ts (3003.8563ms)
 TEST PASSED: evaluacion editorial, regionalizacion, luto y corte 04:30
-✔ src\pipeline\editorial.test.ts (2938.6284ms)
+✔ src\pipeline\editorial.test.ts (2307.363ms)
 TEST PASSED: noticia normalizada correctamente
 {
   sourceUrl: 'https://example.com/noticia-1',
@@ -46,15 +46,15 @@ TEST PASSED: noticia normalizada correctamente
   contentHash: '5ba6fab8d688ba5fbb1320cb2ba8ff30ec8176c13f501456473f5cffb58ce98f',
   metadata: { category: 'local' }
 }
-✔ src\pipeline\news.test.ts (783.7148ms)
+✔ src\pipeline\news.test.ts (1072.3551ms)
 TEST PASSED: adaptador de guion funcional
 { version: 'script-v1', segments: 5, durationSeconds: 900 }
-✔ src\pipeline\script-adapter.test.ts (957.5605ms)
+✔ src\pipeline\script-adapter.test.ts (1772.9311ms)
 TEST PASSED: guion válido
-✔ src\pipeline\script.test.ts (940.7039ms)
+✔ src\pipeline\script.test.ts (1728.4411ms)
 TEST PASSED: flujo noticia a guion funcional
 { news: 1, segments: 5, promptVersion: 'script-v1' }
-✔ src\pipeline\vertical.test.ts (2440.6757ms)
+✔ src\pipeline\vertical.test.ts (2802.1613ms)
 TEST PASSED: QA bloqueó el video inválido
 {
   passed: false,
@@ -66,7 +66,7 @@ TEST PASSED: QA bloqueó el video inválido
   ],
   durationSeconds: 1
 }
-✔ src\qa\episode-qa.test.ts (4089.4332ms)
+✔ src\qa\episode-qa.test.ts (4480.6883ms)
 TEST PASSED: inspector de medios funcional
 {
   durationSeconds: 1,
@@ -106,7 +106,7 @@ TEST PASSED: inspector de medios funcional
     }
   }
 }
-✔ src\qa\media-probe.test.ts (2504.8479ms)
+✔ src\qa\media-probe.test.ts (2621.918ms)
 TEST PASSED: silencio superior a 3 segundos bloqueado
 {
   passed: false,
@@ -119,26 +119,26 @@ TEST PASSED: silencio superior a 3 segundos bloqueado
     'safe_zone_verification_missing'
   ]
 }
-✔ src\qa\silence-probe.test.ts (6814.6796ms)
-TEST PASSED: QA visual Brand Book 2.2 (13 SVG v03, 5 TTF, contrastes, safe zones, 9 personajes, D03, modo sobrio)
-✔ src\qa\visual-qa.test.ts (6161.3326ms)
+✔ src\qa\silence-probe.test.ts (8871.9909ms)
+TEST PASSED: QA visual fail-closed Brand Book 2.2 (manifiesto vacío, geometría negativa, plantillas incompatibles, sin veredicto/fuente por defecto, D07 CAT-09, hash gate, D03)
+✔ src\qa\visual-qa.test.ts (10128.4047ms)
 TEST PASSED: F3 validacion de voces, zonas seguras, archivo corrupto, SRT y prefijos R2
-✔ src\render\episode-producer.test.ts (6448.7337ms)
+✔ src\render\episode-producer.test.ts (6360.2027ms)
 TEST PASSED: renderizador 720p con audio funcional
 { width: 1280, height: 720, fps: 30, audioCodec: 'aac' }
-✔ src\render\episode-renderer.test.ts (11014.699ms)
+✔ src\render\episode-renderer.test.ts (8689.7236ms)
 TEST PASSED: render sintético 720p correcto
 width=1280
 height=720
 r_frame_rate=30/1
 r_frame_rate=0/0
-✔ src\render\ffmpeg.test.ts (2343.4637ms)
+✔ src\render\ffmpeg.test.ts (2629.8645ms)
 TEST PASSED: manifiesto de render 720p
-✔ src\render\manifest.test.ts (837.7464ms)
-TEST PASSED: validación multiformato Brand Book 2.2 (720p, 1080p, cuadrado BB-09/10/11, vertical 9:16 BB-12, modos estándar y sobrio)
-✔ src\render\multiformat-v2-2.test.ts (42208.7784ms)
+✔ src\render\manifest.test.ts (873.1924ms)
+TEST PASSED: flujo real episode-producer (estándar/sobrio) + multiformato Brand Book 2.2 (720p, 1080p, BB-09/10/11, BB-12, BB-13 con acentos y marcas v03)
+✔ src\render\multiformat-v2-2.test.ts (36663.409ms)
 TEST PASSED: perfil de produccion 1920x1080 @ 30fps certificado
-✔ src\render\production-1080p.test.ts (15793.7773ms)
+✔ src\render\production-1080p.test.ts (13036.0883ms)
 ℹ tests 22
 ℹ suites 0
 ℹ pass 22
@@ -146,5 +146,5 @@ TEST PASSED: perfil de produccion 1920x1080 @ 30fps certificado
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 59854.1283
-Generated 8 render evidences in C:\estudio_audiovisual_checanota\docs\homologacion-v2.2\evidencias-render
+ℹ duration_ms 57449.6686
+Generated 11 render evidences in C:\estudio_audiovisual_checanota\docs\homologacion-v2.2\evidencias-render
