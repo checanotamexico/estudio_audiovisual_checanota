@@ -23,6 +23,7 @@ import {
   resolveBrandFontForFfmpeg,
   resolveBrandFontsDir,
   resolveBrandIdentityPng,
+  resolveBrandRepoRoot,
   wrapTextStrict,
   writeUtf8TextFile,
 } from "../brand/brand-v2-2.js";
@@ -78,10 +79,77 @@ export type ProductionFaultInjection =
   | { type: "corrupt_file" }
   | { type: "wrong_voice"; character?: CharacterKey; wrongVoiceId?: string };
 
+export const PRODUCER_RENDER_CONFIG = {
+  profile: "720p",
+  width: 1280,
+  height: 720,
+  fps: 30,
+  videoCodec: "libx264",
+  pixelFormat: "yuv420p",
+  audioCodec: "aac",
+  audioSampleRate: 48000,
+  brandVersion: "2.2",
+  assetsVersion: "v03",
+} as const;
+
+export type ProducerRenderConfig = {
+  profile: string;
+  width: number;
+  height: number;
+  fps: number;
+  videoCodec: string;
+  pixelFormat: string;
+  audioCodec: string;
+  audioSampleRate: number;
+  brandVersion: string;
+  assetsVersion: string;
+};
+
+export type SegmentDependencyManifest = {
+  scenario: {
+    path: string;
+    sha256: string;
+    version: string;
+    homologated: boolean;
+  };
+  characterLoop: {
+    characterKey: string;
+    path: string;
+    sha256: string;
+    version: string;
+    homologated: boolean;
+  };
+  audio: {
+    path: string;
+    sha256: string;
+  };
+  subtitles: {
+    path: string;
+    sha256: string;
+  };
+  script: {
+    scriptVersion: number;
+    segmentNumber: number;
+    title: string;
+    contentSha256: string;
+  };
+  graphicResources: {
+    isotipoBB01: { path: string; sha256: string };
+    logoHorizontalBB05: { path: string; sha256: string };
+    v03ManifestSha256: string;
+  };
+  editorialMode: "estandar" | "sobrio";
+  templateId: "BB-07" | "BB-08";
+  renderConfig: ProducerRenderConfig;
+  usedProvisionalAssets: boolean;
+};
+
 export type ProductionCheckpoint = {
   step: string;
   completedAt: string;
   files: Record<string, string>; // relative or absolute path -> sha256
+  dependenciesHash?: string;
+  dependencies?: Record<string, unknown>;
 };
 
 export type ProductionCheckpointState = {
@@ -95,6 +163,7 @@ export type ApprovedStudioAsset = {
   path: string;
   sha256: string;
   homologated: true;
+  version?: string;
 };
 
 export type ProduceEpisodeInput = {
@@ -315,8 +384,128 @@ async function saveCheckpoints(
   await writeFile(filePath, JSON.stringify(state, null, 2), "utf8");
 }
 
-async function isCheckpointValid(cp: ProductionCheckpoint | undefined): Promise<boolean> {
+function canonicalizeValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(canonicalizeValue);
+  }
+  if (value !== null && typeof value === "object") {
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      sorted[key] = canonicalizeValue((value as Record<string, unknown>)[key]);
+    }
+    return sorted;
+  }
+  return value;
+}
+
+export function computeDependencyHash(manifest: unknown): string {
+  const canonicalJson = JSON.stringify(canonicalizeValue(manifest));
+  return createHash("sha256").update(canonicalJson, "utf8").digest("hex");
+}
+
+export async function buildSegmentDependencyManifest(params: {
+  scenarioPath: string;
+  scenarioVersion: string;
+  scenarioHomologated: boolean;
+  characterKey: string;
+  characterLoopPath: string;
+  characterLoopVersion: string;
+  characterLoopHomologated: boolean;
+  audioPath: string;
+  srtPath: string;
+  scriptVersion: number;
+  segmentNumber: number;
+  segmentTitle: string;
+  segmentContent: unknown;
+  isotipoPath?: string;
+  logoHorizontalPath?: string;
+  v03ManifestPath?: string;
+  editorialMode: "estandar" | "sobrio";
+  renderConfig?: ProducerRenderConfig;
+}): Promise<{ manifest: SegmentDependencyManifest; dependenciesHash: string }> {
+  const isotipoPath = params.isotipoPath ?? resolveBrandIdentityPng("BB-01");
+  const logoHorizontalPath = params.logoHorizontalPath ?? resolveBrandIdentityPng("BB-05");
+  const v03ManifestPath =
+    params.v03ManifestPath ?? join(resolveBrandRepoRoot(), "05_Validacion", "manifest.json");
+
+  const [
+    scenarioSha,
+    loopSha,
+    audioSha,
+    srtSha,
+    isotipoSha,
+    logoSha,
+    v03ManifestSha,
+  ] = await Promise.all([
+    sha256File(params.scenarioPath),
+    sha256File(params.characterLoopPath),
+    sha256File(params.audioPath),
+    sha256File(params.srtPath),
+    sha256File(isotipoPath),
+    sha256File(logoHorizontalPath),
+    sha256File(v03ManifestPath),
+  ]);
+
+  const manifest: SegmentDependencyManifest = {
+    scenario: {
+      path: params.scenarioPath,
+      sha256: scenarioSha,
+      version: params.scenarioVersion,
+      homologated: params.scenarioHomologated,
+    },
+    characterLoop: {
+      characterKey: params.characterKey,
+      path: params.characterLoopPath,
+      sha256: loopSha,
+      version: params.characterLoopVersion,
+      homologated: params.characterLoopHomologated,
+    },
+    audio: {
+      path: params.audioPath,
+      sha256: audioSha,
+    },
+    subtitles: {
+      path: params.srtPath,
+      sha256: srtSha,
+    },
+    script: {
+      scriptVersion: params.scriptVersion,
+      segmentNumber: params.segmentNumber,
+      title: params.segmentTitle,
+      contentSha256: computeDependencyHash(params.segmentContent),
+    },
+    graphicResources: {
+      isotipoBB01: { path: isotipoPath, sha256: isotipoSha },
+      logoHorizontalBB05: { path: logoHorizontalPath, sha256: logoSha },
+      v03ManifestSha256: v03ManifestSha,
+    },
+    editorialMode: params.editorialMode,
+    templateId: params.editorialMode === "sobrio" ? "BB-08" : "BB-07",
+    renderConfig: params.renderConfig ?? { ...PRODUCER_RENDER_CONFIG },
+    usedProvisionalAssets: !params.scenarioHomologated || !params.characterLoopHomologated,
+  };
+
+  return {
+    manifest,
+    dependenciesHash: computeDependencyHash(manifest),
+  };
+}
+
+export async function isCheckpointValidForDependencies(
+  cp: ProductionCheckpoint | undefined,
+  expectedDependenciesHash: string,
+  options?: { requireHomologated?: boolean },
+): Promise<boolean> {
   if (!cp) return false;
+  if (!cp.dependenciesHash || cp.dependenciesHash !== expectedDependenciesHash) {
+    return false;
+  }
+  if (
+    options?.requireHomologated &&
+    cp.dependencies?.usedProvisionalAssets !== false
+  ) {
+    return false;
+  }
   const entries = Object.entries(cp.files);
   if (entries.length === 0) return false;
   for (const [filePath, expectedHash] of entries) {
@@ -908,10 +1097,28 @@ export async function produceEpisode720p(
     const audioDir = join(input.workDir, "audio");
     await mkdir(audioDir, { recursive: true });
     let totalAudioChars = 0;
+    const audioDependencies = {
+      scriptVersion: input.scriptVersion,
+      planHash: computeDependencyHash(
+        plan.map((item) => ({
+          character: item.character,
+          voiceId: item.voiceId,
+          text: item.text,
+        })),
+      ),
+      segmentsDuration: input.script.segments.map((s) => ({
+        number: s.number,
+        durationSeconds: s.durationSeconds,
+      })),
+    };
+    const audioDependenciesHash = computeDependencyHash(audioDependencies);
 
     if (
       fault.type !== "silence_4_1s" &&
-      (await isCheckpointValid(checkpoints.steps.audio_synthesis))
+      (await isCheckpointValidForDependencies(
+        checkpoints.steps.audio_synthesis,
+        audioDependenciesHash,
+      ))
     ) {
       reusedSteps.push("audio_synthesis");
     } else {
@@ -954,6 +1161,8 @@ export async function produceEpisode720p(
           step: "audio_synthesis",
           completedAt: new Date().toISOString(),
           files: audioFiles,
+          dependenciesHash: audioDependenciesHash,
+          dependencies: audioDependencies,
         };
         await saveCheckpoints(checkpointPath, checkpoints);
       }
@@ -974,10 +1183,44 @@ export async function produceEpisode720p(
       approvedStudioAssets: input.approvedStudioAssets,
     });
     const provisionalAssetPaths = [...resolvedAssets.provisionalAssetPaths];
+    const v03ManifestPath = join(resolveBrandRepoRoot(), "05_Validacion", "manifest.json");
+    const v03ManifestSha256 = await sha256File(v03ManifestPath);
+    const visualDependencies = {
+      scriptVersion: input.scriptVersion,
+      scriptContentSha256: computeDependencyHash(input.script),
+      v03ManifestSha256,
+      usedProvisionalAssets: resolvedAssets.usedProvisionalStage,
+      scenarios: SEGMENT_SCENARIOS.map((_, idx) => {
+        const segNum = idx + 1;
+        const approved = input.approvedStudioAssets?.scenarios?.[segNum];
+        return {
+          segNum,
+          path: resolvedAssets.scenarioPaths[segNum],
+          approvedSha256: approved?.sha256 ?? null,
+          version: approved?.version ?? "provisional",
+          homologated: !provisionalAssetPaths.includes(resolvedAssets.scenarioPaths[segNum]),
+        };
+      }),
+      characterLoops: CHARACTER_KEYS.map((charKey) => {
+        const approved = input.approvedStudioAssets?.characterLoops?.[charKey];
+        return {
+          charKey,
+          path: resolvedAssets.characterLoopPaths[charKey],
+          approvedSha256: approved?.sha256 ?? null,
+          version: approved?.version ?? "provisional",
+          homologated: !provisionalAssetPaths.includes(resolvedAssets.characterLoopPaths[charKey]),
+        };
+      }),
+    };
+    const visualDependenciesHash = computeDependencyHash(visualDependencies);
 
     if (
       resolvedAssets.tamperedApprovedAssets.length === 0 &&
-      (await isCheckpointValid(checkpoints.steps.visual_assets))
+      (await isCheckpointValidForDependencies(
+        checkpoints.steps.visual_assets,
+        visualDependenciesHash,
+        { requireHomologated: !resolvedAssets.usedProvisionalStage },
+      ))
     ) {
       reusedSteps.push("visual_assets");
       checkedAssetPaths.push(...Object.keys(checkpoints.steps.visual_assets.files));
@@ -1034,41 +1277,77 @@ export async function produceEpisode720p(
         step: "visual_assets",
         completedAt: new Date().toISOString(),
         files: assetFiles,
+        dependenciesHash: visualDependenciesHash,
+        dependencies: visualDependencies,
       };
       await saveCheckpoints(checkpointPath, checkpoints);
     }
 
     // =========================================================================
     // STEP 4: Render 5 segments (1280x720, 30 FPS constant, H.264 yuv420p, AAC 48kHz)
+    // Cada segmento valida su propio manifiesto de dependencias SHA-256 antes de reutilizar.
     // =========================================================================
     const segmentsDir = join(input.workDir, "segments");
     await mkdir(segmentsDir, { recursive: true });
     const segmentPaths: string[] = [];
+    const segFiles: Record<string, string> = {};
+    const segmentDepHashes: Record<string, string> = {};
+    let anySegmentRerendered = false;
 
-    if (
-      fault.type !== "silence_4_1s" &&
-      (await isCheckpointValid(checkpoints.steps.segment_renders))
-    ) {
-      reusedSteps.push("segment_renders");
-      for (const segment of input.script.segments) {
-        const segPath = join(segmentsDir, `seg-0${segment.number}.mp4`);
-        segmentPaths.push(segPath);
-        storageKeys.intermedios.push(
-          `intermedios/${input.episodeDate}/v${input.scriptVersion}/segments/seg-0${segment.number}.mp4`,
-        );
-      }
-    } else {
-      executedSteps.push("segment_renders");
-      const segFiles: Record<string, string> = {};
+    for (const segment of input.script.segments) {
+      const primaryChar = (segment.primaryCharacter ?? segment.characters[0]) as CharacterKey;
+      const scenarioPath = resolvedAssets.scenarioPaths[segment.number];
+      const loopPath = resolvedAssets.characterLoopPaths[primaryChar];
+      const segAudioPath = join(audioDir, `seg-0${segment.number}.m4a`);
+      const segSrtPath = join(assetsDir, `seg-0${segment.number}.srt`);
+      const segOutPath = join(segmentsDir, `seg-0${segment.number}.mp4`);
+      const segStepKey = `segment_render_0${segment.number}`;
+      const isTragic = Boolean(segment.isTragic || segment.tone === "sobrio");
+      const scenarioApproved = input.approvedStudioAssets?.scenarios?.[segment.number];
+      const loopApproved = input.approvedStudioAssets?.characterLoops?.[primaryChar];
+      const scenarioHomologated = !provisionalAssetPaths.includes(scenarioPath);
+      const loopHomologated = !provisionalAssetPaths.includes(loopPath);
 
-      for (const segment of input.script.segments) {
-        const primaryChar = (segment.primaryCharacter ?? segment.characters[0]) as CharacterKey;
-        const scenarioPath = resolvedAssets.scenarioPaths[segment.number];
-        const loopPath = resolvedAssets.characterLoopPaths[primaryChar];
-        const segAudioPath = join(audioDir, `seg-0${segment.number}.m4a`);
-        const segSrtPath = join(assetsDir, `seg-0${segment.number}.srt`);
-        const segOutPath = join(segmentsDir, `seg-0${segment.number}.mp4`);
+      const { manifest: segDepManifest, dependenciesHash: segDepHash } =
+        await buildSegmentDependencyManifest({
+          scenarioPath,
+          scenarioVersion: scenarioApproved?.version ?? (scenarioHomologated ? "homologated" : "provisional"),
+          scenarioHomologated,
+          characterKey: primaryChar,
+          characterLoopPath: loopPath,
+          characterLoopVersion: loopApproved?.version ?? (loopHomologated ? "homologated" : "provisional"),
+          characterLoopHomologated: loopHomologated,
+          audioPath: segAudioPath,
+          srtPath: segSrtPath,
+          scriptVersion: input.scriptVersion,
+          segmentNumber: segment.number,
+          segmentTitle: segment.title,
+          segmentContent: segment,
+          editorialMode: isTragic ? "sobrio" : "estandar",
+          renderConfig: { ...PRODUCER_RENDER_CONFIG },
+        });
+      segmentDepHashes[segStepKey] = segDepHash;
 
+      const canReuseSegment =
+        fault.type !== "silence_4_1s" &&
+        resolvedAssets.tamperedApprovedAssets.length === 0 &&
+        (await isCheckpointValidForDependencies(
+          checkpoints.steps[segStepKey],
+          segDepHash,
+          { requireHomologated: !segDepManifest.usedProvisionalAssets },
+        ));
+
+      const r2Key = `intermedios/${input.episodeDate}/v${input.scriptVersion}/segments/seg-0${segment.number}.mp4`;
+
+      if (canReuseSegment) {
+        reusedSteps.push(segStepKey);
+        const segHash = checkpoints.steps[segStepKey].files[segOutPath];
+        segFiles[segOutPath] = segHash;
+        segmentPaths.push(segOutPath);
+        storageKeys.intermedios.push(r2Key);
+      } else {
+        anySegmentRerendered = true;
+        executedSteps.push(segStepKey);
         const plecaInfo = CHARACTER_PLECA_DISPLAY[primaryChar];
         await render720pSegment({
           scenarioPath,
@@ -1082,7 +1361,7 @@ export async function produceEpisode720p(
           characterLabel: plecaInfo?.name ?? CHARACTER_DISPLAY[primaryChar] ?? primaryChar,
           characterRole: plecaInfo?.role,
           primaryCharacterKey: primaryChar,
-          isTragic: Boolean(segment.isTragic || segment.tone === "sobrio"),
+          isTragic,
           fontFile,
         });
 
@@ -1090,7 +1369,6 @@ export async function produceEpisode720p(
         segFiles[segOutPath] = segHash;
         segmentPaths.push(segOutPath);
 
-        const r2Key = `intermedios/${input.episodeDate}/v${input.scriptVersion}/segments/seg-0${segment.number}.mp4`;
         await input.store.putFile(r2Key, segOutPath, "video/mp4");
         storageKeys.intermedios.push(r2Key);
 
@@ -1106,20 +1384,43 @@ export async function produceEpisode720p(
               segmentNumber: segment.number,
               scriptVersion: input.scriptVersion,
               renderJobId,
+              dependenciesHash: segDepHash,
+              usedProvisionalAssets: segDepManifest.usedProvisionalAssets,
             },
           },
           { onConflict: "episode_id,storage_key" },
         );
-      }
 
+        if (fault.type !== "silence_4_1s") {
+          checkpoints.steps[segStepKey] = {
+            step: segStepKey,
+            completedAt: new Date().toISOString(),
+            files: { [segOutPath]: segHash },
+            dependenciesHash: segDepHash,
+            dependencies: segDepManifest as unknown as Record<string, unknown>,
+          };
+          await saveCheckpoints(checkpointPath, checkpoints);
+        }
+      }
+    }
+
+    if (anySegmentRerendered) {
+      executedSteps.push("segment_renders");
       if (fault.type !== "silence_4_1s") {
         checkpoints.steps.segment_renders = {
           step: "segment_renders",
           completedAt: new Date().toISOString(),
           files: segFiles,
+          dependenciesHash: computeDependencyHash(segmentDepHashes),
+          dependencies: {
+            segments: segmentDepHashes,
+            usedProvisionalAssets: resolvedAssets.usedProvisionalStage,
+          },
         };
         await saveCheckpoints(checkpointPath, checkpoints);
       }
+    } else {
+      reusedSteps.push("segment_renders");
     }
 
     // =========================================================================
@@ -1512,10 +1813,20 @@ export async function produceEpisode720p(
       },
     });
 
+    const masterAssemblyDeps = {
+      scriptVersion: input.scriptVersion,
+      segmentFiles: segFiles,
+      segmentDependencies: segmentDepHashes,
+      episodeSrtSha256: await sha256File(srtPath),
+      usedProvisionalAssets: usedProvisionalStage,
+      isRehearsalOnly,
+    };
     checkpoints.steps.master_assembly = {
       step: "master_assembly",
       completedAt: finishedAt,
       files: { [masterPath]: localSha256 },
+      dependenciesHash: computeDependencyHash(masterAssemblyDeps),
+      dependencies: masterAssemblyDeps,
     };
     await saveCheckpoints(checkpointPath, checkpoints);
 

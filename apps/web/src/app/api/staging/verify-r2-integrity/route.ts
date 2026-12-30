@@ -1,12 +1,7 @@
-import { createHash } from "node:crypto";
-import {
-  DeleteObjectCommand,
-  HeadObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
+import { S3Client } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { verifyMaster } from "@/lib/master";
+import { runR2StagingIntegrityCheck } from "@/lib/r2-staging-integrity";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 
 /**
@@ -17,9 +12,10 @@ import { createSupabaseServerClient } from "@/lib/supabase-server";
  *  - Requiere sesión autenticada de administrador activo (401/403).
  *  - Solo opera en VERCEL_ENV === "preview" y R2_BUCKET_NAME === "michinoticiero-staging".
  *  - Nunca devuelve credenciales ni secretos.
- *  - Elimina el objeto temporal y verifica su ausencia con HeadObject (404).
+ *  - Confirma borrado ÚNICAMENTE mediante HTTP 404 de HeadObjectCommand
+ *    (errores 403, 500, timeouts o red devuelven deletedConfirmed=false y HTTP 500).
  */
-export async function POST() {
+async function handleVerifyR2Integrity() {
   const supabaseServer = await createSupabaseServerClient();
   const {
     data: { user },
@@ -59,72 +55,22 @@ export async function POST() {
     credentials: { accessKeyId, secretAccessKey },
   });
 
-  const objectKey = `finales/verificacion/d01-verify-master-${Date.now()}.bin`;
-  const payloadV1 = Buffer.from("michinoticiero-staging-master-v1-integro", "utf8");
-  const payloadV2 = Buffer.from("michinoticiero-staging-master-v2-integro", "utf8"); // 1 byte modificado
-  const shaV1 = createHash("sha256").update(payloadV1).digest("hex");
-  const shaV2 = createHash("sha256").update(payloadV2).digest("hex");
-
-  let verifiedV1BeforeTamper = false;
-  let rejectedV1After1ByteTamper = false;
-  let verifiedV2AfterTamper = false;
-  let deletedConfirmed = false;
-
   try {
-    await s3.send(
-      new PutObjectCommand({
-        Bucket: bucket,
-        Key: objectKey,
-        Body: payloadV1,
-        ContentType: "application/octet-stream",
-      }),
-    );
-    verifiedV1BeforeTamper = await verifyMaster(objectKey, shaV1);
-
-    // Modificación efectiva de 1 byte en R2 de staging sobre la misma clave
-    await s3.send(
-      new PutObjectCommand({
-        Bucket: bucket,
-        Key: objectKey,
-        Body: payloadV2,
-        ContentType: "application/octet-stream",
-      }),
-    );
-    const v1AfterTamper = await verifyMaster(objectKey, shaV1);
-    rejectedV1After1ByteTamper = v1AfterTamper === false;
-    verifiedV2AfterTamper = await verifyMaster(objectKey, shaV2);
+    const result = await runR2StagingIntegrityCheck({
+      s3,
+      bucket,
+      verifyMasterFn: verifyMaster,
+    });
+    return NextResponse.json(result, { status: result.passed ? 200 : 500 });
   } finally {
-    await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: objectKey }));
-    try {
-      await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: objectKey }));
-      deletedConfirmed = false;
-    } catch {
-      deletedConfirmed = true;
-    }
     s3.destroy();
   }
+}
 
-  const passed =
-    verifiedV1BeforeTamper &&
-    rejectedV1After1ByteTamper &&
-    verifiedV2AfterTamper &&
-    deletedConfirmed;
+export async function POST() {
+  return handleVerifyR2Integrity();
+}
 
-  return NextResponse.json(
-    {
-      ok: passed,
-      passed,
-      verifiedAt: new Date().toISOString(),
-      mechanism: "apps/web/src/lib/master.ts#verifyMaster",
-      bucket,
-      objectKey,
-      sha256OriginalV1: shaV1,
-      sha256AlteredV2: shaV2,
-      verifiedV1BeforeTamper,
-      rejectedV1After1ByteTamper,
-      verifiedV2AfterTamper,
-      deletedConfirmed,
-    },
-    { status: passed ? 200 : 500 },
-  );
+export async function GET() {
+  return handleVerifyR2Integrity();
 }

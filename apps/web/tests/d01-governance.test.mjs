@@ -126,15 +126,21 @@ test("Vercel Preview guard en next.config.ts sigue intacto contra Supabase/R2 de
   assert.ok(nextCfg.includes("Preview requiere Supabase y R2 de staging separados"));
 });
 
-test("Endpoint /api/staging/verify-r2-integrity usa verifyMaster, exige admin+staging y verifica borrado", () => {
+test("Endpoint /api/staging/verify-r2-integrity usa verifyMaster, exige admin+staging y verifica borrado 404 estricto", () => {
   const routeSrc = readFileSync(
     resolve(webRoot, "src/app/api/staging/verify-r2-integrity/route.ts"),
+    "utf8",
+  );
+  const helperSrc = readFileSync(
+    resolve(webRoot, "src/lib/r2-staging-integrity.ts"),
     "utf8",
   );
   assert.ok(routeSrc.includes('import { verifyMaster } from "@/lib/master"'));
   assert.ok(routeSrc.includes('bucket !== "michinoticiero-staging"'));
   assert.ok(routeSrc.includes("STAGING_ONLY_GUARD"));
-  assert.ok(routeSrc.includes("DeleteObjectCommand"));
-  assert.ok(routeSrc.includes("HeadObjectCommand"));
-  assert.ok(routeSrc.includes("rejectedV1After1ByteTamper"));
+  assert.ok(routeSrc.includes("runR2StagingIntegrityCheck"));
+  assert.ok(helperSrc.includes("DeleteObjectCommand"));
+  assert.ok(helperSrc.includes("HeadObjectCommand"));
+  assert.ok(helperSrc.includes("status === 404"));
+  assert.ok(helperSrc.includes("rejectedV1After1ByteTamper"));
 });
