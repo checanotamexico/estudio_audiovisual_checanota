@@ -1,0 +1,15 @@
+{
+  "deploymentId": "dpl_3Kw5UD9XLasDVKVWotniXsseZ2Ka",
+  "projectId": "prj_AHbCB4Blb9J7X9wkvkKNHuIGmyIx",
+  "projectName": "checanota-staging",
+  "target": null,
+  "environment": "preview",
+  "readyState": "READY",
+  "url": "https://checanota-staging-3hk25mhqm-michis2.vercel.app",
+  "branchAlias": "https://checanota-staging-git-feat-homologacion-identidad-v22-michis2.vercel.app",
+  "githubCommitRef": "feat/homologacion-identidad-v2.2",
+  "githubCommitSha": "7cf2ed52bca8ec67cb6b9e3d93337529fad2fd77",
+  "ssoProtectionEnabled": true,
+  "productionIsolationPreserved": true,
+  "verifiedAt": "2026-12-30T12:37:27Z"
+}
