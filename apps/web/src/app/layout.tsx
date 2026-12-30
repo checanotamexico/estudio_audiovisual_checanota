@@ -8,6 +8,11 @@ import {
   formatOperationalDateLongCST,
   type AdminUserProfile,
 } from "@/lib/supabase/panel";
+import {
+  DEFAULT_OPERATIONAL_SCHEDULE,
+  fetchOperationalSchedule,
+  type OperationalScheduleConfig,
+} from "@/lib/supabase/schedule";
 
 export const metadata: Metadata = {
   title: "MICHINOTICIERO by Checa Nota México · Estudio de Producción",
@@ -22,12 +27,20 @@ export default async function RootLayout({
 }>) {
   let userProfile: AdminUserProfile | null = null;
   let pendingApprovals = 0;
+  let initialSchedule: OperationalScheduleConfig = {
+    ...DEFAULT_OPERATIONAL_SCHEDULE,
+  };
 
   try {
     const supabase = await createSupabaseServerClient();
     userProfile = await fetchAuthenticatedProfile(supabase);
     if (userProfile) {
-      pendingApprovals = await fetchPendingApprovalsCount(supabase);
+      const [approvalsCount, loadedSchedule] = await Promise.all([
+        fetchPendingApprovalsCount(supabase),
+        fetchOperationalSchedule(supabase),
+      ]);
+      pendingApprovals = approvalsCount;
+      initialSchedule = loadedSchedule;
     }
   } catch {
     // Allow unauthenticated /login or build-time checks to render cleanly
@@ -42,6 +55,7 @@ export default async function RootLayout({
           initialUser={userProfile}
           initialPendingApprovals={pendingApprovals}
           initialDateLabel={initialDateLabel}
+          initialSchedule={initialSchedule}
         >
           {children}
         </StudioShell>

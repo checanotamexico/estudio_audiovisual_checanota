@@ -1,4 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  DEFAULT_OPERATIONAL_SCHEDULE,
+  fetchOperationalScheduleRecord,
+  type OperationalScheduleConfig,
+} from "@/lib/supabase/schedule";
+
+export type { OperationalScheduleConfig };
 
 export interface ProviderStatusItem {
   id: string;
@@ -8,16 +15,6 @@ export interface ProviderStatusItem {
   maskedValue: string;
   monthSpendUsd: number;
   callsCount: number;
-}
-
-export interface OperationalScheduleConfig {
-  researchTime: string;
-  editorialCutoffTime: string;
-  renderStartTime: string;
-  readyDeadlineTime: string;
-  criticalAlertTime: string;
-  publishTime: string;
-  dailySummaryTime: string;
 }
 
 export interface NotificationsConfig {
@@ -71,15 +68,7 @@ export const DEFAULT_STUDIO_SETTINGS: StudioSystemSettings = {
   dailyBudgetUsd: Number(process.env.NEXT_PUBLIC_EPISODE_BUDGET_USD || "15"),
   overBudgetAlertPercent: 85,
   maxRetriesPerCapsule: 3,
-  schedule: {
-    researchTime: "03:00",
-    editorialCutoffTime: "04:30",
-    renderStartTime: "05:00",
-    readyDeadlineTime: "06:30",
-    criticalAlertTime: "06:45",
-    publishTime: "08:00",
-    dailySummaryTime: "20:00",
-  },
+  schedule: { ...DEFAULT_OPERATIONAL_SCHEDULE },
   notifications: {
     whatsappRecipients: "",
     emailRecipients: "",
@@ -111,34 +100,41 @@ export async function fetchConfiguracionSnapshot(
 ): Promise<ConfiguracionSnapshot> {
   const fetchedAt = new Date().toISOString();
 
-  const [authRes, adminsRes, ledgerRes, configAuditRes, recentAuditRes] =
-    await Promise.all([
-      supabase.auth.getUser(),
-      supabase
-        .from("profiles")
-        .select("id, email, full_name, role, is_active, created_at, updated_at")
-        .eq("role", "admin")
-        .order("created_at", { ascending: true }),
-      supabase
-        .from("cost_ledger")
-        .select("provider, estimated_cost, created_at")
-        .order("created_at", { ascending: false })
-        .limit(500),
-      supabase
-        .from("audit_logs")
-        .select("actor_id, metadata, created_at")
-        .eq("entity_type", "system_config")
-        .eq("entity_id", "studio_settings")
-        .eq("action", "update_system_config")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from("audit_logs")
-        .select("id, actor_id, action, entity_type, entity_id, created_at")
-        .order("created_at", { ascending: false })
-        .limit(25),
-    ]);
+  const [
+    authRes,
+    adminsRes,
+    ledgerRes,
+    configAuditRes,
+    recentAuditRes,
+    scheduleRecord,
+  ] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase
+      .from("profiles")
+      .select("id, email, full_name, role, is_active, created_at, updated_at")
+      .eq("role", "admin")
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("cost_ledger")
+      .select("provider, estimated_cost, created_at")
+      .order("created_at", { ascending: false })
+      .limit(500),
+    supabase
+      .from("audit_logs")
+      .select("actor_id, metadata, created_at")
+      .eq("entity_type", "system_config")
+      .eq("entity_id", "studio_settings")
+      .eq("action", "update_system_config")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("audit_logs")
+      .select("id, actor_id, action, entity_type, entity_id, created_at")
+      .order("created_at", { ascending: false })
+      .limit(25),
+    fetchOperationalScheduleRecord(supabase),
+  ]);
 
   const admins: AdminProfileRecord[] = (adminsRes.data ?? []).map((p) => ({
     id: p.id,
@@ -155,13 +151,34 @@ export async function fetchConfiguracionSnapshot(
     nameMap.set(a.id, a.fullName);
   }
 
-  // Merge latest persisted settings from audit_logs with defaults
+  // Merge latest persisted settings: operational_schedule is authoritative for schedule
   const savedMeta = (configAuditRes.data?.metadata ?? {}) as Record<
     string,
     unknown
   >;
   const savedSched = (savedMeta.schedule ?? {}) as Partial<OperationalScheduleConfig>;
   const savedNotif = (savedMeta.notifications ?? {}) as Partial<NotificationsConfig>;
+
+  const effectiveSchedule: OperationalScheduleConfig =
+    scheduleRecord.source === "database"
+      ? scheduleRecord.schedule
+      : {
+          ...DEFAULT_OPERATIONAL_SCHEDULE,
+          ...savedSched,
+        };
+
+  const auditUpdatedAt = configAuditRes.data?.created_at ?? null;
+  const scheduleUpdatedAt = scheduleRecord.updatedAt;
+  const useScheduleMeta =
+    Boolean(scheduleUpdatedAt) &&
+    (!auditUpdatedAt ||
+      new Date(scheduleUpdatedAt!).getTime() >=
+        new Date(auditUpdatedAt).getTime());
+
+  const latestUpdatedAt = useScheduleMeta ? scheduleUpdatedAt : auditUpdatedAt;
+  const latestActorId = useScheduleMeta
+    ? scheduleRecord.updatedBy
+    : (configAuditRes.data?.actor_id ?? null);
 
   const settings: StudioSystemSettings = {
     dailyBudgetUsd:
@@ -176,17 +193,14 @@ export async function fetchConfiguracionSnapshot(
       typeof savedMeta.maxRetriesPerCapsule === "number"
         ? savedMeta.maxRetriesPerCapsule
         : DEFAULT_STUDIO_SETTINGS.maxRetriesPerCapsule,
-    schedule: {
-      ...DEFAULT_STUDIO_SETTINGS.schedule,
-      ...savedSched,
-    },
+    schedule: effectiveSchedule,
     notifications: {
       ...DEFAULT_STUDIO_SETTINGS.notifications,
       ...savedNotif,
     },
-    updatedAt: configAuditRes.data?.created_at ?? null,
-    updatedByName: configAuditRes.data?.actor_id
-      ? (nameMap.get(configAuditRes.data.actor_id) ?? "Administrador")
+    updatedAt: latestUpdatedAt,
+    updatedByName: latestActorId
+      ? (nameMap.get(latestActorId) ?? "Administrador")
       : null,
   };
 
@@ -294,14 +308,26 @@ export type ConfiguracionMutationPayload =
       settings: Omit<StudioSystemSettings, "updatedAt" | "updatedByName">;
     }
   | {
+      action: "save_schedule";
+      schedule: OperationalScheduleConfig;
+    }
+  | {
       action: "toggle_admin_active";
       adminId: string;
       isActive: boolean;
     };
 
+export interface ConfiguracionMutationResponse {
+  ok: boolean;
+  message: string;
+  schedule?: OperationalScheduleConfig;
+  updatedAt?: string | null;
+  updatedByName?: string | null;
+}
+
 export async function mutateConfiguracion(
   payload: ConfiguracionMutationPayload,
-): Promise<{ ok: boolean; message: string }> {
+): Promise<ConfiguracionMutationResponse> {
   const response = await fetch("/api/configuracion", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -311,6 +337,9 @@ export async function mutateConfiguracion(
   const body = (await response.json().catch(() => ({}))) as {
     message?: string;
     error?: string;
+    schedule?: OperationalScheduleConfig;
+    updatedAt?: string | null;
+    updatedByName?: string | null;
   };
 
   if (!response.ok) {
@@ -322,5 +351,8 @@ export async function mutateConfiguracion(
   return {
     ok: true,
     message: body.message || "Configuración guardada en Supabase.",
+    schedule: body.schedule,
+    updatedAt: body.updatedAt,
+    updatedByName: body.updatedByName,
   };
 }

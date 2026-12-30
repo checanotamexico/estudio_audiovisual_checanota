@@ -1,4 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  DEFAULT_OPERATIONAL_SCHEDULE,
+  fetchOperationalSchedule,
+  formatTime12hCST,
+  timeToMinutes,
+  type OperationalScheduleConfig,
+} from "@/lib/supabase/schedule";
 
 export const OPERATIONAL_TIMEZONE = "America/Mexico_City";
 export const DEFAULT_EPISODE_BUDGET_USD = Number(
@@ -183,6 +190,7 @@ export interface OperationalTimelineRow {
 export interface PanelSnapshot {
   operationalDate: string;
   fetchedAt: string;
+  schedule: OperationalScheduleConfig;
   episode: EpisodeRow | null;
   activeVersion: EpisodeVersionInfo | null;
   capsules: CapsuleRow[];
@@ -408,8 +416,10 @@ export function buildPriorityAlerts(
   const minutesCST = getCurrentMinutesCST(now);
   const isToday = snapshot.operationalDate === getOperationalDateCST(now);
   const ep = snapshot.episode;
+  const sched = snapshot.schedule ?? DEFAULT_OPERATIONAL_SCHEDULE;
+  const criticalMinutes = timeToMinutes(sched.criticalAlertTime);
 
-  // 1. Crítica: >= 06:45 AM CST y el episodio no está listo (ensamblado con QA aprobado)
+  // 1. Crítica: >= alerta_critica_retraso CST y el episodio no está listo (ensamblado con QA aprobado)
   const episodeReadyForSign =
     Boolean(ep) &&
     snapshot.productionState === "Ensamblado" &&
@@ -417,17 +427,22 @@ export function buildPriorityAlerts(
     snapshot.qaBlockedCount === 0 &&
     Boolean(snapshot.activeVersion?.versionHash);
 
-  if (isToday && minutesCST >= 6 * 60 + 45 && !episodeReadyForSign && snapshot.publicationState !== "Publicado") {
+  if (
+    isToday &&
+    minutesCST >= criticalMinutes &&
+    !episodeReadyForSign &&
+    snapshot.publicationState !== "Publicado"
+  ) {
     alerts.push({
       id: "critical-0645",
       level: "Crítica",
-      title: "Episodio del día no listo tras las 06:45 AM CST",
+      title: `Episodio del día no listo tras las ${formatTime12hCST(sched.criticalAlertTime)} CST`,
       detail: ep
-        ? `Estado actual de producción: ${snapshot.productionState}. Se requiere intervención inmediata antes del corte de las 08:00 AM.`
+        ? `Estado actual de producción: ${snapshot.productionState}. Se requiere intervención inmediata antes del corte de las ${formatTime12hCST(sched.publishTime)}.`
         : "No se ha registrado inicio de episodio para la fecha operativa actual. Verifica el worker nocturno.",
       href: "/estudio",
       ctaLabel: "Ir al Estudio",
-      timestampLabel: "Umbral 06:45 CST",
+      timestampLabel: `Umbral ${sched.criticalAlertTime} CST`,
     });
   }
 
@@ -456,24 +471,24 @@ export function buildPriorityAlerts(
     });
   }
 
-  // 3. Acción requerida: Avance automático a las 04:30 sin selección humana
+  // 3. Acción requerida: Avance automático en corte editorial sin selección humana
   if (ep && ep.editorial_selection_mode === "auto_absence") {
     alerts.push({
       id: "action-auto-0430",
       level: "Acción requerida",
-      title: "Selección editorial avanzada en automático (04:30 CST)",
+      title: `Selección editorial avanzada en automático (${sched.editorialCutoffTime} CST)`,
       detail:
         ep.editorial_hold_reason ||
-        "No se registró selección humana antes del corte de las 04:30 AM. El episodio permanece retenido hasta revisión y liberación explícita.",
+        `No se registró selección humana antes del corte de las ${formatTime12hCST(sched.editorialCutoffTime)}. El episodio permanece retenido hasta revisión y liberación explícita.`,
       href: "/aprobacion",
       ctaLabel: "Revisar retención",
       timestampLabel: formatTimeCST(ep.editorial_cutoff_at)
         ? `${formatTimeCST(ep.editorial_cutoff_at)} CST`
-        : "04:30 CST",
+        : `${sched.editorialCutoffTime} CST`,
     });
   }
 
-  // 4. Acción requerida: Episodio listo pero falta firma final antes de las 08:00 AM
+  // 4. Acción requerida: Episodio listo pero falta firma final antes de publicación programada
   if (
     ep &&
     episodeReadyForSign &&
@@ -483,12 +498,12 @@ export function buildPriorityAlerts(
     alerts.push({
       id: "action-missing-signature",
       level: "Acción requerida",
-      title: "Falta firma criptográfica SHA-256 antes de las 08:00 AM CST",
+      title: `Falta firma criptográfica SHA-256 antes de las ${formatTime12hCST(sched.publishTime)} CST`,
       detail:
         "El maestro pasó QA técnico y está listo para revisión final. Sin firma humana vigente, la distribución automática permanecerá bloqueada.",
       href: "/aprobacion",
       ctaLabel: "Ir a Aprobación",
-      timestampLabel: "Límite 08:00 CST",
+      timestampLabel: `Límite ${sched.publishTime} CST`,
     });
   }
 
@@ -557,7 +572,7 @@ export async function fetchPanelSnapshot(
 ): Promise<PanelSnapshot> {
   const fetchedAt = new Date().toISOString();
 
-  const [episodeRes, pendingCount] = await Promise.all([
+  const [episodeRes, pendingCount, schedule] = await Promise.all([
     supabase
       .from("episodes")
       .select(
@@ -566,6 +581,7 @@ export async function fetchPanelSnapshot(
       .eq("episode_date", operationalDate)
       .maybeSingle(),
     fetchPendingApprovalsCount(supabase),
+    fetchOperationalSchedule(supabase),
   ]);
 
   if (episodeRes.error) {
@@ -577,7 +593,7 @@ export async function fetchPanelSnapshot(
   const episode = (episodeRes.data as EpisodeRow | null) ?? null;
 
   if (!episode) {
-    return buildEmptySnapshot(operationalDate, fetchedAt, pendingCount);
+    return buildEmptySnapshot(operationalDate, fetchedAt, pendingCount, schedule);
   }
 
   const [
@@ -834,6 +850,7 @@ export async function fetchPanelSnapshot(
 
   const stepper = buildStepper({
     episode,
+    schedule,
     newsCollectedAt,
     newsCount: newsRows.length,
     scriptCreatedAt,
@@ -847,6 +864,7 @@ export async function fetchPanelSnapshot(
 
   const timeline = buildOperationalTimeline({
     episode,
+    schedule,
     newsCollectedAt,
     newsCount: newsRows.length,
     scriptCreatedAt,
@@ -862,6 +880,7 @@ export async function fetchPanelSnapshot(
   return {
     operationalDate,
     fetchedAt,
+    schedule,
     episode,
     activeVersion,
     capsules,
@@ -887,19 +906,20 @@ function buildEmptySnapshot(
   operationalDate: string,
   fetchedAt: string,
   pendingApprovalsCount: number,
+  schedule: OperationalScheduleConfig = DEFAULT_OPERATIONAL_SCHEDULE,
 ): PanelSnapshot {
   const stepper: DailyStepperMilestone[] = [
     {
       id: "step-0300",
-      scheduledLabel: "03:00",
+      scheduledLabel: schedule.researchTime,
       title: "Investigación",
       completedAt: null,
       status: "pending",
-      detail: "Programado a las 03:00 AM CST",
+      detail: `Programado a las ${formatTime12hCST(schedule.researchTime)} CST`,
     },
     {
       id: "step-0430",
-      scheduledLabel: "04:30",
+      scheduledLabel: schedule.editorialCutoffTime,
       title: "Corte editorial",
       completedAt: null,
       status: "pending",
@@ -907,7 +927,7 @@ function buildEmptySnapshot(
     },
     {
       id: "step-0500",
-      scheduledLabel: "05:00",
+      scheduledLabel: schedule.renderStartTime,
       title: "Guion y Render",
       completedAt: null,
       status: "pending",
@@ -915,7 +935,7 @@ function buildEmptySnapshot(
     },
     {
       id: "step-0630",
-      scheduledLabel: "06:30",
+      scheduledLabel: schedule.readyDeadlineTime,
       title: "QA Técnico",
       completedAt: null,
       status: "pending",
@@ -923,7 +943,7 @@ function buildEmptySnapshot(
     },
     {
       id: "step-0630-0745",
-      scheduledLabel: "06:30–07:45",
+      scheduledLabel: `${schedule.readyDeadlineTime}–${schedule.publishTime}`,
       title: "Firma",
       completedAt: null,
       status: "pending",
@@ -931,7 +951,7 @@ function buildEmptySnapshot(
     },
     {
       id: "step-0800",
-      scheduledLabel: "08:00",
+      scheduledLabel: schedule.publishTime,
       title: "Publicar",
       completedAt: null,
       status: "pending",
@@ -942,7 +962,7 @@ function buildEmptySnapshot(
   const timeline: OperationalTimelineRow[] = [
     {
       id: "tl-0300",
-      scheduledTime: "03:00 CST",
+      scheduledTime: `${schedule.researchTime} CST`,
       actualTime: null,
       service: "Worker de Investigación",
       stage: "Recolección y verificación de fuentes",
@@ -951,7 +971,7 @@ function buildEmptySnapshot(
     },
     {
       id: "tl-0430",
-      scheduledTime: "04:30 CST",
+      scheduledTime: `${schedule.editorialCutoffTime} CST`,
       actualTime: null,
       service: "Corte Editorial",
       stage: "Selección de noticias del día",
@@ -960,7 +980,7 @@ function buildEmptySnapshot(
     },
     {
       id: "tl-0500",
-      scheduledTime: "05:00 CST",
+      scheduledTime: `${schedule.renderStartTime} CST`,
       actualTime: null,
       service: "Motor de Guion + Render",
       stage: "Guion, voces y renderizado de cápsulas",
@@ -969,7 +989,7 @@ function buildEmptySnapshot(
     },
     {
       id: "tl-0630",
-      scheduledTime: "06:30 CST",
+      scheduledTime: `${schedule.readyDeadlineTime} CST`,
       actualTime: null,
       service: "Validador QA",
       stage: "Auditoría técnica de maestro",
@@ -978,7 +998,7 @@ function buildEmptySnapshot(
     },
     {
       id: "tl-0745",
-      scheduledTime: "06:30–07:45 CST",
+      scheduledTime: `${schedule.readyDeadlineTime}–${schedule.publishTime} CST`,
       actualTime: null,
       service: "Centro de Aprobación",
       stage: "Firma SHA-256 por administrador",
@@ -987,7 +1007,7 @@ function buildEmptySnapshot(
     },
     {
       id: "tl-0800",
-      scheduledTime: "08:00 CST",
+      scheduledTime: `${schedule.publishTime} CST`,
       actualTime: null,
       service: "Distribuidor",
       stage: "Publicación Web, YouTube y paquetes sociales",
@@ -999,6 +1019,7 @@ function buildEmptySnapshot(
   return {
     operationalDate,
     fetchedAt,
+    schedule,
     episode: null,
     activeVersion: null,
     capsules: [],
@@ -1040,6 +1061,7 @@ function buildEmptySnapshot(
 
 function buildStepper(params: {
   episode: EpisodeRow;
+  schedule: OperationalScheduleConfig;
   newsCollectedAt: string | null;
   newsCount: number;
   scriptCreatedAt: string | null;
@@ -1052,6 +1074,7 @@ function buildStepper(params: {
 }): DailyStepperMilestone[] {
   const {
     episode,
+    schedule,
     newsCollectedAt,
     newsCount,
     scriptCreatedAt,
@@ -1080,7 +1103,7 @@ function buildStepper(params: {
   return [
     {
       id: "step-0300",
-      scheduledLabel: "03:00",
+      scheduledLabel: schedule.researchTime,
       title: "Investigación",
       completedAt: newsCollectedAt ?? episode.created_at,
       status: researchDone ? "completed" : "active",
@@ -1091,7 +1114,7 @@ function buildStepper(params: {
     },
     {
       id: "step-0430",
-      scheduledLabel: "04:30",
+      scheduledLabel: schedule.editorialCutoffTime,
       title: "Corte editorial",
       completedAt: episode.editorial_selected_at ?? episode.editorial_cutoff_at,
       status: selectionDone
@@ -1110,7 +1133,7 @@ function buildStepper(params: {
     },
     {
       id: "step-0500",
-      scheduledLabel: "05:00",
+      scheduledLabel: schedule.renderStartTime,
       title: "Render",
       completedAt: activeVersion.renderFinishedAt ?? scriptCreatedAt,
       status: renderDone
@@ -1130,7 +1153,7 @@ function buildStepper(params: {
     },
     {
       id: "step-0630",
-      scheduledLabel: "06:30",
+      scheduledLabel: schedule.readyDeadlineTime,
       title: "QA Técnico",
       completedAt: qa.checkedAt,
       status: qaBlocked
@@ -1148,7 +1171,7 @@ function buildStepper(params: {
     },
     {
       id: "step-0630-0745",
-      scheduledLabel: "06:30–07:45",
+      scheduledLabel: `${schedule.readyDeadlineTime}–${schedule.publishTime}`,
       title: "Firma",
       completedAt: approval.signedAt,
       status: signedDone
@@ -1164,7 +1187,7 @@ function buildStepper(params: {
     },
     {
       id: "step-0800",
-      scheduledLabel: "08:00",
+      scheduledLabel: schedule.publishTime,
       title: "Publicar",
       completedAt: publishedAt,
       status: publishedDone
@@ -1175,7 +1198,7 @@ function buildStepper(params: {
       detail: publishedDone
         ? "Emitido en canales"
         : signedDone
-          ? "Autorizado para las 08:00"
+          ? `Autorizado para las ${schedule.publishTime}`
           : "Requiere firma vigente",
     },
   ];
@@ -1183,6 +1206,7 @@ function buildStepper(params: {
 
 function buildOperationalTimeline(params: {
   episode: EpisodeRow;
+  schedule: OperationalScheduleConfig;
   newsCollectedAt: string | null;
   newsCount: number;
   scriptCreatedAt: string | null;
@@ -1196,6 +1220,7 @@ function buildOperationalTimeline(params: {
 }): OperationalTimelineRow[] {
   const {
     episode,
+    schedule,
     newsCollectedAt,
     newsCount,
     scriptCreatedAt,
@@ -1224,7 +1249,7 @@ function buildOperationalTimeline(params: {
   return [
     {
       id: "tl-research",
-      scheduledTime: "03:00 CST",
+      scheduledTime: `${schedule.researchTime} CST`,
       actualTime: formatTimeCST(newsCollectedAt ?? episode.created_at),
       service: "Worker de Investigación",
       stage: "Recolección y verificación de fuentes",
@@ -1236,7 +1261,7 @@ function buildOperationalTimeline(params: {
     },
     {
       id: "tl-selection",
-      scheduledTime: "04:30 CST",
+      scheduledTime: `${schedule.editorialCutoffTime} CST`,
       actualTime: formatTimeCST(
         episode.editorial_selected_at ?? episode.editorial_cutoff_at,
       ),
@@ -1253,12 +1278,12 @@ function buildOperationalTimeline(params: {
         episode.editorial_selection_mode === "human"
           ? "Selección confirmada por administrador"
           : episode.editorial_selection_mode === "auto_absence"
-            ? "Avance automático a las 04:30 con retención editorial"
+            ? `Avance automático a las ${schedule.editorialCutoffTime} con retención editorial`
             : "En espera de selección editorial",
     },
     {
       id: "tl-script",
-      scheduledTime: "04:45 CST",
+      scheduledTime: `${schedule.editorialCutoffTime}–${schedule.renderStartTime} CST`,
       actualTime: formatTimeCST(scriptCreatedAt),
       service: "Motor de Guion (Gemini)",
       stage: "Generación de escaleta y cápsulas",
@@ -1273,7 +1298,7 @@ function buildOperationalTimeline(params: {
     },
     {
       id: "tl-render",
-      scheduledTime: "05:00 CST",
+      scheduledTime: `${schedule.renderStartTime} CST`,
       actualTime: formatTimeCST(activeVersion.renderFinishedAt),
       service: "Estudio de Render (ElevenLabs + FFmpeg)",
       stage: `Render de audio, video y maestro v${activeVersion.revision}`,
@@ -1294,7 +1319,7 @@ function buildOperationalTimeline(params: {
     },
     {
       id: "tl-qa",
-      scheduledTime: "06:30 CST",
+      scheduledTime: `${schedule.readyDeadlineTime} CST`,
       actualTime: formatTimeCST(qa.checkedAt),
       service: "Validador QA Automático",
       stage: "Verificación de audio, sincronía y hash",
@@ -1313,7 +1338,7 @@ function buildOperationalTimeline(params: {
     },
     {
       id: "tl-sign",
-      scheduledTime: "06:30–07:45 CST",
+      scheduledTime: `${schedule.readyDeadlineTime}–${schedule.publishTime} CST`,
       actualTime: formatTimeCST(approval.signedAt),
       service: "Centro de Aprobación",
       stage: "Firma criptográfica SHA-256",
@@ -1326,7 +1351,7 @@ function buildOperationalTimeline(params: {
     },
     {
       id: "tl-publish",
-      scheduledTime: "08:00 CST",
+      scheduledTime: `${schedule.publishTime} CST`,
       actualTime: formatTimeCST(publishedAt),
       service: "Distribuidor Multicanal",
       stage: "Publicación Web, YouTube y paquetes sociales",
@@ -1334,7 +1359,7 @@ function buildOperationalTimeline(params: {
       detail: publishedDone
         ? "Publicación confirmada con recibo de proveedor"
         : signedDone
-          ? "Autorizado para emisión a las 08:00 CST"
+          ? `Autorizado para emisión a las ${schedule.publishTime} CST`
           : "Retenido hasta contar con firma vigente",
     },
   ];

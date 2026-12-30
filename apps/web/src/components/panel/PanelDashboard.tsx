@@ -34,6 +34,10 @@ import {
   type PublicationState,
   type StepStatus,
 } from "@/lib/supabase/panel";
+import {
+  DEFAULT_OPERATIONAL_SCHEDULE,
+  formatTime12hCST,
+} from "@/lib/supabase/schedule";
 
 interface PanelDashboardProps {
   initialSnapshot: PanelSnapshot;
@@ -179,6 +183,7 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
       "distribution_jobs",
       "cost_ledger",
       "news_items",
+      "operational_schedule",
     ];
 
     const channel = supabase.channel(
@@ -225,6 +230,7 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
   );
 
   const ep = snapshot.episode;
+  const sched = snapshot.schedule ?? DEFAULT_OPERATIONAL_SCHEDULE;
   const activeHash = snapshot.activeVersion?.versionHash ?? null;
 
   const handleCopyHash = async () => {
@@ -379,7 +385,8 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
             ) : (
               <div>
                 <h2 className="text-lg font-bold text-slate-100 sm:text-xl">
-                  Próximo ciclo programado a las 03:00 AM CST
+                  Próximo ciclo programado a las{" "}
+                  {formatTime12hCST(sched.researchTime)} CST
                 </h2>
                 <p className="mt-1 text-xs text-slate-400">
                   Aún no inicia el episodio operativo para{" "}
@@ -446,7 +453,9 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
             </Link>
             <span className="text-xs text-slate-400">
               Corte de publicación:{" "}
-              <strong className="font-mono text-slate-200">08:00 CST</strong>
+              <strong className="font-mono text-slate-200">
+                {sched.publishTime} CST
+              </strong>
             </span>
           </div>
         </div>
@@ -455,7 +464,8 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
         <div className="mt-5">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-              Progreso del Ciclo Diario (03:00 → 08:00 CST)
+              Progreso del Ciclo Diario ({sched.researchTime} →{" "}
+              {sched.publishTime} CST)
             </span>
             {ep && (
               <span className="font-mono text-[11px] text-slate-500">
@@ -690,8 +700,9 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
               Centro de Alertas Prioritarias ({alerts.length})
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              Reglas activas en tiempo real sobre bloqueos QA, corte 04:30,
-              umbral crítico 06:45 y firma 08:00 CST.
+              Reglas activas en tiempo real sobre bloqueos QA, corte{" "}
+              {sched.editorialCutoffTime}, umbral crítico{" "}
+              {sched.criticalAlertTime} y firma {sched.publishTime} CST.
             </p>
           </div>
         </div>
@@ -706,7 +717,7 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
               <p className="mt-0.5 text-emerald-200/80">
                 {ep
                   ? "La producción y publicación del episodio de hoy operan dentro de los umbrales normales."
-                  : "En espera del inicio del ciclo nocturno programado a las 03:00 AM CST."}
+                  : `En espera del inicio del ciclo nocturno programado a las ${formatTime12hCST(sched.researchTime)} CST.`}
               </p>
             </div>
           </div>

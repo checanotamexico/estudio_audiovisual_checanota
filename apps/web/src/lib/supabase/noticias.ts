@@ -5,6 +5,11 @@ import {
   type EditorialSelectionMode,
   type EpisodeDbStatus,
 } from "@/lib/supabase/panel";
+import {
+  DEFAULT_OPERATIONAL_SCHEDULE,
+  fetchOperationalSchedule,
+  timeToMinutes,
+} from "@/lib/supabase/schedule";
 
 export const MAX_ESCALETA_SEGMENTS = 5;
 export const CUTOFF_HOUR_CST = 4;
@@ -87,6 +92,7 @@ export interface NoticiasEpisodeContext {
 export interface NoticiasSnapshot {
   operationalDate: string;
   fetchedAt: string;
+  editorialCutoffTime: string;
   episode: NoticiasEpisodeContext | null;
   items: NewsItemRecord[];
   selectedCount: number;
@@ -180,6 +186,7 @@ export function deriveCutoffState(
   episode: NoticiasEpisodeContext | null,
   operationalDate: string,
   now: Date = new Date(),
+  editorialCutoffTime: string = DEFAULT_OPERATIONAL_SCHEDULE.editorialCutoffTime,
 ): CutoffBannerState {
   if (episode?.editorialSelectionMode === "human" && !episode.editorialHold) {
     return {
@@ -199,20 +206,21 @@ export function deriveCutoffState(
     };
   }
 
+  const cutoffMinutes = timeToMinutes(editorialCutoffTime) || CUTOFF_TOTAL_MINUTES;
   const todayCST = getOperationalDateCST(now);
   if (operationalDate === todayCST) {
     const currentMin = getCurrentMinutesCST(now);
-    if (currentMin < CUTOFF_TOTAL_MINUTES) {
+    if (currentMin < cutoffMinutes) {
       return {
         kind: "open_window",
-        minutesRemaining: CUTOFF_TOTAL_MINUTES - currentMin,
+        minutesRemaining: cutoffMinutes - currentMin,
       };
     }
     return { kind: "past_window_pending" };
   }
 
   if (operationalDate > todayCST) {
-    return { kind: "open_window", minutesRemaining: CUTOFF_TOTAL_MINUTES };
+    return { kind: "open_window", minutesRemaining: cutoffMinutes };
   }
 
   return { kind: "past_window_pending" };
@@ -236,13 +244,18 @@ export async function fetchNoticiasSnapshot(
 ): Promise<NoticiasSnapshot> {
   const fetchedAt = new Date().toISOString();
 
-  const { data: epRow, error: epError } = await supabase
-    .from("episodes")
-    .select(
-      "id, episode_date, title, status, editorial_selection_mode, editorial_hold, editorial_hold_reason, editorial_cutoff_at, editorial_selected_by, editorial_selected_at, panel_revision",
-    )
-    .eq("episode_date", operationalDate)
-    .maybeSingle();
+  const [epRes, schedule] = await Promise.all([
+    supabase
+      .from("episodes")
+      .select(
+        "id, episode_date, title, status, editorial_selection_mode, editorial_hold, editorial_hold_reason, editorial_cutoff_at, editorial_selected_by, editorial_selected_at, panel_revision",
+      )
+      .eq("episode_date", operationalDate)
+      .maybeSingle(),
+    fetchOperationalSchedule(supabase),
+  ]);
+
+  const { data: epRow, error: epError } = epRes;
 
   if (epError) {
     throw new Error(`No se pudo consultar el episodio: ${epError.message}`);
@@ -252,6 +265,7 @@ export async function fetchNoticiasSnapshot(
     return {
       operationalDate,
       fetchedAt,
+      editorialCutoffTime: schedule.editorialCutoffTime,
       episode: null,
       items: [],
       selectedCount: 0,
@@ -387,6 +401,7 @@ export async function fetchNoticiasSnapshot(
   return {
     operationalDate,
     fetchedAt,
+    editorialCutoffTime: schedule.editorialCutoffTime,
     episode,
     items,
     selectedCount: countsByStatus.selected,

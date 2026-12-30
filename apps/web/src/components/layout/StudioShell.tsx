@@ -28,6 +28,13 @@ import {
   formatOperationalDateLongCST,
   type AdminUserProfile,
 } from "@/lib/supabase/panel";
+import {
+  DEFAULT_OPERATIONAL_SCHEDULE,
+  SCHEDULE_UPDATED_EVENT,
+  fetchOperationalSchedule,
+  formatTime12hCST,
+  type OperationalScheduleConfig,
+} from "@/lib/supabase/schedule";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { AiTransparencyNotice } from "@/components/brand/AiTransparencyNotice";
 import {
@@ -70,6 +77,7 @@ interface StudioShellProps {
   initialUser: AdminUserProfile | null;
   initialPendingApprovals: number;
   initialDateLabel: string;
+  initialSchedule?: OperationalScheduleConfig;
 }
 
 export function StudioShell({
@@ -77,6 +85,7 @@ export function StudioShell({
   initialUser,
   initialPendingApprovals,
   initialDateLabel,
+  initialSchedule,
 }: StudioShellProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -92,6 +101,9 @@ export function StudioShell({
   const [signingOut, setSigningOut] = useState(false);
   const [dateLabel, setDateLabel] = useState(initialDateLabel);
   const [clockLabel, setClockLabel] = useState<string>("");
+  const [schedule, setSchedule] = useState<OperationalScheduleConfig>(
+    initialSchedule ?? DEFAULT_OPERATIONAL_SCHEDULE,
+  );
 
   const isSober = editorialMode === "sobrio";
 
@@ -132,6 +144,21 @@ export function StudioShell({
       if (active) setPendingApprovals(nextCount);
     };
 
+    const refreshSchedule = async () => {
+      const nextSchedule = await fetchOperationalSchedule(supabase);
+      if (active) setSchedule(nextSchedule);
+    };
+
+    const onLocalScheduleUpdated = (event: Event) => {
+      const custom = event as CustomEvent<OperationalScheduleConfig>;
+      if (custom.detail) {
+        setSchedule(custom.detail);
+      } else {
+        void refreshSchedule();
+      }
+    };
+    window.addEventListener(SCHEDULE_UPDATED_EVENT, onLocalScheduleUpdated);
+
     const channel = supabase
       .channel("studio-shell-realtime")
       .on(
@@ -155,6 +182,13 @@ export function StudioShell({
           void refreshBadge();
         },
       )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "operational_schedule" },
+        () => {
+          void refreshSchedule();
+        },
+      )
       .subscribe((status) => {
         if (!active) return;
         if (status === "SUBSCRIBED") {
@@ -172,6 +206,10 @@ export function StudioShell({
 
     return () => {
       active = false;
+      window.removeEventListener(
+        SCHEDULE_UPDATED_EVENT,
+        onLocalScheduleUpdated,
+      );
       void supabase.removeChannel(channel);
     };
   }, [supabase, isAuthPage, initialUser]);
@@ -325,11 +363,12 @@ export function StudioShell({
                   isSober ? "text-[#F7F4EE]" : "text-[#FF6B2B]"
                 }`}
               >
-                03:00–08:00
+                {schedule.researchTime}–{schedule.publishTime}
               </span>
             </div>
             <p className="mt-0.5 text-[10px] text-[#F7F4EE]/65">
-              Objetivo 08:00 AM CST · D01 Aprobación humana obligatoria
+              Objetivo {formatTime12hCST(schedule.publishTime)} CST · D01
+              Aprobación humana obligatoria
             </p>
           </div>
           <div className="flex items-center justify-between px-1 font-mono text-[10px] text-[#F7F4EE]/60">

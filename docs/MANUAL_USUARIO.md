@@ -279,18 +279,35 @@ Permite ajustar los parámetros operativos del estudio (presupuesto, horarios, a
 **Qué vas a ver en pantalla**
 Cuatro pestañas de control:
 1. **Proveedores y Límites:** Estado de los servicios externos conectados (`Configurado` o `Pendiente`, con claves ocultas por seguridad), gasto acumulado por servicio y formulario para definir el **Límite diario por episodio (USD)**, el **Umbral de alerta de sobrecosto (%)** y el **Máximo de reintentos por cápsula**.
-2. **Calendario (CST):** Los 7 horarios clave de la operación diaria (`03:00` a `20:00`), todos editables.
-3. **Notificaciones y Alertas:** Campos para escribir los teléfonos de WhatsApp y correos electrónicos que reciben avisos urgentes, junto con 4 casillas para activar o desactivar cada tipo de alerta (bloqueo de calidad, corte 04:30, retraso 06:45 y sobrecosto).
+2. **Calendario (CST):** Los 7 hitos operativos de la jornada diaria en zona horaria `America/Mexico_City` (CST), almacenados de forma persistente en Supabase y sincronizados en vivo con toda la plataforma:
+   1. **Investigación automática** *(base: `03:00`)* — Inicio de recolección y verificación de fuentes.
+   2. **Corte editorial (auto-retención)** *(base: `04:30`)* — Hora límite para selección humana antes de que el worker avance con retención preventiva.
+   3. **Inicio de renderizado** *(base: `05:00`)* — Arranque de voces, cápsulas y ensamble de video.
+   4. **Límite maestro listo para revisión** *(base: `06:30`)* — Hora objetivo para tener el maestro ensamblado y aprobado por QA.
+   5. **Alerta crítica de retraso** *(base: `06:45`)* — Umbral que dispara la alerta crítica en el Panel y el escalamiento por WhatsApp si el episodio no está listo.
+   6. **Publicación programada** *(base: `08:00`)* — Hora objetivo de emisión en canales autorizados (siempre sujeta a firma humana).
+   7. **Resumen diario operativo** *(base: `20:00`)* — Envío del reporte consolidado de cierre diario por correo (Resend).
+3. **Notificaciones y Alertas:** Campos para escribir los teléfonos de WhatsApp y correos electrónicos que reciben avisos urgentes, junto con 4 casillas para activar o desactivar cada tipo de alerta (bloqueo de calidad, corte editorial, alerta crítica de retraso y sobrecosto).
 4. **Administradores:** Lista de personas con acceso de administrador, su estado (`Activo` / `Inactivo`) y una tabla con la actividad reciente del estudio.
 
-**Cómo usarlo paso a paso**
-1. Entra a la pestaña que quieras ajustar.
-2. Modifica los montos, horarios o destinatarios y haz clic en el botón **Guardar** correspondiente.
-3. En la pestaña **Administradores**, puedes hacer clic en **Desactivar** o **Activar** junto a otro compañero para gestionar su acceso.
+**Cómo modificar los horarios en Calendario (CST)**
+1. Entra a **Configuración** y selecciona la pestaña **Calendario (CST)**.
+2. Ajusta uno o más horarios en formato 24 horas (`HH:MM`, hora del Centro de México).
+3. Verifica que no aparezca ningún aviso de orden cronológico inválido y haz clic en **Guardar calendario CST**.
+4. Al confirmar, el cambio se guarda en Supabase, queda auditado con tu usuario y hora, y se refleja automáticamente en:
+   - El indicador lateral **Ciclo diario** (por ejemplo, `03:00–08:00`).
+   - El **Panel de Control** (barra de progreso, línea de tiempo y reglas de alertas prioritarias).
+   - La cuenta regresiva de corte editorial en **Noticias**.
+   - Las próximas ejecuciones del **worker** nocturno/matutino y notificaciones automáticas.
 
-**Reglas importantes y candados**
+**Reglas de secuencia lógica y permisos**
+- Para evitar configuraciones rotas o imposibles, tanto la interfaz como la base de datos exigen que los 7 horarios mantengan este orden estricto dentro del mismo día CST:
+  `Investigación automática < Corte editorial ≤ Inicio de renderizado < Límite maestro listo para revisión < Alerta crítica de retraso < Publicación programada < Resumen diario operativo`
+- Si intentas guardar un horario fuera de secuencia, el sistema bloqueará el guardado e indicará exactamente qué par de hitos entra en conflicto.
+- **Permisos:** Cualquier usuario autenticado puede consultar el calendario vigente, pero únicamente un **Administrador activo** puede modificarlo y guardarlo.
+- **Impacto en el worker y respaldo seguro:** Antes de evaluar el corte editorial, las alertas de retraso o el reporte diario, el worker consulta el calendario vigente en `America/Mexico_City`. Si ocurriera una falla temporal de lectura en base de datos, el worker aplica automáticamente los horarios estándar (`03:00` a `20:00` CST) como respaldo seguro para no detener la operación.
 - Por seguridad, el sistema **no te permite desactivar tu propia cuenta** de administrador, evitando que el estudio quede sin acceso.
-- Todos los cambios de configuración quedan registrados con tu nombre y hora.
+- Todos los cambios de configuración quedan registrados en la bitácora de auditoría con tu nombre y hora.
 
 ---
 

@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getMexicoCityTimeParts } from "../pipeline/editorial-schedule.js";
+import {
+  getMexicoCityTimeParts,
+  isWithinScheduleWindow,
+  loadOperationalSchedule,
+} from "../pipeline/editorial-schedule.js";
 
 export type AdminRecipient = {
   name: string;
@@ -39,7 +43,7 @@ export type RecipientReceipt = {
 export type GuardAlertResult = {
   delivered: boolean;
   channel: "whatsapp";
-  scheduledWindowCdmx: "06:45";
+  scheduledWindowCdmx: string;
   executedAtCdmx: string;
   withinWindow: boolean;
   message: string;
@@ -75,13 +79,16 @@ export async function sendGuardAlertWhatsApp(
   payload: GuardAlertPayload,
 ): Promise<GuardAlertResult> {
   const now = payload.now ?? new Date();
+  const { schedule } = await loadOperationalSchedule(payload.db);
+  const alertTime = schedule.alerta_critica_retraso;
+  const publishTime = schedule.publicacion_programada;
   const cdmx = getMexicoCityTimeParts(now);
-  const executedAtCdmx = `${cdmx.dateStr} ${String(cdmx.hour).padStart(2, "0")}:${String(cdmx.minute).padStart(2, "0")} America/Mexico_City`;
-  const withinWindow = cdmx.hour === 6 && cdmx.minute >= 45;
+  const executedAtCdmx = `${cdmx.dateStr} ${String(cdmx.hour).padStart(2, "0")}:${String(cdmx.minute).padStart(2, "0")} ${schedule.timezone}`;
+  const withinWindow = isWithinScheduleWindow(alertTime, now, 60);
 
   const message =
-    `[El Michinoticiero 06:45] Episodio ${payload.episodeDate} en estado "${payload.status}". ` +
-    `Revisar y firmar antes de 07:45 en: ${payload.panelUrl}/episodes/${payload.episodeId}`;
+    `[El Michinoticiero ${alertTime}] Episodio ${payload.episodeDate} en estado "${payload.status}". ` +
+    `Revisar y firmar antes de ${publishTime} en: ${payload.panelUrl}/episodes/${payload.episodeId}`;
 
   const webhookUrl = payload.webhookUrl ?? process.env.WHATSAPP_WEBHOOK_URL;
   const recipients = payload.recipients ?? resolveDefaultAdminRecipients();
@@ -94,7 +101,7 @@ export async function sendGuardAlertWhatsApp(
     return {
       delivered: false,
       channel: "whatsapp",
-      scheduledWindowCdmx: "06:45",
+      scheduledWindowCdmx: alertTime,
       executedAtCdmx,
       withinWindow,
       message,
@@ -207,7 +214,7 @@ export async function sendGuardAlertWhatsApp(
   return {
     delivered: allDelivered,
     channel: "whatsapp",
-    scheduledWindowCdmx: "06:45",
+    scheduledWindowCdmx: alertTime,
     executedAtCdmx,
     withinWindow,
     message,
@@ -237,7 +244,7 @@ export type DailyReportPayload = {
 export type DailyReportResult = {
   delivered: boolean;
   channel: "resend";
-  scheduledWindowCdmx: "20:00";
+  scheduledWindowCdmx: string;
   executedAtCdmx: string;
   withinWindow: boolean;
   subject: string;
@@ -254,11 +261,13 @@ export async function sendDailyResendReport(
   payload: DailyReportPayload,
 ): Promise<DailyReportResult> {
   const now = payload.now ?? new Date();
+  const { schedule } = await loadOperationalSchedule(payload.db);
+  const summaryTime = schedule.resumen_diario_operativo;
   const cdmx = getMexicoCityTimeParts(now);
-  const executedAtCdmx = `${cdmx.dateStr} ${String(cdmx.hour).padStart(2, "0")}:${String(cdmx.minute).padStart(2, "0")} America/Mexico_City`;
-  const withinWindow = cdmx.hour === 20 && cdmx.minute >= 0;
+  const executedAtCdmx = `${cdmx.dateStr} ${String(cdmx.hour).padStart(2, "0")}:${String(cdmx.minute).padStart(2, "0")} ${schedule.timezone}`;
+  const withinWindow = isWithinScheduleWindow(summaryTime, now, 60);
 
-  const subject = `[El Michinoticiero 20:00] Reporte Operativo ${payload.episodeDate} (${payload.status})`;
+  const subject = `[El Michinoticiero ${summaryTime}] Reporte Operativo ${payload.episodeDate} (${payload.status})`;
   const apiKey = payload.apiKey ?? process.env.RESEND_API_KEY;
   const toEmails =
     payload.toEmails ??
@@ -283,7 +292,7 @@ export async function sendDailyResendReport(
     return {
       delivered: false,
       channel: "resend",
-      scheduledWindowCdmx: "20:00",
+      scheduledWindowCdmx: summaryTime,
       executedAtCdmx,
       withinWindow,
       subject,
@@ -398,7 +407,7 @@ export async function sendDailyResendReport(
   return {
     delivered,
     channel: "resend",
-    scheduledWindowCdmx: "20:00",
+    scheduledWindowCdmx: summaryTime,
     executedAtCdmx,
     withinWindow,
     subject,

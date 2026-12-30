@@ -4,6 +4,7 @@ import { createRequestLogger } from "../observability/logger.js";
 import {
   getMexicoCityTimeParts,
   isPastEditorialCutoff,
+  loadOperationalSchedule,
 } from "./editorial-schedule.js";
 import {
   GeminiScriptGenerator,
@@ -403,7 +404,16 @@ export async function runResearchTask(
   const idempotencyKey = `editorial:research:${episodeDate}`;
   const logger = createRequestLogger(requestId);
 
-  logger.info("editorial_research_start", { episodeDate, idempotencyKey, model });
+  const { schedule, source: scheduleSource } = await loadOperationalSchedule(db);
+  const researchTime = schedule.investigacion_automatica;
+
+  logger.info("editorial_research_start", {
+    episodeDate,
+    idempotencyKey,
+    model,
+    researchTime,
+    scheduleSource,
+  });
 
   const job = await startOrResumeJob(db, {
     jobType: "editorial_research",
@@ -530,7 +540,7 @@ export async function runResearchTask(
           selected_news_ids: selectedDbNewsIds,
           rejected_news_ids: [],
           decided_by: null,
-          decision_reason: `Selección recomendada 03:00 America/Mexico_City (${verified.length} verificadas, ${rejected.length} rechazadas).`,
+          decision_reason: `Selección recomendada ${researchTime} ${schedule.timezone} (${verified.length} verificadas, ${rejected.length} rechazadas).`,
           hold_applied: false,
           request_id: requestId,
           metadata: {
@@ -897,7 +907,16 @@ export async function runCutoffTask(
   const idempotencyKey = `editorial:cutoff:${episodeDate}`;
   const logger = createRequestLogger(requestId);
 
-  logger.info("editorial_cutoff_start", { episodeDate, idempotencyKey });
+  const { schedule, source: scheduleSource } = await loadOperationalSchedule(db);
+  const cutoffTime = schedule.corte_editorial;
+  const cutoffCode = cutoffTime.replace(":", "");
+
+  logger.info("editorial_cutoff_start", {
+    episodeDate,
+    idempotencyKey,
+    cutoffTime,
+    scheduleSource,
+  });
 
   const job = await startOrResumeJob(db, {
     jobType: "editorial_cutoff",
@@ -959,9 +978,9 @@ export async function runCutoffTask(
   let episodeId: string | null = null;
 
   try {
-    if (!isPastEditorialCutoff(now)) {
+    if (!isPastEditorialCutoff(now, cutoffTime)) {
       throw new Error(
-        `EDITORIAL_CUTOFF_TOO_EARLY: ${now.toISOString()} is before 04:30 America/Mexico_City`,
+        `EDITORIAL_CUTOFF_TOO_EARLY: ${now.toISOString()} is before ${cutoffTime} ${schedule.timezone}`,
       );
     }
 
@@ -1010,7 +1029,7 @@ export async function runCutoffTask(
       outcome = "auto_advanced_with_hold";
       editorialHold = true;
       holdReason =
-        "EDITORIAL_ABSENCE_0430: sin selección humana al corte de las 04:30 America/Mexico_City; avance automático con retención obligatoria durante producción y QA";
+        `EDITORIAL_ABSENCE_${cutoffCode}: sin selección humana al corte de las ${cutoffTime} ${schedule.timezone}; avance automático con retención obligatoria durante producción y QA`;
 
       const { data: newsRows } = await db
         .from("news_items")

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Bell,
@@ -19,6 +19,10 @@ import {
   type ConfiguracionSnapshot,
   type StudioSystemSettings,
 } from "@/lib/supabase/configuracion";
+import {
+  SCHEDULE_UPDATED_EVENT,
+  validateOperationalSchedule,
+} from "@/lib/supabase/schedule";
 
 interface ConfiguracionPanelProps {
   initialSnapshot: ConfiguracionSnapshot;
@@ -64,6 +68,11 @@ export function ConfiguracionPanel({
     };
   }, []);
 
+  const scheduleValidation = useMemo(
+    () => validateOperationalSchedule(draft.schedule),
+    [draft.schedule],
+  );
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     if (saving) return;
@@ -81,13 +90,55 @@ export function ConfiguracionPanel({
       });
       setDraft((prev) => ({
         ...prev,
-        updatedAt: new Date().toISOString(),
+        updatedAt: res.updatedAt ?? new Date().toISOString(),
+        updatedByName: res.updatedByName ?? prev.updatedByName,
       }));
       showFeedback("success", res.message);
     } catch (err) {
       showFeedback(
         "error",
         err instanceof Error ? err.message : "Error al guardar parámetros.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveSchedule = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (saving) return;
+
+    const validation = validateOperationalSchedule(draft.schedule);
+    if (!validation.valid) {
+      showFeedback("error", validation.errors.join(" "));
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await mutateConfiguracion({
+        action: "save_schedule",
+        schedule: draft.schedule,
+      });
+      const persisted = res.schedule ?? draft.schedule;
+      setDraft((prev) => ({
+        ...prev,
+        schedule: persisted,
+        updatedAt: res.updatedAt ?? new Date().toISOString(),
+        updatedByName: res.updatedByName ?? prev.updatedByName,
+      }));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent(SCHEDULE_UPDATED_EVENT, { detail: persisted }),
+        );
+      }
+      showFeedback("success", res.message);
+    } catch (err) {
+      showFeedback(
+        "error",
+        err instanceof Error
+          ? err.message
+          : "Error al guardar el calendario CST.",
       );
     } finally {
       setSaving(false);
@@ -332,36 +383,78 @@ export function ConfiguracionPanel({
       {/* TAB 2: CALENDARIO OPERATIVO (CST) */}
       {activeTab === "calendario" && (
         <form
-          onSubmit={handleSaveSettings}
+          onSubmit={handleSaveSchedule}
           className="rounded-2xl border border-slate-800/90 bg-[#101623] p-5"
         >
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-100">
-            Calendario Operativo Diario (America/Mexico_City · CST)
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Horarios críticos del worker nocturno, ventanas de control humano y
-            emisión diaria.
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-100">
+                Calendario Operativo Diario (America/Mexico_City · CST)
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-400">
+                Horarios críticos del worker nocturno, ventanas de control humano
+                y emisión diaria. Secuencia obligatoria: Investigación &lt; Corte
+                ≤ Render &lt; Límite maestro &lt; Alerta crítica &lt; Publicación
+                &lt; Resumen diario.
+              </p>
+            </div>
+            <span className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-amber-200">
+              Ciclo: {draft.schedule.researchTime}–{draft.schedule.publishTime}{" "}
+              CST
+            </span>
+          </div>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(
               [
-                ["researchTime", "Investigación automática"],
-                ["editorialCutoffTime", "Corte editorial (auto-retención)"],
-                ["renderStartTime", "Inicio de renderizado"],
-                ["readyDeadlineTime", "Límite maestro listo para revisión"],
-                ["criticalAlertTime", "Alerta crítica de retraso"],
-                ["publishTime", "Publicación programada"],
-                ["dailySummaryTime", "Resumen diario operativo"],
+                [
+                  "researchTime",
+                  "1. Investigación automática",
+                  "Recolección de noticias y fuentes primarias",
+                ],
+                [
+                  "editorialCutoffTime",
+                  "2. Corte editorial (auto-retención)",
+                  "Límite de selección humana antes de avance retenido",
+                ],
+                [
+                  "renderStartTime",
+                  "3. Inicio de renderizado",
+                  "Generación de voces, cápsulas y ensamble",
+                ],
+                [
+                  "readyDeadlineTime",
+                  "4. Límite maestro listo para revisión",
+                  "Maestro ensamblado con QA técnico aprobado",
+                ],
+                [
+                  "criticalAlertTime",
+                  "5. Alerta crítica de retraso",
+                  "Dispara alerta WhatsApp y banner crítico en Panel",
+                ],
+                [
+                  "publishTime",
+                  "6. Publicación programada",
+                  "Emisión oficial en canales autorizados con firma",
+                ],
+                [
+                  "dailySummaryTime",
+                  "7. Resumen diario operativo",
+                  "Envío del reporte consolidado por correo (Resend)",
+                ],
               ] as const
-            ).map(([key, label]) => (
+            ).map(([key, label, hint]) => (
               <label
                 key={key}
                 className="block rounded-xl border border-slate-800 bg-[#0b1019] p-3.5 text-xs"
               >
                 <span className="font-semibold text-slate-200">{label}</span>
+                <span className="mt-0.5 block text-[11px] text-slate-500">
+                  {hint}
+                </span>
                 <input
                   type="time"
+                  required
                   value={draft.schedule[key]}
                   onChange={(e) =>
                     setDraft((d) => ({
@@ -375,11 +468,32 @@ export function ConfiguracionPanel({
             ))}
           </div>
 
-          <div className="mt-5 flex justify-end border-t border-slate-800 pt-4">
+          {!scheduleValidation.valid && (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-rose-500/45 bg-rose-500/12 px-4 py-3 text-xs text-rose-200"
+            >
+              <div className="flex items-center gap-2 font-semibold text-rose-100">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+                <span>Orden cronológico inválido</span>
+              </div>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[11px]">
+                {scheduleValidation.errors.map((errMsg) => (
+                  <li key={errMsg}>{errMsg}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+            <span className="text-[11px] text-slate-400">
+              Los cambios aplican en vivo al Panel, barra lateral y próximas
+              fases del worker.
+            </span>
             <button
               type="submit"
-              disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+              disabled={saving || !scheduleValidation.valid}
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
               {saving ? "Guardando..." : "Guardar calendario CST"}
@@ -454,11 +568,11 @@ export function ConfiguracionPanel({
                 ["triggerQaFail", "Disparar alerta ante bloqueo técnico QA"],
                 [
                   "triggerCutoff0430",
-                  "Notificar avance automático por corte 04:30 AM",
+                  `Notificar avance automático por corte ${draft.schedule.editorialCutoffTime} CST`,
                 ],
                 [
                   "triggerDelay0645",
-                  "Alerta crítica si episodio no está listo a las 06:45 AM",
+                  `Alerta crítica si episodio no está listo a las ${draft.schedule.criticalAlertTime} CST`,
                 ],
                 [
                   "triggerOverBudget",

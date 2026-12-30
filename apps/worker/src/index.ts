@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { randomUUID } from "node:crypto";
+import { loadOperationalSchedule } from "./pipeline/editorial-schedule.js";
 
 const port = Number(process.env.PORT ?? 4000);
 const workerSecret = process.env.WORKER_SECRET;
@@ -49,6 +50,17 @@ const server = createServer(
           ok: true,
           service: "el-michinoticiero-worker",
           status: "ready",
+        });
+        return;
+      }
+
+      if (request.method === "GET" && request.url === "/schedule") {
+        const result = await loadOperationalSchedule(supabase);
+        sendJson(response, 200, {
+          ok: true,
+          source: result.source,
+          schedule: result.schedule,
+          ...(result.error ? { fallbackReason: result.error } : {}),
         });
         return;
       }

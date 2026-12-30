@@ -22,6 +22,10 @@ import {
 import { createSupabaseBrowserClient } from "@/lib/supabase";
 import { formatTimeCST } from "@/lib/supabase/panel";
 import {
+  DEFAULT_OPERATIONAL_SCHEDULE,
+  formatTime12hCST,
+} from "@/lib/supabase/schedule";
+import {
   MAX_ESCALETA_SEGMENTS,
   deriveCutoffState,
   fetchNoticiasSnapshot,
@@ -176,9 +180,25 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
     void loadForDate(nextDate);
   };
 
+  const cutoffLabel = formatTime12hCST(
+    snapshot.editorialCutoffTime ||
+      DEFAULT_OPERATIONAL_SCHEDULE.editorialCutoffTime,
+  );
+
   const cutoffState = useMemo(
-    () => deriveCutoffState(snapshot.episode, snapshot.operationalDate, nowTick),
-    [snapshot.episode, snapshot.operationalDate, nowTick],
+    () =>
+      deriveCutoffState(
+        snapshot.episode,
+        snapshot.operationalDate,
+        nowTick,
+        snapshot.editorialCutoffTime,
+      ),
+    [
+      snapshot.episode,
+      snapshot.operationalDate,
+      nowTick,
+      snapshot.editorialCutoffTime,
+    ],
   );
 
   const filteredItems = useMemo(() => {
@@ -353,7 +373,7 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                 </div>
                 <p className="text-xs text-slate-400">
                   {cutoffState.reason ||
-                    "Al no registrarse selección manual antes de las 04:30 AM CST, el episodio avanzó con retención editorial preventiva."}
+                    `Al no registrarse selección manual antes de las ${cutoffLabel} CST, el episodio avanzó con retención editorial preventiva.`}
                 </p>
               </>
             )}
@@ -363,7 +383,8 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                 <div className="inline-flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/12 px-3 py-1 text-xs font-semibold text-amber-200">
                   <Clock className="h-4 w-4 text-amber-400" />
                   <span>
-                    Ventana de selección editorial abierta hasta las 04:30 AM
+                    Ventana de selección editorial abierta hasta las{" "}
+                    {cutoffLabel}
                   </span>
                   <span className="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[11px] text-amber-100">
                     {formatMinutesCountdown(cutoffState.minutesRemaining)}{" "}
@@ -382,7 +403,7 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                 <div className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-semibold text-slate-200">
                   <Clock className="h-4 w-4 text-slate-400" />
                   <span>
-                    Corte de las 04:30 AM superado · Selección pendiente de
+                    Corte de las {cutoffLabel} superado · Selección pendiente de
                     confirmación humana
                   </span>
                 </div>
