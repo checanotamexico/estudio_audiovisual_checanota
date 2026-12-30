@@ -2,22 +2,18 @@
 
 on:
   schedule:
-    # 03:00 America/Mexico_City (09:00 UTC) - Investigacion editorial y guion
-    - cron: "0 9 * * *"
-    # 04:30 America/Mexico_City (10:30 UTC) - Corte editorial y retencion
-    - cron: "30 10 * * *"
-    # 06:45 America/Mexico_City (12:45 UTC) - Alerta WhatsApp a guardia y respaldo
-    - cron: "45 12 * * *"
-    # 20:00 America/Mexico_City (02:00 UTC dia siguiente) - Reporte operativo Resend
-    - cron: "0 2 * * *"
+    # Evaluador dinámico cada 15 minutos contra public.operational_schedule (America/Mexico_City)
+    # Permite cambiar horarios desde Configuración > Calendario (CST) sin editar el workflow.
+    - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
       task:
-        description: "Tarea a ejecutar (research | cutoff | alert_0645 | report_2000)"
+        description: "Tarea a ejecutar (auto_tick | research | cutoff | alert_0645 | report_2000)"
         required: true
-        default: "research"
+        default: "auto_tick"
         type: choice
         options:
+          - auto_tick
           - research
           - cutoff
           - alert_0645
@@ -29,12 +25,12 @@ on:
         type: string
 
 concurrency:
-  group: daily-worker-${{ github.event.schedule || github.event.inputs.task }}-${{ github.event.inputs.episode_date || 'today' }}
+  group: daily-worker-${{ github.event.inputs.task || 'auto_tick' }}-${{ github.event.inputs.episode_date || 'today' }}
   cancel-in-progress: false
 
 jobs:
   editorial-cycle:
-    name: Ejecutar ciclo diario (${{ github.event.schedule || github.event.inputs.task }})
+    name: Ejecutar ciclo diario (${{ github.event.inputs.task || 'auto_tick' }})
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -64,17 +60,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TASK="${{ github.event.inputs.task }}"
-          elif [ "${{ github.event.schedule }}" = "0 9 * * *" ]; then
-            TASK="research"
-          elif [ "${{ github.event.schedule }}" = "30 10 * * *" ]; then
-            TASK="cutoff"
-          elif [ "${{ github.event.schedule }}" = "45 12 * * *" ]; then
-            TASK="alert_0645"
-          elif [ "${{ github.event.schedule }}" = "0 2 * * *" ]; then
-            TASK="report_2000"
           else
-            echo "ERROR: unrecognized schedule '${{ github.event.schedule }}'" >&2
-            exit 1
+            TASK="auto_tick"
           fi
 
           EPISODE_DATE="${{ github.event.inputs.episode_date }}"
@@ -85,24 +72,42 @@ jobs:
           echo "task=$TASK" >> "$GITHUB_OUTPUT"
           echo "episode_date=$EPISODE_DATE" >> "$GITHUB_OUTPUT"
 
-      - name: Run 03:00 editorial research
+      - name: Run dynamic operational schedule tick (America/Mexico_City)
+        if: steps.resolve.outputs.task == 'auto_tick'
+        run: npm run schedule:tick -- --date "${{ steps.resolve.outputs.episode_date }}"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PROVIDER_SECRETS_ENCRYPTION_KEY: ${{ secrets.PROVIDER_SECRETS_ENCRYPTION_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          EDITORIAL_FEED_URLS: ${{ vars.EDITORIAL_FEED_URLS }}
+          WHATSAPP_WEBHOOK_URL: ${{ secrets.WHATSAPP_WEBHOOK_URL }}
+          WHATSAPP_ADMIN_PHONES: ${{ secrets.WHATSAPP_ADMIN_PHONES }}
+          NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL_TO: ${{ secrets.REPORT_EMAIL_TO }}
+          REPORT_FROM_EMAIL: ${{ vars.REPORT_FROM_EMAIL }}
+
+      - name: Run editorial research (manual override)
         if: steps.resolve.outputs.task == 'research'
         run: npm run editorial:research -- --date "${{ steps.resolve.outputs.episode_date }}"
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PROVIDER_SECRETS_ENCRYPTION_KEY: ${{ secrets.PROVIDER_SECRETS_ENCRYPTION_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           EDITORIAL_FEED_URLS: ${{ vars.EDITORIAL_FEED_URLS }}
 
-      - name: Run 04:30 editorial cutoff
+      - name: Run editorial cutoff (manual override)
         if: steps.resolve.outputs.task == 'cutoff'
         run: npm run editorial:cutoff -- --date "${{ steps.resolve.outputs.episode_date }}"
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
-      - name: Run 06:45 WhatsApp guard & backup alert
+      - name: Run WhatsApp guard & backup alert (manual override)
         if: steps.resolve.outputs.task == 'alert_0645'
         run: npm run notify:whatsapp-0645 -- --date "${{ steps.resolve.outputs.episode_date }}"
         env:
@@ -112,12 +117,13 @@ jobs:
           WHATSAPP_ADMIN_PHONES: ${{ secrets.WHATSAPP_ADMIN_PHONES }}
           NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
 
-      - name: Run 20:00 Resend daily report
+      - name: Run Resend daily report (manual override)
         if: steps.resolve.outputs.task == 'report_2000'
         run: npm run notify:resend-2000 -- --date "${{ steps.resolve.outputs.episode_date }}"
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PROVIDER_SECRETS_ENCRYPTION_KEY: ${{ secrets.PROVIDER_SECRETS_ENCRYPTION_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           REPORT_EMAIL_TO: ${{ secrets.REPORT_EMAIL_TO }}
           REPORT_FROM_EMAIL: ${{ vars.REPORT_FROM_EMAIL }}
