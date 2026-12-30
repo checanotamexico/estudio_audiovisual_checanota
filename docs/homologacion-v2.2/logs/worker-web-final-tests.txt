@@ -1,0 +1,185 @@
+
+> worker@1.0.0 build
+> tsc
+
+
+> worker@1.0.0 lint
+> tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+
+> worker@1.0.0 test
+> node tests.mjs
+
+OMITIDAS en unitarias (npm run test:integration): [
+  'audio\\elevenlabs.test.ts',
+  'pilot\\pilot-suite.test.ts',
+  'pipeline\\persistence.test.ts',
+  'security\\trigger-guard.test.ts',
+  'storage\\r2.test.ts'
+]
+TEST PASSED: generador de audio por plan
+{ generatedItems: 8, totalBytes: 32 }
+✔ src\audio\audio-generator.test.ts (2112.0476ms)
+TEST PASSED: plan de audio creado
+{ items: 8 }
+✔ src\audio\audio-plan.test.ts (1044.7592ms)
+TEST PASSED: servicio de audio por personaje
+{ character: 'anchor_01', audioBytes: 3, configuredVoice: true }
+✔ src\audio\character-audio.test.ts (2290.2109ms)
+TEST PASSED: voz no validada bloqueada
+VOICE_CATALOG_UNVALIDATED: anchor_01
+✔ src\audio\voices-validation.test.ts (1949.1508ms)
+TEST PASSED: stable voice keys
+✔ src\audio\voices.test.ts (2033.7008ms)
+TEST PASSED: F5 separacion simulacion/operacion, recibos, WhatsApp 06:45, Resend 20:00, ZIP y cron
+✔ src\distribution\distribution.test.ts (4890.9084ms)
+TEST PASSED: F2 ciclo editorial + OBS-01 (duración real), OBS-02 (fuentes/contradicción/agencia/404) y OBS-04 (recuperación 503) verificados
+✔ src\pipeline\editorial-cycle.test.ts (3830.7448ms)
+TEST PASSED: evaluacion editorial, regionalizacion, luto y corte 04:30
+✔ src\pipeline\editorial.test.ts (4480.7218ms)
+TEST PASSED: noticia normalizada correctamente
+{
+  sourceUrl: 'https://example.com/noticia-1',
+  headline: 'Noticia de prueba',
+  summary: 'Resumen de prueba',
+  publishedAt: '2026-12-19T09:00:00.000Z',
+  contentHash: '5ba6fab8d688ba5fbb1320cb2ba8ff30ec8176c13f501456473f5cffb58ce98f',
+  metadata: { category: 'local' }
+}
+✔ src\pipeline\news.test.ts (2025.4313ms)
+TEST PASSED: adaptador de guion funcional
+{ version: 'script-v1', segments: 5, durationSeconds: 900 }
+✔ src\pipeline\script-adapter.test.ts (1934.6129ms)
+TEST PASSED: guion válido
+✔ src\pipeline\script.test.ts (722.6799ms)
+TEST PASSED: flujo noticia a guion funcional
+{ news: 1, segments: 5, promptVersion: 'script-v1' }
+✔ src\pipeline\vertical.test.ts (1834.3422ms)
+TEST PASSED: QA bloqueó el video inválido
+{
+  passed: false,
+  failures: [
+    'loudness_measurement_failed',
+    'duration_must_be_between_840_and_960_seconds',
+    'assets_verification_missing',
+    'safe_zone_verification_missing'
+  ],
+  durationSeconds: 1
+}
+✔ src\qa\episode-qa.test.ts (2921.9677ms)
+TEST PASSED: inspector de medios funcional
+{
+  durationSeconds: 1,
+  videoDurationSeconds: 1,
+  audioDurationSeconds: 1,
+  avSyncDriftSeconds: 0,
+  videoStartTimeSeconds: 0,
+  audioStartTimeSeconds: 0,
+  avStartOffsetSeconds: 0,
+  width: 1280,
+  height: 720,
+  fps: 30,
+  avgFps: 30,
+  isConstantFps: true,
+  hasAudio: true,
+  audioCodec: 'aac',
+  audioSampleRate: 48000,
+  videoCodec: 'h264',
+  pixelFormat: 'yuv420p',
+  hasSubtitles: false,
+  subtitleCodec: null,
+  rawFfprobe: {
+    streams: [ [Object], [Object] ],
+    format: {
+      filename: 'media-probe-test.mp4',
+      nb_streams: 2,
+      nb_programs: 0,
+      nb_stream_groups: 0,
+      format_name: 'mov,mp4,m4a,3gp,3g2,mj2',
+      format_long_name: 'QuickTime / MOV',
+      start_time: '0.000000',
+      duration: '1.000000',
+      size: '4872',
+      bit_rate: '38976',
+      probe_score: 100,
+      tags: [Object]
+    }
+  }
+}
+✔ src\qa\media-probe.test.ts (2133.7763ms)
+TEST PASSED: QA real de píxeles (positivos + negativos: sobrio, fuga de zona segura y contraste AA) { plecaContrast: 13.59, bb10Contrast: 7.27, bb11VerdictContrast: 6.54 }
+✔ src\qa\pixel-qa.test.ts (14379.9898ms)
+TEST PASSED: silencio superior a 3 segundos bloqueado
+{
+  passed: false,
+  maxSilenceSeconds: 4,
+  failures: [
+    'loudness_measurement_failed',
+    'silence_over_3_seconds',
+    'duration_must_be_between_840_and_960_seconds',
+    'assets_verification_missing',
+    'safe_zone_verification_missing'
+  ]
+}
+✔ src\qa\silence-probe.test.ts (5242.0843ms)
+TEST PASSED: QA visual fail-closed Brand Book 2.2 (manifiesto vacío, geometría negativa, plantillas incompatibles, sin veredicto/fuente por defecto, D07 CAT-09, hash gate, D03)
+✔ src\qa\visual-qa.test.ts (4846.4196ms)
+TEST PASSED: F3 validacion de voces, zonas seguras, archivo corrupto, SRT y prefijos R2
+✔ src\render\episode-producer.test.ts (3785.3012ms)
+TEST PASSED: renderizador 720p con audio funcional
+{ width: 1280, height: 720, fps: 30, audioCodec: 'aac' }
+✔ src\render\episode-renderer.test.ts (5230.1452ms)
+TEST PASSED: render sintético 720p correcto
+width=1280
+height=720
+r_frame_rate=30/1
+r_frame_rate=0/0
+✔ src\render\ffmpeg.test.ts (2488.6309ms)
+TEST PASSED: manifiesto de render 720p
+✔ src\render\manifest.test.ts (659.7386ms)
+TEST PASSED: flujo real episode-producer (estándar/sobrio) + multiformato Brand Book 2.2 (720p, 1080p, BB-09/10/11, BB-12, BB-13 con acentos y marcas v03)
+✔ src\render\multiformat-v2-2.test.ts (26547.6474ms)
+TEST PASSED: perfil de produccion 1920x1080 @ 30fps certificado
+✔ src\render\production-1080p.test.ts (9941.9851ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49396.0364
+
+> web@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ Brand Book 2.2: 13 activos SVG v03 y 5 fuentes TTF íntegros por SHA-256 (2866.3613ms)
+✔ Brand Book 2.2: tipografía local Plus Jakarta Sans, Inter y JetBrains Mono sin Google Fonts (47.9121ms)
+✔ Brand Book 2.2: declaración D03 autorizada y D07 abierto (Pendiente) (21.6125ms)
+✔ Character Book 1.0: 9 personajes CAT-01 a CAT-09 y Brisa Centella sin voiceId inventado (23.0586ms)
+✔ D01: bloqueo sin aprobación humana y aprobación válida con hash íntegro (8.4402ms)
+✔ D01: cambiar 1 byte del contenido aprobado invalida la aprobación y bloquea salida (0.5384ms)
+✔ D01: fallo de QA bloquea salida aunque exista aprobación previa (0.3555ms)
+✔ D07: ruta /api/personajes bloquea activación de CAT-09 Brisa Centella sin autorización D07 (34.0458ms)
+✔ Migración SQL 20261230120000: conciliación idempotente por alias y candados CHECK D07 (2.6682ms)
+✔ Vercel Preview guard en next.config.ts sigue intacto contra Supabase/R2 de producción (48.4985ms)
+✔ R2 hashes all chunks and rejects an altered object (256.6603ms)
+✔ approve 401 (105.7434ms)
+✔ approve 403 (29.0077ms)
+✔ hold 401 (82.4161ms)
+✔ hold 403 (23.7912ms)
+✔ sign 401 (24.3294ms)
+✔ sign 403 (31.7222ms)
+✔ missing (27.7669ms)
+✔ unapproved (25.4613ms)
+✔ hash (34.3035ms)
+✔ R2 mismatch (34.2618ms)
+✔ valid (18.1199ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4063.2255

@@ -306,7 +306,7 @@ export async function dispatchSignedPackages(
       continue;
     }
 
-    // Controles efectivos fail-closed antes de encolar o entregar en modo operativo:
+    // Controles efectivos fail-closed OBLIGATORIOS en toda distribución operativa:
     if (!/^[a-f0-9]{64}$/.test(normalizedSha)) {
       throw new Error(`DISTRIBUTION_INVALID_SHA256 (${pkg.channel}): "${normalizedSha}"`);
     }
@@ -315,17 +315,20 @@ export async function dispatchSignedPackages(
         `DISTRIBUTION_MISSING_D03_AI_NOTICE (${pkg.channel}): falta declaración autorizada de transparencia de IA`,
       );
     }
-    if (options.artifactFilePath && options.publishableGate) {
-      const gate = validatePublishableArtifactGate({
-        artifactPath: options.artifactFilePath,
-        expectedSha256: normalizedSha,
-        ...options.publishableGate,
-      });
-      if (!gate.passed) {
-        throw new Error(
-          `DISTRIBUTION_PUBLISHABLE_GATE_BLOCKED (${pkg.channel}): ${gate.violations.join(", ")}`,
-        );
-      }
+    if (!options.artifactFilePath || !options.publishableGate) {
+      throw new Error(
+        `DISTRIBUTION_MISSING_INTEGRITY_GATE (${pkg.channel}): la distribución operativa exige artifactFilePath y metadatos publishableGate`,
+      );
+    }
+    const gate = validatePublishableArtifactGate({
+      artifactPath: options.artifactFilePath,
+      expectedSha256: normalizedSha,
+      ...options.publishableGate,
+    });
+    if (!gate.passed) {
+      throw new Error(
+        `DISTRIBUTION_PUBLISHABLE_GATE_BLOCKED (${pkg.channel}): ${gate.violations.join(", ")}`,
+      );
     }
 
     // F5-OBS-03: If F4 Panel already queued this (episode_id, channel, artifact_sha256)

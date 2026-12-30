@@ -1,11 +1,16 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { execFile } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { promisify } from "node:util";
 import {
   inspectSafeZoneMarginsPixels,
   inspectSoberModePixels,
   measureRenderedRegionContrast,
 } from "./pixel-qa.js";
+
+const execFileAsync = promisify(execFile);
 
 async function main() {
   const evDir = resolve(process.cwd(), "../../docs/homologacion-v2.2/evidencias-render");
@@ -27,7 +32,7 @@ async function main() {
     );
   }
 
-  // 1b. Prueba positiva de detección: modo estándar P01 y R06 SÍ contienen píxeles naranja
+  // 1b. Prueba positiva de detección: modo estándar P01 SÍ contiene píxeles naranja
   const stdCheck = await inspectSoberModePixels(resolve(evDir, "P01-producer-720p-estandar.png"));
   assert.ok(stdCheck.orangePixelCount > 100, "P01 estándar debe contener barra Naranja Editorial");
 
@@ -52,37 +57,97 @@ async function main() {
     resolve(evDir, "P02-producer-720p-sobrio.png"),
     { x: 73, y: 563, w: 640, h: 91 },
   );
-  assert.equal(
-    plecaContrast.passedAA,
-    true,
-    `Contraste insuficiente en pleca BB-08: ${plecaContrast.contrastRatio}:1`,
-  );
+  assert.equal(plecaContrast.passedAA, true);
 
   const bb10Contrast = await measureRenderedRegionContrast(
     resolve(evDir, "R06-cuadrado-ultima-hora-BB10.png"),
     { x: 72, y: 200, w: 936, h: 200 },
   );
-  assert.equal(
-    bb10Contrast.passedAA,
-    true,
-    `Contraste insuficiente en BB-10 Última Hora: ${bb10Contrast.contrastRatio}:1`,
-  );
+  assert.equal(bb10Contrast.passedAA, true);
 
   const bb11VerdictContrast = await measureRenderedRegionContrast(
     resolve(evDir, "R07-cuadrado-dato-verificado-BB11.png"),
     { x: 72, y: 430, w: 936, h: 120 },
   );
-  assert.equal(
-    bb11VerdictContrast.passedAA,
-    true,
-    `Contraste insuficiente en veredicto BB-11 Engañosa: ${bb11VerdictContrast.contrastRatio}:1`,
-  );
+  assert.equal(bb11VerdictContrast.passedAA, true);
 
-  console.log("TEST PASSED: QA real de píxeles (0 naranja en sobrio, 0 fugas fuera de zona segura en BB-09..BB-13, contraste AA medido en píxeles)", {
-    plecaContrast: plecaContrast.contrastRatio,
-    bb10Contrast: bb10Contrast.contrastRatio,
-    bb11VerdictContrast: bb11VerdictContrast.contrastRatio,
-  });
+  // 4. PRUEBAS NEGATIVAS DE PÍXELES REALES (contraste, recortes/fuga de zona segura y modo sobrio)
+  const tmpDir = mkdtempSync(join(tmpdir(), "michi-pixel-neg-"));
+  try {
+    // 4a. Negativa modo sobrio: inyectar bloque Naranja Editorial #FF6B2B -> DEBE ser rechazado
+    const badSoberPng = join(tmpDir, "bad-sober.png");
+    await execFileAsync("ffmpeg", [
+      "-y",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0x132238:s=320x180:d=1",
+      "-vf",
+      "drawbox=x=40:y=40:w=20:h=20:color=0xFF6B2B:t=fill",
+      "-frames:v",
+      "1",
+      badSoberPng,
+    ]);
+    const badSoberRes = await inspectSoberModePixels(badSoberPng);
+    assert.equal(badSoberRes.passed, false, "Debe rechazar fotograma sobrio con píxeles naranja");
+    assert.ok(badSoberRes.orangePixelCount >= 350);
+
+    // 4b. Negativa recortes/zona segura: fuga en margen prohibido x=20 (< 72) en 1080x1080 -> DEBE ser rechazada
+    const badMarginPng = join(tmpDir, "bad-margin-square.png");
+    await execFileAsync("ffmpeg", [
+      "-y",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0xF7F4EE:s=1080x1080:d=1",
+      "-vf",
+      "drawbox=x=20:y=200:w=80:h=40:color=0x132238:t=fill",
+      "-frames:v",
+      "1",
+      badMarginPng,
+    ]);
+    const badMarginRes = await inspectSafeZoneMarginsPixels(badMarginPng, "square");
+    assert.equal(badMarginRes.passed, false, "Debe rechazar fuga de píxeles fuera de zona segura 72px");
+    assert.ok(badMarginRes.leakedPixels > 0);
+
+    // 4c. Negativa contraste: texto blanco #FFFFFF sobre Naranja Editorial #FF6B2B (~2.84:1 < 4.5:1) -> DEBE ser rechazada
+    const badContrastPng = join(tmpDir, "bad-contrast.png");
+    await execFileAsync("ffmpeg", [
+      "-y",
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=0xFF6B2B:s=400x200:d=1",
+      "-vf",
+      "drawbox=x=50:y=50:w=100:h=40:color=0xFFFFFF:t=fill",
+      "-frames:v",
+      "1",
+      badContrastPng,
+    ]);
+    const badContrastRes = await measureRenderedRegionContrast(badContrastPng, {
+      x: 0,
+      y: 0,
+      w: 400,
+      h: 200,
+    });
+    assert.equal(
+      badContrastRes.passedAA,
+      false,
+      `Contraste blanco/naranja debe fallar AA, medido=${badContrastRes.contrastRatio}:1`,
+    );
+    assert.ok(badContrastRes.contrastRatio < 3.5);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  console.log(
+    "TEST PASSED: QA real de píxeles (positivos + negativos: sobrio, fuga de zona segura y contraste AA)",
+    {
+      plecaContrast: plecaContrast.contrastRatio,
+      bb10Contrast: bb10Contrast.contrastRatio,
+      bb11VerdictContrast: bb11VerdictContrast.contrastRatio,
+    },
+  );
 }
 
 main().catch((err: unknown) => {

@@ -91,6 +91,12 @@ export type ProductionCheckpointState = {
   steps: Record<string, ProductionCheckpoint>;
 };
 
+export type ApprovedStudioAsset = {
+  path: string;
+  sha256: string;
+  homologated: true;
+};
+
 export type ProduceEpisodeInput = {
   db: SupabaseClient;
   store: ObjectStore;
@@ -101,6 +107,11 @@ export type ProduceEpisodeInput = {
   workDir: string;
   audioGenerator?: AudioGenerator;
   faultInjection?: ProductionFaultInjection;
+  /** Activos maestros aprobados y verificados por hash; si faltan, el productor usa sintéticos y los marca como provisionales */
+  approvedStudioAssets?: {
+    scenarios?: Record<number, ApprovedStudioAsset>;
+    characterLoops?: Record<string, ApprovedStudioAsset>;
+  };
   publishable?: boolean;
   requestId?: string;
   idempotencyKey?: string;
@@ -883,19 +894,43 @@ export async function produceEpisode720p(
     const fontFile = resolveSystemFont();
     const srtPath = join(assetsDir, "subtitles.srt");
     const checkedAssetPaths: string[] = [];
+    const provisionalAssetPaths: string[] = [];
 
     if (await isCheckpointValid(checkpoints.steps.visual_assets)) {
       reusedSteps.push("visual_assets");
       checkedAssetPaths.push(...Object.keys(checkpoints.steps.visual_assets.files));
+      // Determinar procedencia real de los activos reutilizados frente a approvedStudioAssets
+      const approvedPaths = new Set<string>([
+        ...Object.values(input.approvedStudioAssets?.scenarios ?? {}).map((a) => a.path),
+        ...Object.values(input.approvedStudioAssets?.characterLoops ?? {}).map((a) => a.path),
+      ]);
+      for (const p of checkedAssetPaths) {
+        if ((p.includes("scenario-") || p.includes("loop-")) && !approvedPaths.has(p)) {
+          provisionalAssetPaths.push(p);
+        }
+      }
     } else {
       executedSteps.push("visual_assets");
       const assetFiles: Record<string, string> = {};
 
       for (const [idx, scenario] of SEGMENT_SCENARIOS.entries()) {
-        const scenarioPath = join(assetsDir, `scenario-0${idx + 1}-${scenario.name}.png`);
-        await generateScenarioAsset(scenarioPath, scenario.bgColor, scenario.accent);
-        assetFiles[scenarioPath] = await sha256File(scenarioPath);
-        checkedAssetPaths.push(scenarioPath);
+        const segNum = idx + 1;
+        const approved = input.approvedStudioAssets?.scenarios?.[segNum];
+        const scenarioPath = join(assetsDir, `scenario-0${segNum}-${scenario.name}.png`);
+        if (
+          approved &&
+          approved.homologated === true &&
+          existsSync(approved.path) &&
+          (await sha256File(approved.path)) === approved.sha256
+        ) {
+          assetFiles[approved.path] = approved.sha256;
+          checkedAssetPaths.push(approved.path);
+        } else {
+          await generateScenarioAsset(scenarioPath, scenario.bgColor, scenario.accent);
+          assetFiles[scenarioPath] = await sha256File(scenarioPath);
+          checkedAssetPaths.push(scenarioPath);
+          provisionalAssetPaths.push(scenarioPath);
+        }
       }
 
       const loopColors = [
@@ -903,15 +938,27 @@ export async function produceEpisode720p(
         FFMPEG_BRAND_COLORS.grisPizarra,
       ];
       for (const [idx, charKey] of CHARACTER_KEYS.entries()) {
+        const approved = input.approvedStudioAssets?.characterLoops?.[charKey];
         const loopPath = join(assetsDir, `loop-${charKey}.mp4`);
-        await generateCharacterLoopAsset(
-          loopPath,
-          loopColors[idx % loopColors.length],
-          CHARACTER_PLECA_DISPLAY[charKey].name,
-          fontFile,
-        );
-        assetFiles[loopPath] = await sha256File(loopPath);
-        checkedAssetPaths.push(loopPath);
+        if (
+          approved &&
+          approved.homologated === true &&
+          existsSync(approved.path) &&
+          (await sha256File(approved.path)) === approved.sha256
+        ) {
+          assetFiles[approved.path] = approved.sha256;
+          checkedAssetPaths.push(approved.path);
+        } else {
+          await generateCharacterLoopAsset(
+            loopPath,
+            loopColors[idx % loopColors.length],
+            CHARACTER_PLECA_DISPLAY[charKey].name,
+            fontFile,
+          );
+          assetFiles[loopPath] = await sha256File(loopPath);
+          checkedAssetPaths.push(loopPath);
+          provisionalAssetPaths.push(loopPath);
+        }
       }
 
       const srtBuild = buildTimedSrtForSegments(input.script.segments, true);
@@ -1172,13 +1219,14 @@ export async function produceEpisode720p(
       );
     }
 
-    // Gate efectivo de integridad SHA-256 y activos publicables ligado al artefacto maestro
+    // Gate efectivo de integridad SHA-256 y activos publicables determinado por procedencia real
     const computedMasterSha = existsSync(masterPath) ? await sha256File(masterPath) : "";
     const hasTragicSegment = input.script.segments.some((s) => Boolean(s.isTragic || s.tone === "sobrio"));
+    const usedProvisionalStage = provisionalAssetPaths.length > 0;
     const publishableGate = validatePublishableArtifactGate({
       artifactPath: masterPath,
       expectedSha256: computedMasterSha,
-      usedProvisionalStage: Boolean(input.publishable),
+      usedProvisionalStage,
       brandAssetsUsed: [
         resolveBrandIdentityPng("BB-01"),
         resolveBrandIdentityPng("BB-05"),
@@ -1190,9 +1238,13 @@ export async function produceEpisode720p(
       accentHexUsed: hasTragicSegment ? BRAND_COLORS.grisPizarra : BRAND_COLORS.naranjaEditorial,
       templateId: hasTragicSegment ? "BB-08" : "BB-07",
     });
-    if (!publishableGate.passed) {
+    // Si publishable !== false (salida operativa) o hay violaciones distintas a provisionales en ensayo, bloquear QA
+    const blockingGateViolations = input.publishable === false
+      ? publishableGate.violations.filter((v) => v !== "PROVISIONAL_ASSETS_IN_PUBLISHABLE_OUTPUT")
+      : publishableGate.violations;
+    if (blockingGateViolations.length > 0) {
       qa.passed = false;
-      qa.blockingFailures.push(...publishableGate.violations);
+      qa.blockingFailures.push(...blockingGateViolations);
     }
 
     if (!qa.passed) {
