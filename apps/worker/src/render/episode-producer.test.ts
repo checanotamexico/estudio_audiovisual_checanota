@@ -13,7 +13,9 @@ import {
   buildEpisodeSrt,
   buildTimedSrtForSegments,
   chunkCaptionLines,
+  resolveApprovedVisualAssets,
 } from "./episode-producer.js";
+import { createHash } from "node:crypto";
 
 const mockVoices: Record<string, { character_key: string; voice_id: string; model_id: string; is_active: boolean; validated_at: string }> = {
   anchor_01: { character_key: "anchor_01", voice_id: "v-anchor-01", model_id: "eleven_multilingual_v2", is_active: true, validated_at: "2026-12-26T00:00:00Z" },
@@ -114,7 +116,41 @@ async function main() {
     const hash = await store.getSha256("finales/2026-12-27/test.mp4");
     assert.match(hash, /^[a-f0-9]{64}$/);
 
-    console.log("TEST PASSED: F3 validacion de voces, zonas seguras, archivo corrupto, SRT y prefijos R2");
+    // 6. Resolución real de activos homologados + revalidación SHA-256 en checkpoints
+    const approvedDir = join(dir, "approved");
+    const approvedScenario = join(dir, "approved-scenario-1.png");
+    const approvedLoop = join(dir, "approved-loop-anchor.mp4");
+    writeFileSync(approvedScenario, "homologated-scenario-bytes-v1");
+    writeFileSync(approvedLoop, "homologated-loop-bytes-v1");
+    const scenSha = createHash("sha256").update("homologated-scenario-bytes-v1").digest("hex");
+    const loopSha = createHash("sha256").update("homologated-loop-bytes-v1").digest("hex");
+
+    const resolvedOk = await resolveApprovedVisualAssets({
+      assetsDir: approvedDir,
+      approvedStudioAssets: {
+        scenarios: { 1: { path: approvedScenario, sha256: scenSha, homologated: true } },
+        characterLoops: { anchor_01: { path: approvedLoop, sha256: loopSha, homologated: true } },
+      },
+    });
+    assert.equal(resolvedOk.scenarioPaths[1], approvedScenario, "Debe resolver la ruta real del escenario homologado");
+    assert.equal(resolvedOk.characterLoopPaths.anchor_01, approvedLoop, "Debe resolver la ruta real del loop homologado");
+    assert.equal(resolvedOk.tamperedApprovedAssets.length, 0);
+    assert.equal(resolvedOk.usedProvisionalStage, true, "Escenarios 2-5 faltantes siguen marcando provisional");
+
+    // Alterar 1 byte del activo homologado -> debe detectarse en revalidación
+    writeFileSync(approvedScenario, "homologated-scenario-bytes-v2");
+    const resolvedTampered = await resolveApprovedVisualAssets({
+      assetsDir: approvedDir,
+      approvedStudioAssets: {
+        scenarios: { 1: { path: approvedScenario, sha256: scenSha, homologated: true } },
+      },
+    });
+    assert.ok(
+      resolvedTampered.tamperedApprovedAssets.some((t) => t.startsWith("scenario_1:")),
+      "Alterar 1 byte de un activo homologado debe invalidar su SHA-256",
+    );
+
+    console.log("TEST PASSED: F3 validacion de voces, zonas seguras, archivo corrupto, SRT, activos homologados y prefijos R2");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

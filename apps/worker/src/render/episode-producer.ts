@@ -613,6 +613,79 @@ export async function renderProducerSegment720p(params: {
 
 const render720pSegment = renderProducerSegment720p;
 
+export type ResolvedVisualAssetsResult = {
+  scenarioPaths: Record<number, string>;
+  characterLoopPaths: Record<CharacterKey, string>;
+  provisionalAssetPaths: string[];
+  tamperedApprovedAssets: string[];
+  usedProvisionalStage: boolean;
+};
+
+/**
+ * Resuelve rutas reales de escenarios y loops de personajes validando el SHA-256 de
+ * cada activo homologado (tanto en corrida inicial como al reutilizar checkpoints).
+ */
+export async function resolveApprovedVisualAssets(params: {
+  assetsDir: string;
+  approvedStudioAssets?: ProduceEpisodeInput["approvedStudioAssets"];
+}): Promise<ResolvedVisualAssetsResult> {
+  const scenarioPaths: Record<number, string> = {};
+  const characterLoopPaths = {} as Record<CharacterKey, string>;
+  const provisionalAssetPaths: string[] = [];
+  const tamperedApprovedAssets: string[] = [];
+
+  for (const [idx, scenario] of SEGMENT_SCENARIOS.entries()) {
+    const segNum = idx + 1;
+    const approved = params.approvedStudioAssets?.scenarios?.[segNum];
+    const fallbackPath = join(params.assetsDir, `scenario-0${segNum}-${scenario.name}.png`);
+    if (approved) {
+      if (
+        approved.homologated === true &&
+        existsSync(approved.path) &&
+        (await sha256File(approved.path)) === approved.sha256
+      ) {
+        scenarioPaths[segNum] = approved.path;
+      } else {
+        tamperedApprovedAssets.push(`scenario_${segNum}:${approved.path}`);
+        scenarioPaths[segNum] = fallbackPath;
+        provisionalAssetPaths.push(fallbackPath);
+      }
+    } else {
+      scenarioPaths[segNum] = fallbackPath;
+      provisionalAssetPaths.push(fallbackPath);
+    }
+  }
+
+  for (const charKey of CHARACTER_KEYS) {
+    const approved = params.approvedStudioAssets?.characterLoops?.[charKey];
+    const fallbackPath = join(params.assetsDir, `loop-${charKey}.mp4`);
+    if (approved) {
+      if (
+        approved.homologated === true &&
+        existsSync(approved.path) &&
+        (await sha256File(approved.path)) === approved.sha256
+      ) {
+        characterLoopPaths[charKey] = approved.path;
+      } else {
+        tamperedApprovedAssets.push(`character_loop_${charKey}:${approved.path}`);
+        characterLoopPaths[charKey] = fallbackPath;
+        provisionalAssetPaths.push(fallbackPath);
+      }
+    } else {
+      characterLoopPaths[charKey] = fallbackPath;
+      provisionalAssetPaths.push(fallbackPath);
+    }
+  }
+
+  return {
+    scenarioPaths,
+    characterLoopPaths,
+    provisionalAssetPaths,
+    tamperedApprovedAssets,
+    usedProvisionalStage: provisionalAssetPaths.length > 0 || tamperedApprovedAssets.length > 0,
+  };
+}
+
 export async function produceEpisode720p(
   input: ProduceEpisodeInput,
 ): Promise<ProduceEpisodeResult> {
@@ -894,43 +967,32 @@ export async function produceEpisode720p(
     const fontFile = resolveSystemFont();
     const srtPath = join(assetsDir, "subtitles.srt");
     const checkedAssetPaths: string[] = [];
-    const provisionalAssetPaths: string[] = [];
 
-    if (await isCheckpointValid(checkpoints.steps.visual_assets)) {
+    // Revalidar siempre rutas reales y SHA-256 de activos homologados (incluso al reutilizar checkpoints)
+    const resolvedAssets = await resolveApprovedVisualAssets({
+      assetsDir,
+      approvedStudioAssets: input.approvedStudioAssets,
+    });
+    const provisionalAssetPaths = [...resolvedAssets.provisionalAssetPaths];
+
+    if (
+      resolvedAssets.tamperedApprovedAssets.length === 0 &&
+      (await isCheckpointValid(checkpoints.steps.visual_assets))
+    ) {
       reusedSteps.push("visual_assets");
       checkedAssetPaths.push(...Object.keys(checkpoints.steps.visual_assets.files));
-      // Determinar procedencia real de los activos reutilizados frente a approvedStudioAssets
-      const approvedPaths = new Set<string>([
-        ...Object.values(input.approvedStudioAssets?.scenarios ?? {}).map((a) => a.path),
-        ...Object.values(input.approvedStudioAssets?.characterLoops ?? {}).map((a) => a.path),
-      ]);
-      for (const p of checkedAssetPaths) {
-        if ((p.includes("scenario-") || p.includes("loop-")) && !approvedPaths.has(p)) {
-          provisionalAssetPaths.push(p);
-        }
-      }
     } else {
       executedSteps.push("visual_assets");
       const assetFiles: Record<string, string> = {};
 
       for (const [idx, scenario] of SEGMENT_SCENARIOS.entries()) {
         const segNum = idx + 1;
-        const approved = input.approvedStudioAssets?.scenarios?.[segNum];
-        const scenarioPath = join(assetsDir, `scenario-0${segNum}-${scenario.name}.png`);
-        if (
-          approved &&
-          approved.homologated === true &&
-          existsSync(approved.path) &&
-          (await sha256File(approved.path)) === approved.sha256
-        ) {
-          assetFiles[approved.path] = approved.sha256;
-          checkedAssetPaths.push(approved.path);
-        } else {
-          await generateScenarioAsset(scenarioPath, scenario.bgColor, scenario.accent);
-          assetFiles[scenarioPath] = await sha256File(scenarioPath);
-          checkedAssetPaths.push(scenarioPath);
-          provisionalAssetPaths.push(scenarioPath);
+        const targetPath = resolvedAssets.scenarioPaths[segNum];
+        if (provisionalAssetPaths.includes(targetPath)) {
+          await generateScenarioAsset(targetPath, scenario.bgColor, scenario.accent);
         }
+        assetFiles[targetPath] = await sha256File(targetPath);
+        checkedAssetPaths.push(targetPath);
       }
 
       const loopColors = [
@@ -938,27 +1000,17 @@ export async function produceEpisode720p(
         FFMPEG_BRAND_COLORS.grisPizarra,
       ];
       for (const [idx, charKey] of CHARACTER_KEYS.entries()) {
-        const approved = input.approvedStudioAssets?.characterLoops?.[charKey];
-        const loopPath = join(assetsDir, `loop-${charKey}.mp4`);
-        if (
-          approved &&
-          approved.homologated === true &&
-          existsSync(approved.path) &&
-          (await sha256File(approved.path)) === approved.sha256
-        ) {
-          assetFiles[approved.path] = approved.sha256;
-          checkedAssetPaths.push(approved.path);
-        } else {
+        const targetPath = resolvedAssets.characterLoopPaths[charKey];
+        if (provisionalAssetPaths.includes(targetPath)) {
           await generateCharacterLoopAsset(
-            loopPath,
+            targetPath,
             loopColors[idx % loopColors.length],
             CHARACTER_PLECA_DISPLAY[charKey].name,
             fontFile,
           );
-          assetFiles[loopPath] = await sha256File(loopPath);
-          checkedAssetPaths.push(loopPath);
-          provisionalAssetPaths.push(loopPath);
         }
+        assetFiles[targetPath] = await sha256File(targetPath);
+        checkedAssetPaths.push(targetPath);
       }
 
       const srtBuild = buildTimedSrtForSegments(input.script.segments, true);
@@ -1011,9 +1063,8 @@ export async function produceEpisode720p(
 
       for (const segment of input.script.segments) {
         const primaryChar = (segment.primaryCharacter ?? segment.characters[0]) as CharacterKey;
-        const scenario = SEGMENT_SCENARIOS[(segment.number - 1) % SEGMENT_SCENARIOS.length];
-        const scenarioPath = join(assetsDir, `scenario-0${segment.number}-${scenario.name}.png`);
-        const loopPath = join(assetsDir, `loop-${primaryChar}.mp4`);
+        const scenarioPath = resolvedAssets.scenarioPaths[segment.number];
+        const loopPath = resolvedAssets.characterLoopPaths[primaryChar];
         const segAudioPath = join(audioDir, `seg-0${segment.number}.m4a`);
         const segSrtPath = join(assetsDir, `seg-0${segment.number}.srt`);
         const segOutPath = join(segmentsDir, `seg-0${segment.number}.mp4`);
@@ -1222,7 +1273,7 @@ export async function produceEpisode720p(
     // Gate efectivo de integridad SHA-256 y activos publicables determinado por procedencia real
     const computedMasterSha = existsSync(masterPath) ? await sha256File(masterPath) : "";
     const hasTragicSegment = input.script.segments.some((s) => Boolean(s.isTragic || s.tone === "sobrio"));
-    const usedProvisionalStage = provisionalAssetPaths.length > 0;
+    const usedProvisionalStage = resolvedAssets.usedProvisionalStage;
     const publishableGate = validatePublishableArtifactGate({
       artifactPath: masterPath,
       expectedSha256: computedMasterSha,
@@ -1238,7 +1289,12 @@ export async function produceEpisode720p(
       accentHexUsed: hasTragicSegment ? BRAND_COLORS.grisPizarra : BRAND_COLORS.naranjaEditorial,
       templateId: hasTragicSegment ? "BB-08" : "BB-07",
     });
-    // Si publishable !== false (salida operativa) o hay violaciones distintas a provisionales en ensayo, bloquear QA
+    if (resolvedAssets.tamperedApprovedAssets.length > 0) {
+      qa.passed = false;
+      qa.blockingFailures.push(
+        ...resolvedAssets.tamperedApprovedAssets.map((a) => `approved_asset_sha256_mismatch:${a}`),
+      );
+    }
     const blockingGateViolations = input.publishable === false
       ? publishableGate.violations.filter((v) => v !== "PROVISIONAL_ASSETS_IN_PUBLISHABLE_OUTPUT")
       : publishableGate.violations;
@@ -1264,17 +1320,29 @@ export async function produceEpisode720p(
     }
 
     // =========================================================================
-    // STEP 7: Upload to maestros/ and finales/, verify SHA-256 read-back, link DB
+    // STEP 7: Separación inequívoca entre ensayos provisionales (intermedios/)
+    // y salidas publicables (maestros/ + finales/) con lectura SHA-256.
     // =========================================================================
     executedSteps.push("storage_upload_and_verify");
     const localSha256 = await sha256File(masterPath);
-    const masterKey = `maestros/${input.episodeDate}/v${input.scriptVersion}/master-720p.mp4`;
-    const finalKey = `finales/${input.episodeDate}/v${input.scriptVersion}/episode-720p.mp4`;
+    const isRehearsalOnly = usedProvisionalStage || input.publishable === false;
+    const masterKey = isRehearsalOnly
+      ? `intermedios/${input.episodeDate}/v${input.scriptVersion}/ensayo-provisional-master-720p.mp4`
+      : `maestros/${input.episodeDate}/v${input.scriptVersion}/master-720p.mp4`;
+    const finalKey = isRehearsalOnly
+      ? `intermedios/${input.episodeDate}/v${input.scriptVersion}/ensayo-provisional-720p.mp4`
+      : `finales/${input.episodeDate}/v${input.scriptVersion}/episode-720p.mp4`;
 
     await input.store.putFile(masterKey, masterPath, "video/mp4");
     await input.store.putFile(finalKey, masterPath, "video/mp4");
-    storageKeys.maestro = masterKey;
-    storageKeys.final = finalKey;
+    if (isRehearsalOnly) {
+      storageKeys.intermedios.push(masterKey, finalKey);
+      storageKeys.maestro = null;
+      storageKeys.final = null;
+    } else {
+      storageKeys.maestro = masterKey;
+      storageKeys.final = finalKey;
+    }
 
     const verifiedStorageSha256 = await input.store.getSha256(finalKey);
     if (verifiedStorageSha256 !== localSha256) {
