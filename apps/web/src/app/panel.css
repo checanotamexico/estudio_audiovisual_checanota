@@ -3,10 +3,11 @@
   margin: auto;
   padding: 0 4% 70px;
   font:
-    15px/1.5 var(--font-geist-sans),
-    Arial,
+    15px/1.45 "Inter",
+    system-ui,
     sans-serif;
-  color: #edf2fc;
+  color: #132238;
+  background: #f7f4ee;
 }
 .desk header,
 .desk header strong,
@@ -32,7 +33,7 @@
 .desk header strong svg,
 .desk small,
 .desk a {
-  color: #ffad65;
+  color: #c2410c;
 }
 .desk header span {
   margin-right: auto;
@@ -68,9 +69,11 @@
   margin: 30px 0 20px;
 }
 .desk h1 {
-  font-weight: 750;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-weight: 800;
   font-size: clamp(24px, 3vw, 37px);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
+  color: #132238;
 }
 .desk small {
   letter-spacing: 0.12em;

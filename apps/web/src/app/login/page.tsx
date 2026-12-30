@@ -3,6 +3,9 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase";
+import { BrandMark } from "@/components/brand/BrandMark";
+import { AiTransparencyNotice } from "@/components/brand/AiTransparencyNotice";
+import { BRAND_TAGLINE } from "@/lib/brand/tokens";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,22 +37,37 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-slate-100">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#132238] px-6 py-10 text-[#F7F4EE]">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-[#132238]/15 bg-[#F7F4EE] p-8 text-[#2D3748] shadow-2xl"
       >
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-400">
-          Revisión humana
+        <div className="mb-6 border-b border-[#132238]/12 pb-5">
+          <BrandMark
+            variant="isotipo"
+            surface="positivo"
+            width={44}
+            subtitle="Estudio de Producción"
+          />
+          <p className="mt-3 text-xs font-medium text-[#2D3748]">
+            {BRAND_TAGLINE}
+          </p>
+        </div>
+
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#C2410C]">
+          Control D01 · Revisión humana obligatoria
         </p>
 
-        <h1 className="mt-3 text-3xl font-bold">El Michinoticiero</h1>
+        <h1 className="mt-2 font-display text-2xl font-extrabold text-[#132238]">
+          Acceso al Estudio
+        </h1>
 
-        <p className="mt-3 text-sm text-slate-400">
-          Inicia sesión para revisar y aprobar episodios.
+        <p className="mt-2 text-sm text-[#2D3748]">
+          Inicia sesión con tu cuenta autorizada para revisar guiones, validar
+          QA y firmar episodios.
         </p>
 
-        <label className="mt-8 block text-sm font-medium">
+        <label className="mt-6 block text-sm font-semibold text-[#132238]">
           Correo electrónico
           <input
             type="email"
@@ -57,11 +75,11 @@ export default function LoginPage() {
             onChange={(event) => setEmail(event.target.value)}
             required
             autoComplete="email"
-            className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 outline-none focus:border-orange-400"
+            className="mt-2 w-full rounded-lg border border-[#132238]/25 bg-white px-3 py-2.5 text-[#132238] outline-none focus:border-[#FF6B2B]"
           />
         </label>
 
-        <label className="mt-4 block text-sm font-medium">
+        <label className="mt-4 block text-sm font-semibold text-[#132238]">
           Contraseña
           <input
             type="password"
@@ -69,24 +87,32 @@ export default function LoginPage() {
             onChange={(event) => setPassword(event.target.value)}
             required
             autoComplete="current-password"
-            className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 outline-none focus:border-orange-400"
+            className="mt-2 w-full rounded-lg border border-[#132238]/25 bg-white px-3 py-2.5 text-[#132238] outline-none focus:border-[#FF6B2B]"
           />
         </label>
 
         {error && (
-          <p className="mt-4 rounded-lg border border-red-900 bg-red-950/40 p-3 text-sm text-red-300">
+          <p
+            role="alert"
+            className="mt-4 rounded-lg border border-[#2D3748]/30 bg-[#2D3748]/10 p-3 text-sm font-medium text-[#132238]"
+          >
             {error}
           </p>
         )}
 
+        {/* Contraste Azul Noche #132238 sobre Naranja Editorial #FF6B2B = 5.63:1 (AA) */}
         <button
           type="submit"
           disabled={loading}
-          className="mt-6 w-full rounded-lg bg-orange-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-6 w-full rounded-lg bg-[#FF6B2B] px-4 py-3 font-display text-sm font-extrabold text-[#132238] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? "Iniciando sesión..." : "Iniciar sesión"}
         </button>
       </form>
+
+      <div className="w-full max-w-md">
+        <AiTransparencyNotice compact surface="azul" />
+      </div>
     </main>
   );
 }

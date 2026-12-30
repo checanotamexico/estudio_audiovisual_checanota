@@ -1,4 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  OFFICIAL_CHARACTER_BY_CODE,
+  OFFICIAL_CHARACTER_BY_KEY,
+  OFFICIAL_CHARACTERS_V2_2,
+} from "@/lib/brand/characters";
 
 export type CharacterRoleFilter =
   | "all"
@@ -29,6 +34,8 @@ export interface CharacterRecord {
   voiceSampleUrl: string | null;
   isActive: boolean;
   createdAt: string;
+  d07PendingNote: string;
+  voicePendingD07: boolean;
   governance: CharacterGovernanceRules;
 }
 
@@ -100,26 +107,34 @@ export async function fetchPersonajesSnapshot(
   const characters: CharacterRecord[] = (charsRes.data ?? []).map((row, idx) => {
     const gov = govMap.get(row.id) ?? {};
     const voiceEntry = voiceByKey?.get(row.slug);
+    const derivedCode =
+      typeof gov.code === "string" && gov.code.trim()
+        ? gov.code.trim()
+        : deriveCharacterCode(row.slug, idx);
+    const official =
+      OFFICIAL_CHARACTER_BY_KEY.get(row.slug) ??
+      OFFICIAL_CHARACTER_BY_CODE.get(
+        derivedCode as (typeof OFFICIAL_CHARACTERS_V2_2)[number]["catCode"],
+      );
     const isMainAnchor =
-      row.slug.includes("conductora") || row.slug === "anchor_01";
+      official?.allowTragic ??
+      (row.slug.includes("conductora") || row.slug === "anchor_01");
 
-    const voiceId =
+    const rawVoiceId =
       (typeof gov.voice_id === "string" && gov.voice_id.trim()) ||
       voiceEntry?.voice_id ||
-      row.voice_model;
+      official?.voiceId ||
+      (row.voice_model && row.voice_model !== "pendiente_d07" ? row.voice_model : null);
 
     return {
       id: row.id,
       slug: row.slug,
-      code:
-        typeof gov.code === "string" && gov.code.trim()
-          ? gov.code.trim()
-          : deriveCharacterCode(row.slug, idx),
+      code: official?.catCode ?? derivedCode,
       name: row.name,
       role: row.role,
       roleCategory: classifyRole(row.role),
       voiceModel: row.voice_model,
-      voiceId,
+      voiceId: rawVoiceId,
       voiceProvider: voiceEntry?.provider || "ElevenLabs",
       rigAssetKey: row.rig_asset_key,
       imageUrl: /^https?:\/\//i.test(row.rig_asset_key)
@@ -132,6 +147,10 @@ export async function fetchPersonajesSnapshot(
           : null,
       isActive: Boolean(row.is_active),
       createdAt: row.created_at,
+      d07PendingNote:
+        official?.d07PendingNote ??
+        "Validación audiovisual y de voz sujeta a control D07.",
+      voicePendingD07: !rawVoiceId || official?.voiceStatus === "pendiente_sin_id_d07",
       governance: {
         allowTragic:
           typeof gov.allow_tragic === "boolean"
@@ -147,13 +166,15 @@ export async function fetchPersonajesSnapshot(
         stylePrompt:
           typeof gov.style_prompt === "string"
             ? gov.style_prompt
-            : `Voz clara, ritmo noticioso y apego a fuentes verificadas (${row.role}).`,
+            : official?.editorialLimits ??
+              `Voz clara, ritmo noticioso y apego a fuentes verificadas (${row.role}).`,
         restrictions:
           typeof gov.restrictions === "string"
             ? gov.restrictions
-            : isMainAnchor
-              ? "Habilitado para cobertura sobria de notas sensibles sin remates cómicos."
-              : "Sin participación en notas marcadas como sensibles/trágicas.",
+            : official?.soberWardrobeNote ??
+              (isMainAnchor
+                ? "Habilitado para cobertura sobria de notas sensibles sin remates cómicos."
+                : "Sin participación en notas marcadas como sensibles/trágicas."),
       },
     };
   });

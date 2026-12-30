@@ -1,23 +1,118 @@
 @import "tailwindcss";
 
+/* Fuentes oficiales locales (Brand Book 2.2 · Repositorio v03, sin Google Fonts remotas) */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 700;
+  src: url("/brand/v03/03_Fuentes/TTF/PlusJakartaSans-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 800;
+  src: url("/brand/v03/03_Fuentes/TTF/PlusJakartaSans-ExtraBold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  src: url("/brand/v03/03_Fuentes/TTF/Inter-VariableFont_opsz,wght.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  src: url("/brand/v03/03_Fuentes/TTF/JetBrainsMono-Medium.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  src: url("/brand/v03/03_Fuentes/TTF/JetBrainsMono-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
+@theme inline {
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-azul-noche: #132238;
+  --color-crema-papel: #F7F4EE;
+  --color-gris-pizarra: #2D3748;
+  --color-naranja-editorial: #FF6B2B;
+  --color-verde-verificado: #1E9E6A;
+  --color-naranja-texto: #C2410C;
+  --color-verde-texto: #157A52;
+}
+
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --brand-azul-noche: #132238;
+  --brand-crema-papel: #F7F4EE;
+  --brand-gris-pizarra: #2D3748;
+  --brand-naranja-editorial: #FF6B2B;
+  --brand-verde-verificado: #1E9E6A;
+  --brand-naranja-texto: #C2410C;
+  --brand-verde-texto: #157A52;
+  --brand-verde-fondo-12: rgba(30, 158, 106, 0.12);
+  --brand-accent-active: #FF6B2B;
+}
+
+/* Modo sobrio integral: elimina acentos naranja y aplica Gris Pizarra / Azul Noche */
+[data-editorial-mode="sobrio"] {
+  --brand-accent-active: #2D3748;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  font-size: 16px;
+}
+
+@media (min-width: 1024px) {
+  html {
+    font-size: 15px;
+  }
+}
+
 body {
   margin: 0;
-  background: #090d14;
-  color: #f8fafc;
-  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--brand-crema-papel);
+  color: var(--brand-gris-pizarra);
+  font-family: var(--font-sans);
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 code,
 pre,
 .font-mono {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Foco de teclado accesible sobre fondos Crema Papel y Azul Noche */
+:focus-visible {
+  outline: 2px solid var(--brand-accent-active);
+  outline-offset: 2px;
 }

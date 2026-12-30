@@ -77,6 +77,41 @@ export async function POST(request: Request) {
         );
       }
 
+      const requestedCode = payload.code?.trim().toUpperCase() || "";
+      const requestedVoiceId = payload.voiceId?.trim() || "";
+
+      // Evitar identificadores duplicados (código CAT-XX o voice_id) preservando historial
+      if (requestedCode || requestedVoiceId) {
+        const { data: existingAudits } = await db
+          .from("audit_logs")
+          .select("entity_id, metadata")
+          .eq("entity_type", "character")
+          .in("action", ["create_character", "update_character", "update_character_governance"])
+          .order("created_at", { ascending: false })
+          .limit(200);
+
+        const latestByChar = new Map<string, Record<string, unknown>>();
+        for (const row of existingAudits ?? []) {
+          if (!latestByChar.has(row.entity_id) && row.metadata && typeof row.metadata === "object") {
+            latestByChar.set(row.entity_id, row.metadata as Record<string, unknown>);
+          }
+        }
+        for (const meta of latestByChar.values()) {
+          if (requestedCode && typeof meta.code === "string" && meta.code.trim().toUpperCase() === requestedCode) {
+            return NextResponse.json(
+              { error: `El código de catálogo ${requestedCode} ya está asignado a otro personaje.` },
+              { status: 409 },
+            );
+          }
+          if (requestedVoiceId && typeof meta.voice_id === "string" && meta.voice_id.trim() === requestedVoiceId) {
+            return NextResponse.json(
+              { error: `El Voice ID "${requestedVoiceId}" ya pertenece a otro personaje (duplicado bloqueado).` },
+              { status: 409 },
+            );
+          }
+        }
+      }
+
       const { data: created, error: insErr } = await db
         .from("characters")
         .insert({

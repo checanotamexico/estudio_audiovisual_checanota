@@ -16,6 +16,10 @@ import {
   type EpisodeScript,
 } from "../pipeline/script.js";
 import {
+  FFMPEG_BRAND_COLORS,
+  resolveBrandFontForFfmpeg,
+} from "../brand/brand-v2-2.js";
+import {
   evaluateSafeZones,
   validateRenderedEpisode,
   type EpisodeQaResult,
@@ -38,11 +42,11 @@ const CHARACTER_DISPLAY: Record<CharacterKey, string> = {
 };
 
 const SEGMENT_SCENARIOS = [
-  { name: "estudio_central", bgColor: "0x0f172a", accent: "0x1d4ed8" },
-  { name: "enlace_calle", bgColor: "0x111827", accent: "0x0f766e" },
-  { name: "mesa_analisis", bgColor: "0x1e1b4b", accent: "0x4338ca" },
-  { name: "foro_comunidad", bgColor: "0x172554", accent: "0x0369a1" },
-  { name: "mesa_verificacion", bgColor: "0x0c4a6e", accent: "0x0284c7" },
+  { name: "estudio_central", bgColor: FFMPEG_BRAND_COLORS.azulNoche, accent: FFMPEG_BRAND_COLORS.naranjaEditorial },
+  { name: "enlace_calle", bgColor: FFMPEG_BRAND_COLORS.azulNoche, accent: FFMPEG_BRAND_COLORS.naranjaEditorial },
+  { name: "mesa_analisis", bgColor: FFMPEG_BRAND_COLORS.azulNoche, accent: FFMPEG_BRAND_COLORS.grisPizarra },
+  { name: "foro_comunidad", bgColor: FFMPEG_BRAND_COLORS.azulNoche, accent: FFMPEG_BRAND_COLORS.naranjaEditorial },
+  { name: "mesa_verificacion", bgColor: FFMPEG_BRAND_COLORS.azulNoche, accent: FFMPEG_BRAND_COLORS.verdeVerificado },
 ];
 
 export type ProductionFaultInjection =
@@ -106,18 +110,7 @@ export type ProduceEpisodeResult = {
 };
 
 function resolveSystemFont(): string | null {
-  const candidates = [
-    "C:/Windows/Fonts/arial.ttf",
-    "C:/Windows/Fonts/segoeui.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-  ];
-  for (const candidate of candidates) {
-    if (existsSync(candidate)) {
-      return candidate.replace(":", "\\:");
-    }
-  }
-  return null;
+  return resolveBrandFontForFfmpeg("display");
 }
 
 function escapeDrawtext(text: string): string {

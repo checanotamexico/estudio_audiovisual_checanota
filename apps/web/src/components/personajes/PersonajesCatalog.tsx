@@ -252,12 +252,12 @@ export function PersonajesCatalog({ initialSnapshot }: PersonajesCatalogProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-100 sm:text-2xl">
-            Personajes · Catálogo y Gobernanza Editorial
+          <h1 className="font-display text-xl font-extrabold tracking-tight text-[#132238] sm:text-2xl">
+            Personajes · Catálogo Oficial (CAT-01 a CAT-09)
           </h1>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Elenco activo ({snapshot.activeCount}), voces ElevenLabs, activos
-            maestros y reglas de tono editorial.
+          <p className="mt-0.5 text-xs text-[#2D3748]">
+            Elenco conciliado con Character Book 1.0 ({snapshot.activeCount}{" "}
+            activos), voces ElevenLabs sin duplicados y control D07 pendiente.
           </p>
         </div>
 
@@ -413,34 +413,41 @@ export function PersonajesCatalog({ initialSnapshot }: PersonajesCatalogProps) {
                 </div>
 
                 {/* Voice ID + Rig Asset */}
-                <div className="space-y-1.5 rounded-xl border border-slate-800 bg-[#0b1019] p-3 text-[11px]">
+                <div className="space-y-1.5 rounded-xl border border-[#132238]/15 bg-[#F7F4EE] p-3 text-[11px] text-[#2D3748]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-slate-400">
-                      <Mic className="h-3.5 w-3.5 text-amber-400" />
-                      <span className="truncate font-mono text-slate-200">
-                        {char.voiceId || char.voiceModel}
+                    <span className="inline-flex items-center gap-1.5 text-[#2D3748]">
+                      <Mic className="h-3.5 w-3.5 text-[#C2410C]" />
+                      <span className="truncate font-mono text-[#132238]">
+                        {char.voicePendingD07
+                          ? "PENDIENTE D07 (sin voice_id)"
+                          : char.voiceId || char.voiceModel}
                       </span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void handleCopyVoice(
-                          char.id,
-                          char.voiceId || char.voiceModel,
-                        )
-                      }
-                      className="inline-flex shrink-0 items-center gap-1 rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-200 hover:bg-slate-700"
-                    >
-                      {copiedId === char.id ? (
-                        <Check className="h-3 w-3 text-emerald-400" />
-                      ) : (
-                        <Copy className="h-3 w-3" />
-                      )}
-                      {copiedId === char.id ? "Copiado" : "Copiar"}
-                    </button>
+                    {!char.voicePendingD07 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleCopyVoice(
+                            char.id,
+                            char.voiceId || char.voiceModel,
+                          )
+                        }
+                        className="inline-flex shrink-0 items-center gap-1 rounded border border-[#132238]/20 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#132238] hover:bg-[#132238] hover:text-[#F7F4EE]"
+                      >
+                        {copiedId === char.id ? (
+                          <Check className="h-3 w-3 text-[#157A52]" />
+                        ) : (
+                          <Copy className="h-3 w-3" />
+                        )}
+                        {copiedId === char.id ? "Copiado" : "Copiar"}
+                      </button>
+                    )}
                   </div>
-                  <div className="truncate font-mono text-[10px] text-slate-500">
+                  <div className="truncate font-mono text-[10px] text-[#2D3748]/75">
                     Asset maestro: {char.rigAssetKey}
+                  </div>
+                  <div className="text-[10px] text-[#2D3748]">
+                    Control D07: {char.d07PendingNote}
                   </div>
                   {char.voiceSampleUrl && (
                     <audio
