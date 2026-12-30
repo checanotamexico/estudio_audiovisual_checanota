@@ -96,7 +96,26 @@ async function main() {
         detail: "EDITORIAL_FEED_URLS no está configurado.",
       });
     } else {
-      const proposals = await fetchProposalsFromFeeds(feedUrls, { now });
+      const proposals = [];
+      const feedErrors: Array<{ url: string; error: string }> = [];
+      for (const feedUrl of feedUrls) {
+        try {
+          const items = await fetchProposalsFromFeeds([feedUrl], { now });
+          proposals.push(...items);
+        } catch (feedErr: unknown) {
+          feedErrors.push({
+            url: feedUrl,
+            error: feedErr instanceof Error ? feedErr.message : String(feedErr),
+          });
+        }
+      }
+
+      if (proposals.length === 0) {
+        throw new Error(
+          `EDITORIAL_ALL_FEEDS_EMPTY_OR_FAILED: ${JSON.stringify(feedErrors)}`,
+        );
+      }
+
       const res = await runResearchTask(db, {
         proposals,
         episodeDate,
@@ -111,6 +130,7 @@ async function main() {
           episodeId: res.episodeId,
           verifiedCount: res.verifiedCount,
           scriptVersion: res.scriptVersion,
+          feedErrors,
         },
       });
     }
