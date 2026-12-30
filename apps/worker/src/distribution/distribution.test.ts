@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { createChannelPackages } from "./channel-packager.js";
 import { dispatchSignedPackages } from "./dispatcher.js";
@@ -7,7 +9,18 @@ import { sendDailyResendReport, sendGuardAlertWhatsApp } from "./notifications.j
 import { buildZipBuffer } from "./zip-packager.js";
 
 async function main() {
-  const sha = "b".repeat(64);
+  const tmpDir = mkdtempSync(path.join(tmpdir(), "michi-dist-test-"));
+  const artifactFile = path.join(tmpDir, "master.mp4");
+  writeFileSync(artifactFile, "master-bytes-for-distribution-test");
+  const sha = createHash("sha256").update(readFileSync(artifactFile)).digest("hex");
+  const validGate = {
+    usedProvisionalStage: false,
+    brandAssetsUsed: [artifactFile],
+    editorialMode: "estandar" as const,
+    primaryCharacter: "anchor_01",
+    accentHexUsed: "#FF6B2B",
+    templateId: "BB-07",
+  };
   const packages = createChannelPackages({
     episodeDate: "2026-12-20",
     title: "Resumen Informativo Valle de Toluca",
@@ -67,11 +80,24 @@ async function main() {
     }),
     rpc: async () => ({ data: null, error: { code: "PT409", message: "PUBLISH_BLOCKED" } }),
   } as unknown as Parameters<typeof dispatchSignedPackages>[0];
+  // 2a. Operational mode WITHOUT artifactFilePath or publishableGate MUST be rejected fail-closed
   await assert.rejects(
     dispatchSignedPackages(unsignedDb, "unsigned", packages, { mode: "operational" }),
+    /DISTRIBUTION_MISSING_INTEGRITY_GATE/,
+  );
+  assert.equal(unsignedWrites, 0);
+
+  // 2b. Operational mode on unsigned episode with valid gate is blocked by DB with zero writes
+  await assert.rejects(
+    dispatchSignedPackages(unsignedDb, "unsigned", packages, {
+      mode: "operational",
+      artifactFilePath: artifactFile,
+      publishableGate: validGate,
+    }),
     /PUBLISH_BLOCKED/,
   );
   assert.equal(unsignedWrites, 0);
+  rmSync(tmpDir, { recursive: true, force: true });
 
   // 3. WhatsApp 06:45 dual-admin alert + retry recovery on transient 503
   let waAttempts = 0;

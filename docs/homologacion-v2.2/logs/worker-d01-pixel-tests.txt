@@ -1,0 +1,210 @@
+
+> worker@1.0.0 build
+> tsc
+
+
+> worker@1.0.0 lint
+> tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+NOTICE:  extension "pgcrypto" already exists, skipping
+NOTICE:  trigger "require_human_approval_on_episode" for relation "public.episodes" does not exist, skipping
+NOTICE:  trigger "validate_episode_status_transition" for relation "public.episodes" does not exist, skipping
+NOTICE:  constraint "characters_cat09_d07_guard" of relation "characters" does not exist, skipping
+NOTICE:  constraint "voice_catalog_cat09_d07_guard" of relation "voice_catalog" does not exist, skipping
+ERROR:  SIGNATURE_REJECTED: stale or invalid master
+CONTEXT:  PL/pgSQL function sign_episode(uuid,text,uuid,uuid,text) line 7 at RAISE
+ERROR:  PUBLISH_BLOCKED
+CONTEXT:  PL/pgSQL function queue_distribution(uuid,text,text,text) line 14 at RAISE
+ERROR:  ADMIN_REQUIRED
+CONTEXT:  PL/pgSQL function guard_release() line 6 at RAISE
+ERROR:  PUBLICATION_BLOCKED: current master and QA required
+CONTEXT:  PL/pgSQL function guard_release() line 11 at RAISE
+ERROR:  PUBLICATION_BLOCKED: approval or digest
+CONTEXT:  PL/pgSQL function guard_release() line 22 at RAISE
+SQL statement "insert into public.distribution_jobs as d (
+    episode_id,
+    channel,
+    artifact_sha256,
+    idempotency_key,
+    delivery_mode
+  )
+  values (
+    p_episode_id,
+    p_channel,
+    v_hash,
+    p_idempotency_key,
+    'operational'
+  )
+  on conflict (idempotency_key) do update set
+    status = d.status,
+    updated_at = now()
+  where d.episode_id = excluded.episode_id
+    and d.channel = excluded.channel
+    and d.artifact_sha256 = excluded.artifact_sha256
+  returning *"
+PL/pgSQL function queue_distribution(uuid,text,text,text) line 31 at SQL statement
+ERROR:  PUBLISH_BLOCKED
+CONTEXT:  PL/pgSQL function queue_distribution(uuid,text,text,text) line 14 at RAISE
+ERROR:  PUBLICATION_BLOCKED: approval or digest
+CONTEXT:  PL/pgSQL function guard_release() line 22 at RAISE
+SQL statement "insert into publication_signatures(episode_id,artifact_sha256,signed_by,release_render)
+    values(p_episode_id,p_artifact_sha256,p_signed_by,p_render_id) returning *"
+PL/pgSQL function sign_episode(uuid,text,uuid,uuid,text) line 8 at SQL statement
+TEST PASSED: flujo integral D01 en Postgres 15 real + dispatcher.ts
+{
+  "passed": true,
+  "verifiedAt": "2026-12-30T12:33:34.485Z",
+  "migrationsApplied": 20,
+  "checks": {
+    "unapprovedSignBlocked": true,
+    "unsignedDistributionBlocked": true,
+    "nonAdminApprovalBlocked": true,
+    "failedQaApprovalBlocked": true,
+    "validApprovalSignAuditQueuePassed": true,
+    "postApproval1ByteModificationInvalidatedOldAndNewHash": true,
+    "dispatcherDiskSha256AndD03GateEnforced": true
+  }
+}
+
+> worker@1.0.0 test
+> node tests.mjs
+
+OMITIDAS en unitarias (npm run test:integration): [
+  'audio\\elevenlabs.test.ts',
+  'pilot\\pilot-suite.test.ts',
+  'pipeline\\persistence.test.ts',
+  'security\\trigger-guard.test.ts',
+  'storage\\r2.test.ts'
+]
+TEST PASSED: generador de audio por plan
+{ generatedItems: 8, totalBytes: 32 }
+✔ src\audio\audio-generator.test.ts (10517.7245ms)
+TEST PASSED: plan de audio creado
+{ items: 8 }
+✔ src\audio\audio-plan.test.ts (4601.1392ms)
+TEST PASSED: servicio de audio por personaje
+{ character: 'anchor_01', audioBytes: 3, configuredVoice: true }
+✔ src\audio\character-audio.test.ts (10528.0778ms)
+TEST PASSED: voz no validada bloqueada
+VOICE_CATALOG_UNVALIDATED: anchor_01
+✔ src\audio\voices-validation.test.ts (953.2883ms)
+TEST PASSED: stable voice keys
+✔ src\audio\voices.test.ts (1059.042ms)
+TEST PASSED: F5 separacion simulacion/operacion, recibos, WhatsApp 06:45, Resend 20:00, ZIP y cron
+✔ src\distribution\distribution.test.ts (3187.9531ms)
+TEST PASSED: F2 ciclo editorial + OBS-01 (duración real), OBS-02 (fuentes/contradicción/agencia/404) y OBS-04 (recuperación 503) verificados
+✔ src\pipeline\editorial-cycle.test.ts (6974.3138ms)
+TEST PASSED: evaluacion editorial, regionalizacion, luto y corte 04:30
+✔ src\pipeline\editorial.test.ts (6087.5918ms)
+TEST PASSED: noticia normalizada correctamente
+{
+  sourceUrl: 'https://example.com/noticia-1',
+  headline: 'Noticia de prueba',
+  summary: 'Resumen de prueba',
+  publishedAt: '2026-12-19T09:00:00.000Z',
+  contentHash: '5ba6fab8d688ba5fbb1320cb2ba8ff30ec8176c13f501456473f5cffb58ce98f',
+  metadata: { category: 'local' }
+}
+✔ src\pipeline\news.test.ts (605.666ms)
+TEST PASSED: adaptador de guion funcional
+{ version: 'script-v1', segments: 5, durationSeconds: 900 }
+✔ src\pipeline\script-adapter.test.ts (974.7015ms)
+TEST PASSED: guion válido
+✔ src\pipeline\script.test.ts (719.0044ms)
+TEST PASSED: flujo noticia a guion funcional
+{ news: 1, segments: 5, promptVersion: 'script-v1' }
+✔ src\pipeline\vertical.test.ts (3621.3564ms)
+TEST PASSED: QA bloqueó el video inválido
+{
+  passed: false,
+  failures: [
+    'loudness_measurement_failed',
+    'duration_must_be_between_840_and_960_seconds',
+    'assets_verification_missing',
+    'safe_zone_verification_missing'
+  ],
+  durationSeconds: 1
+}
+✔ src\qa\episode-qa.test.ts (2951.1283ms)
+TEST PASSED: inspector de medios funcional
+{
+  durationSeconds: 1,
+  videoDurationSeconds: 1,
+  audioDurationSeconds: 1,
+  avSyncDriftSeconds: 0,
+  videoStartTimeSeconds: 0,
+  audioStartTimeSeconds: 0,
+  avStartOffsetSeconds: 0,
+  width: 1280,
+  height: 720,
+  fps: 30,
+  avgFps: 30,
+  isConstantFps: true,
+  hasAudio: true,
+  audioCodec: 'aac',
+  audioSampleRate: 48000,
+  videoCodec: 'h264',
+  pixelFormat: 'yuv420p',
+  hasSubtitles: false,
+  subtitleCodec: null,
+  rawFfprobe: {
+    streams: [ [Object], [Object] ],
+    format: {
+      filename: 'media-probe-test.mp4',
+      nb_streams: 2,
+      nb_programs: 0,
+      nb_stream_groups: 0,
+      format_name: 'mov,mp4,m4a,3gp,3g2,mj2',
+      format_long_name: 'QuickTime / MOV',
+      start_time: '0.000000',
+      duration: '1.000000',
+      size: '4872',
+      bit_rate: '38976',
+      probe_score: 100,
+      tags: [Object]
+    }
+  }
+}
+✔ src\qa\media-probe.test.ts (2194.04ms)
+TEST PASSED: QA real de píxeles (0 naranja en sobrio, 0 fugas fuera de zona segura en BB-09..BB-13, contraste AA medido en píxeles) { plecaContrast: 13.59, bb10Contrast: 7.27, bb11VerdictContrast: 6.54 }
+✔ src\qa\pixel-qa.test.ts (9901.4661ms)
+TEST PASSED: silencio superior a 3 segundos bloqueado
+{
+  passed: false,
+  maxSilenceSeconds: 4,
+  failures: [
+    'loudness_measurement_failed',
+    'silence_over_3_seconds',
+    'duration_must_be_between_840_and_960_seconds',
+    'assets_verification_missing',
+    'safe_zone_verification_missing'
+  ]
+}
+✔ src\qa\silence-probe.test.ts (6505.7647ms)
+TEST PASSED: QA visual fail-closed Brand Book 2.2 (manifiesto vacío, geometría negativa, plantillas incompatibles, sin veredicto/fuente por defecto, D07 CAT-09, hash gate, D03)
+✔ src\qa\visual-qa.test.ts (9709.1802ms)
+TEST PASSED: F3 validacion de voces, zonas seguras, archivo corrupto, SRT y prefijos R2
+✔ src\render\episode-producer.test.ts (4862.2144ms)
+TEST PASSED: renderizador 720p con audio funcional
+{ width: 1280, height: 720, fps: 30, audioCodec: 'aac' }
+✔ src\render\episode-renderer.test.ts (7416.874ms)
+TEST PASSED: render sintético 720p correcto
+width=1280
+height=720
+r_frame_rate=30/1
+r_frame_rate=0/0
+✔ src\render\ffmpeg.test.ts (3264.16ms)
+TEST PASSED: manifiesto de render 720p
+✔ src\render\manifest.test.ts (1793.1575ms)
+TEST PASSED: flujo real episode-producer (estándar/sobrio) + multiformato Brand Book 2.2 (720p, 1080p, BB-09/10/11, BB-12, BB-13 con acentos y marcas v03)
+✔ src\render\multiformat-v2-2.test.ts (26610.6999ms)
+TEST PASSED: perfil de produccion 1920x1080 @ 30fps certificado
+✔ src\render\production-1080p.test.ts (9839.4774ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58597.3689

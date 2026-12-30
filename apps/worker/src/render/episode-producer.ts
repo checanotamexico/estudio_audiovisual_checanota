@@ -16,6 +16,23 @@ import {
   type EpisodeScript,
 } from "../pipeline/script.js";
 import {
+  BRAND_COLORS,
+  FFMPEG_BRAND_COLORS,
+  OFFICIAL_SAFE_ZONES,
+  escapeFfmpegFilterPath,
+  resolveBrandFontForFfmpeg,
+  resolveBrandFontsDir,
+  resolveBrandIdentityPng,
+  resolveBrandRepoRoot,
+  wrapTextStrict,
+  writeUtf8TextFile,
+} from "../brand/brand-v2-2.js";
+import {
+  validatePublishableArtifactGate,
+  validateSoberModeCompliance,
+  verifyV03ManifestIntegrity,
+} from "../qa/visual-qa.js";
+import {
   evaluateSafeZones,
   validateRenderedEpisode,
   type EpisodeQaResult,
@@ -37,12 +54,23 @@ const CHARACTER_DISPLAY: Record<CharacterKey, string> = {
   narrator_01: "LA CHECADORA",
 };
 
+const CHARACTER_PLECA_DISPLAY: Record<CharacterKey, { name: string; role: string }> = {
+  anchor_01: { name: "Gatalina Ríos", role: "Conductora principal · Michinoticiero by Checa Nota México" },
+  anchor_02: { name: "Madame Miaurora", role: "Clima / horóscopo · Michinoticiero by Checa Nota México" },
+  reporter_01: { name: "Michi Reportero", role: "Reporte de calle · Michinoticiero by Checa Nota México" },
+  reporter_02: { name: "Mimoso", role: "Deportes · Michinoticiero by Checa Nota México" },
+  analyst_01: { name: "Lic. Garras", role: "Análisis político · Michinoticiero by Checa Nota México" },
+  comic_01: { name: "Michelle Michi", role: "Espectáculos · Michinoticiero by Checa Nota México" },
+  guest_01: { name: "Don Ronroneo", role: "Cultura y vida regional · Michinoticiero by Checa Nota México" },
+  narrator_01: { name: "La Checadora", role: "Verificación de datos · Michinoticiero by Checa Nota México" },
+};
+
 const SEGMENT_SCENARIOS = [
-  { name: "estudio_central", bgColor: "0x0f172a", accent: "0x1d4ed8" },
-  { name: "enlace_calle", bgColor: "0x111827", accent: "0x0f766e" },
-  { name: "mesa_analisis", bgColor: "0x1e1b4b", accent: "0x4338ca" },
-  { name: "foro_comunidad", bgColor: "0x172554", accent: "0x0369a1" },
-  { name: "mesa_verificacion", bgColor: "0x0c4a6e", accent: "0x0284c7" },
+  { name: "estudio_central", bgColor: FFMPEG_BRAND_COLORS.azulNoche, accent: FFMPEG_BRAND_COLORS.naranjaEditorial },
+  { name: "enlace_calle", bgColor: FFMPEG_BRAND_COLORS.azulNoche, accent: FFMPEG_BRAND_COLORS.naranjaEditorial },
+  { name: "mesa_analisis", bgColor: FFMPEG_BRAND_COLORS.azulNoche, accent: FFMPEG_BRAND_COLORS.grisPizarra },
+  { name: "foro_comunidad", bgColor: FFMPEG_BRAND_COLORS.azulNoche, accent: FFMPEG_BRAND_COLORS.naranjaEditorial },
+  { name: "mesa_verificacion", bgColor: FFMPEG_BRAND_COLORS.azulNoche, accent: FFMPEG_BRAND_COLORS.verdeVerificado },
 ];
 
 export type ProductionFaultInjection =
@@ -51,10 +79,77 @@ export type ProductionFaultInjection =
   | { type: "corrupt_file" }
   | { type: "wrong_voice"; character?: CharacterKey; wrongVoiceId?: string };
 
+export const PRODUCER_RENDER_CONFIG = {
+  profile: "720p",
+  width: 1280,
+  height: 720,
+  fps: 30,
+  videoCodec: "libx264",
+  pixelFormat: "yuv420p",
+  audioCodec: "aac",
+  audioSampleRate: 48000,
+  brandVersion: "2.2",
+  assetsVersion: "v03",
+} as const;
+
+export type ProducerRenderConfig = {
+  profile: string;
+  width: number;
+  height: number;
+  fps: number;
+  videoCodec: string;
+  pixelFormat: string;
+  audioCodec: string;
+  audioSampleRate: number;
+  brandVersion: string;
+  assetsVersion: string;
+};
+
+export type SegmentDependencyManifest = {
+  scenario: {
+    path: string;
+    sha256: string;
+    version: string;
+    homologated: boolean;
+  };
+  characterLoop: {
+    characterKey: string;
+    path: string;
+    sha256: string;
+    version: string;
+    homologated: boolean;
+  };
+  audio: {
+    path: string;
+    sha256: string;
+  };
+  subtitles: {
+    path: string;
+    sha256: string;
+  };
+  script: {
+    scriptVersion: number;
+    segmentNumber: number;
+    title: string;
+    contentSha256: string;
+  };
+  graphicResources: {
+    isotipoBB01: { path: string; sha256: string };
+    logoHorizontalBB05: { path: string; sha256: string };
+    v03ManifestSha256: string;
+  };
+  editorialMode: "estandar" | "sobrio";
+  templateId: "BB-07" | "BB-08";
+  renderConfig: ProducerRenderConfig;
+  usedProvisionalAssets: boolean;
+};
+
 export type ProductionCheckpoint = {
   step: string;
   completedAt: string;
   files: Record<string, string>; // relative or absolute path -> sha256
+  dependenciesHash?: string;
+  dependencies?: Record<string, unknown>;
 };
 
 export type ProductionCheckpointState = {
@@ -62,6 +157,13 @@ export type ProductionCheckpointState = {
   episodeDate: string;
   scriptVersion: number;
   steps: Record<string, ProductionCheckpoint>;
+};
+
+export type ApprovedStudioAsset = {
+  path: string;
+  sha256: string;
+  homologated: true;
+  version?: string;
 };
 
 export type ProduceEpisodeInput = {
@@ -74,6 +176,12 @@ export type ProduceEpisodeInput = {
   workDir: string;
   audioGenerator?: AudioGenerator;
   faultInjection?: ProductionFaultInjection;
+  /** Activos maestros aprobados y verificados por hash; si faltan, el productor usa sintéticos y los marca como provisionales */
+  approvedStudioAssets?: {
+    scenarios?: Record<number, ApprovedStudioAsset>;
+    characterLoops?: Record<string, ApprovedStudioAsset>;
+  };
+  publishable?: boolean;
   requestId?: string;
   idempotencyKey?: string;
 };
@@ -105,19 +213,8 @@ export type ProduceEpisodeResult = {
   elapsedMs: number;
 };
 
-function resolveSystemFont(): string | null {
-  const candidates = [
-    "C:/Windows/Fonts/arial.ttf",
-    "C:/Windows/Fonts/segoeui.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-  ];
-  for (const candidate of candidates) {
-    if (existsSync(candidate)) {
-      return candidate.replace(":", "\\:");
-    }
-  }
-  return null;
+function resolveSystemFont(): string {
+  return resolveBrandFontForFfmpeg("display");
 }
 
 function escapeDrawtext(text: string): string {
@@ -287,8 +384,128 @@ async function saveCheckpoints(
   await writeFile(filePath, JSON.stringify(state, null, 2), "utf8");
 }
 
-async function isCheckpointValid(cp: ProductionCheckpoint | undefined): Promise<boolean> {
+function canonicalizeValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(canonicalizeValue);
+  }
+  if (value !== null && typeof value === "object") {
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      sorted[key] = canonicalizeValue((value as Record<string, unknown>)[key]);
+    }
+    return sorted;
+  }
+  return value;
+}
+
+export function computeDependencyHash(manifest: unknown): string {
+  const canonicalJson = JSON.stringify(canonicalizeValue(manifest));
+  return createHash("sha256").update(canonicalJson, "utf8").digest("hex");
+}
+
+export async function buildSegmentDependencyManifest(params: {
+  scenarioPath: string;
+  scenarioVersion: string;
+  scenarioHomologated: boolean;
+  characterKey: string;
+  characterLoopPath: string;
+  characterLoopVersion: string;
+  characterLoopHomologated: boolean;
+  audioPath: string;
+  srtPath: string;
+  scriptVersion: number;
+  segmentNumber: number;
+  segmentTitle: string;
+  segmentContent: unknown;
+  isotipoPath?: string;
+  logoHorizontalPath?: string;
+  v03ManifestPath?: string;
+  editorialMode: "estandar" | "sobrio";
+  renderConfig?: ProducerRenderConfig;
+}): Promise<{ manifest: SegmentDependencyManifest; dependenciesHash: string }> {
+  const isotipoPath = params.isotipoPath ?? resolveBrandIdentityPng("BB-01");
+  const logoHorizontalPath = params.logoHorizontalPath ?? resolveBrandIdentityPng("BB-05");
+  const v03ManifestPath =
+    params.v03ManifestPath ?? join(resolveBrandRepoRoot(), "05_Validacion", "manifest.json");
+
+  const [
+    scenarioSha,
+    loopSha,
+    audioSha,
+    srtSha,
+    isotipoSha,
+    logoSha,
+    v03ManifestSha,
+  ] = await Promise.all([
+    sha256File(params.scenarioPath),
+    sha256File(params.characterLoopPath),
+    sha256File(params.audioPath),
+    sha256File(params.srtPath),
+    sha256File(isotipoPath),
+    sha256File(logoHorizontalPath),
+    sha256File(v03ManifestPath),
+  ]);
+
+  const manifest: SegmentDependencyManifest = {
+    scenario: {
+      path: params.scenarioPath,
+      sha256: scenarioSha,
+      version: params.scenarioVersion,
+      homologated: params.scenarioHomologated,
+    },
+    characterLoop: {
+      characterKey: params.characterKey,
+      path: params.characterLoopPath,
+      sha256: loopSha,
+      version: params.characterLoopVersion,
+      homologated: params.characterLoopHomologated,
+    },
+    audio: {
+      path: params.audioPath,
+      sha256: audioSha,
+    },
+    subtitles: {
+      path: params.srtPath,
+      sha256: srtSha,
+    },
+    script: {
+      scriptVersion: params.scriptVersion,
+      segmentNumber: params.segmentNumber,
+      title: params.segmentTitle,
+      contentSha256: computeDependencyHash(params.segmentContent),
+    },
+    graphicResources: {
+      isotipoBB01: { path: isotipoPath, sha256: isotipoSha },
+      logoHorizontalBB05: { path: logoHorizontalPath, sha256: logoSha },
+      v03ManifestSha256: v03ManifestSha,
+    },
+    editorialMode: params.editorialMode,
+    templateId: params.editorialMode === "sobrio" ? "BB-08" : "BB-07",
+    renderConfig: params.renderConfig ?? { ...PRODUCER_RENDER_CONFIG },
+    usedProvisionalAssets: !params.scenarioHomologated || !params.characterLoopHomologated,
+  };
+
+  return {
+    manifest,
+    dependenciesHash: computeDependencyHash(manifest),
+  };
+}
+
+export async function isCheckpointValidForDependencies(
+  cp: ProductionCheckpoint | undefined,
+  expectedDependenciesHash: string,
+  options?: { requireHomologated?: boolean },
+): Promise<boolean> {
   if (!cp) return false;
+  if (!cp.dependenciesHash || cp.dependenciesHash !== expectedDependenciesHash) {
+    return false;
+  }
+  if (
+    options?.requireHomologated &&
+    cp.dependencies?.usedProvisionalAssets !== false
+  ) {
+    return false;
+  }
   const entries = Object.entries(cp.files);
   if (entries.length === 0) return false;
   for (const [filePath, expectedHash] of entries) {
@@ -433,7 +650,7 @@ async function generateScenarioAsset(
   ]);
 }
 
-async function render720pSegment(params: {
+export async function renderProducerSegment720p(params: {
   scenarioPath: string;
   characterLoopPath: string;
   audioPath: string;
@@ -443,39 +660,85 @@ async function render720pSegment(params: {
   segmentNumber: number;
   title: string;
   characterLabel: string;
+  characterRole?: string;
+  primaryCharacterKey?: string;
   isTragic: boolean;
   fontFile: string | null;
-}): Promise<void> {
-  const bannerColor = params.isTragic ? "0x3f3f46" : "0x1d4ed8";
-  const safeChar = escapeDrawtext(params.characterLabel);
-  const safeTitle = escapeDrawtext(`SEG ${params.segmentNumber} | ${params.title}`);
-  const escapedSrt = escapeSubtitlesPath(params.segmentSrtPath);
+}): Promise<{ templateId: "BB-07" | "BB-08"; editorialMode: "estandar" | "sobrio"; brandAssetsUsed: string[] }> {
+  const editorialMode = params.isTragic ? "sobrio" : "estandar";
+  const templateId = params.isTragic ? "BB-08" : "BB-07";
 
-  // All visual elements strictly inside 5% title-safe margins: x in [64..1216], y in [36..684]
-  const filters: string[] = [
-    "[0:v]scale=1280:720,fps=30[bg]",
-    "[1:v]scale=320:320,fps=30[loop]",
-    "[bg][loop]overlay=(W-w)/2:118[stage]",
-  ];
-
-  const overlays = [
-    "[stage]drawbox=x=64:y=36:w=1152:h=52:color=" + bannerColor + "@0.92:t=fill",
-    "drawbox=x=64:y=496:w=1152:h=72:color=0x020617@0.90:t=fill",
-    "drawbox=x=64:y=496:w=12:h=72:color=" + bannerColor + ":t=fill",
-  ];
-
-  if (params.fontFile) {
-    overlays.push(
-      `drawtext=fontfile='${params.fontFile}':text='EL MICHINOTICIERO | ${safeChar}':x=84:y=52:fontsize=22:fontcolor=white`,
-      `drawtext=fontfile='${params.fontFile}':text='${safeTitle}':x=92:y=520:fontsize=23:fontcolor=white`,
+  if (params.isTragic && params.primaryCharacterKey && params.primaryCharacterKey !== "anchor_01") {
+    throw new Error(
+      `PRODUCER_SOBER_VIOLATION: segmento trágico ${params.segmentNumber} solo puede ser conducido por Gatalina Ríos (anchor_01), recibido=${params.primaryCharacterKey}`,
     );
   }
 
-  // Burn timed word-wrapped SRT subtitles cleanly below the lower-third inside 5% title-safe bottom margin
-  // (libass uses default PlayResY=288, so FontSize=11 ~ 27px @720p, MarginV=16 ~ 40px @720p)
-  overlays.push(
-    `subtitles='${escapedSrt}':force_style='FontName=Arial,FontSize=11,PrimaryColour=&H00FFFFFF,BackColour=&H99000000,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginL=24,MarginR=24,MarginV=16'`,
-  );
+  const displayFont = params.fontFile ?? resolveBrandFontForFfmpeg("display");
+  const bodyFont = resolveBrandFontForFfmpeg("body");
+  const fontsDir = escapeFfmpegFilterPath(resolveBrandFontsDir());
+  const isotipoPng = resolveBrandIdentityPng("BB-01");
+  const logoHorizontalPng = resolveBrandIdentityPng("BB-05");
+
+  const pleca = OFFICIAL_SAFE_ZONES["720p"].pleca; // x=73, y=563, w=640, h=91 (escala exacta de BB-07/BB-08)
+  const panelColor = params.isTragic
+    ? `${FFMPEG_BRAND_COLORS.grisPizarra}@0.96`
+    : `${FFMPEG_BRAND_COLORS.azulNoche}@0.94`;
+  const accentColor = params.isTragic
+    ? FFMPEG_BRAND_COLORS.grisPizarra
+    : FFMPEG_BRAND_COLORS.naranjaEditorial;
+
+  const textDir = join(params.outputPath, "..");
+  const wrappedTitle = wrapTextStrict(params.title, 56, 2, `segment_${params.segmentNumber}_title`);
+  const wrappedChar = wrapTextStrict(params.characterLabel, 34, 1, `segment_${params.segmentNumber}_character`);
+  const roleText =
+    params.characterRole ?? "Conductora principal · Michinoticiero by Checa Nota México";
+  const wrappedRole = wrapTextStrict(roleText, 62, 1, `segment_${params.segmentNumber}_role`);
+
+  const titleTxtPath = writeUtf8TextFile(textDir, `seg-${params.segmentNumber}-title.txt`, wrappedTitle);
+  const charTxtPath = writeUtf8TextFile(textDir, `seg-${params.segmentNumber}-char.txt`, wrappedChar);
+  const roleTxtPath = writeUtf8TextFile(textDir, `seg-${params.segmentNumber}-role.txt`, wrappedRole);
+  const escapedSrt = escapeSubtitlesPath(params.segmentSrtPath);
+
+  // Composición oficial Brand Book 2.2:
+  // [0:v] escenario Azul Noche (tenue en modo sobrio)
+  // [1:v] personaje
+  // [2:v] audio
+  // [3:v] isotipo huella v03 (BB-01 PNG RGBA) como marca de agua superior derecha (35% opacidad en estándar; omitida en sobrio)
+  // [4:v] logotipo horizontal v03 (BB-05 PNG RGBA) en cabecera institucional
+  const filters: string[] = [
+    params.isTragic
+      ? `[0:v]scale=1280:720,fps=30,eq=brightness=-0.08:saturation=0.55[bg]`
+      : `[0:v]scale=1280:720,fps=30[bg]`,
+    `[1:v]scale=320:320,fps=30[loop]`,
+    `[bg][loop]overlay=(W-w)/2:130[stage0]`,
+    params.isTragic
+      ? `[4:v]scale=210:-1,format=rgba,hue=s=0[logo_hdr]`
+      : `[4:v]scale=210:-1[logo_hdr]`,
+    `[stage0][logo_hdr]overlay=64:36[stage1]`,
+  ];
+
+  let stageRef = "[stage1]";
+  if (!params.isTragic) {
+    filters.push(
+      `[3:v]scale=52:52,format=rgba,colorchannelmixer=aa=0.38[wm]`,
+      `${stageRef}[wm]overlay=1164:38[stage2]`,
+    );
+    stageRef = "[stage2]";
+  }
+
+  const overlays = [
+    // Pleca oficial BB-07 / BB-08
+    `${stageRef}drawbox=x=${pleca.x}:y=${pleca.y}:w=${pleca.w}:h=${pleca.h}:color=${panelColor}:t=fill`,
+    `drawbox=x=${pleca.x}:y=${pleca.y}:w=8:h=${pleca.h}:color=${accentColor}:t=fill`,
+    // Titular superior dentro de zona segura (sin pérdida de acentos ni truncamiento silencioso)
+    `drawtext=fontfile='${displayFont}':textfile='${titleTxtPath}':x=296:y=46:fontsize=20:line_spacing=4:fontcolor=${FFMPEG_BRAND_COLORS.cremaPapel}`,
+    // Nombre y cargo en pleca BB-07 / BB-08
+    `drawtext=fontfile='${displayFont}':textfile='${charTxtPath}':x=${pleca.x + 22}:y=${pleca.y + 14}:fontsize=26:fontcolor=${FFMPEG_BRAND_COLORS.cremaPapel}`,
+    `drawtext=fontfile='${bodyFont}':textfile='${roleTxtPath}':x=${pleca.x + 22}:y=${pleca.y + 52}:fontsize=14:fontcolor=${FFMPEG_BRAND_COLORS.cremaPapel}@0.88`,
+    // Subtítulos con fuente oficial Inter (sin Arial) dentro de zona segura inferior
+    `subtitles='${escapedSrt}':fontsdir='${fontsDir}':force_style='FontName=Inter,FontSize=11,PrimaryColour=&H00EEF4F7,BackColour=&H99382213,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginL=24,MarginR=24,MarginV=12'`,
+  ];
 
   filters.push(`${overlays.join(",")}[outv]`);
 
@@ -493,6 +756,14 @@ async function render720pSegment(params: {
       params.characterLoopPath,
       "-i",
       params.audioPath,
+      "-loop",
+      "1",
+      "-i",
+      isotipoPng,
+      "-loop",
+      "1",
+      "-i",
+      logoHorizontalPng,
       "-filter_complex",
       filters.join(";"),
       "-map",
@@ -521,6 +792,87 @@ async function render720pSegment(params: {
     ],
     { maxBuffer: 10 * 1024 * 1024 },
   );
+
+  return {
+    templateId,
+    editorialMode,
+    brandAssetsUsed: [isotipoPng, logoHorizontalPng],
+  };
+}
+
+const render720pSegment = renderProducerSegment720p;
+
+export type ResolvedVisualAssetsResult = {
+  scenarioPaths: Record<number, string>;
+  characterLoopPaths: Record<CharacterKey, string>;
+  provisionalAssetPaths: string[];
+  tamperedApprovedAssets: string[];
+  usedProvisionalStage: boolean;
+};
+
+/**
+ * Resuelve rutas reales de escenarios y loops de personajes validando el SHA-256 de
+ * cada activo homologado (tanto en corrida inicial como al reutilizar checkpoints).
+ */
+export async function resolveApprovedVisualAssets(params: {
+  assetsDir: string;
+  approvedStudioAssets?: ProduceEpisodeInput["approvedStudioAssets"];
+}): Promise<ResolvedVisualAssetsResult> {
+  const scenarioPaths: Record<number, string> = {};
+  const characterLoopPaths = {} as Record<CharacterKey, string>;
+  const provisionalAssetPaths: string[] = [];
+  const tamperedApprovedAssets: string[] = [];
+
+  for (const [idx, scenario] of SEGMENT_SCENARIOS.entries()) {
+    const segNum = idx + 1;
+    const approved = params.approvedStudioAssets?.scenarios?.[segNum];
+    const fallbackPath = join(params.assetsDir, `scenario-0${segNum}-${scenario.name}.png`);
+    if (approved) {
+      if (
+        approved.homologated === true &&
+        existsSync(approved.path) &&
+        (await sha256File(approved.path)) === approved.sha256
+      ) {
+        scenarioPaths[segNum] = approved.path;
+      } else {
+        tamperedApprovedAssets.push(`scenario_${segNum}:${approved.path}`);
+        scenarioPaths[segNum] = fallbackPath;
+        provisionalAssetPaths.push(fallbackPath);
+      }
+    } else {
+      scenarioPaths[segNum] = fallbackPath;
+      provisionalAssetPaths.push(fallbackPath);
+    }
+  }
+
+  for (const charKey of CHARACTER_KEYS) {
+    const approved = params.approvedStudioAssets?.characterLoops?.[charKey];
+    const fallbackPath = join(params.assetsDir, `loop-${charKey}.mp4`);
+    if (approved) {
+      if (
+        approved.homologated === true &&
+        existsSync(approved.path) &&
+        (await sha256File(approved.path)) === approved.sha256
+      ) {
+        characterLoopPaths[charKey] = approved.path;
+      } else {
+        tamperedApprovedAssets.push(`character_loop_${charKey}:${approved.path}`);
+        characterLoopPaths[charKey] = fallbackPath;
+        provisionalAssetPaths.push(fallbackPath);
+      }
+    } else {
+      characterLoopPaths[charKey] = fallbackPath;
+      provisionalAssetPaths.push(fallbackPath);
+    }
+  }
+
+  return {
+    scenarioPaths,
+    characterLoopPaths,
+    provisionalAssetPaths,
+    tamperedApprovedAssets,
+    usedProvisionalStage: provisionalAssetPaths.length > 0 || tamperedApprovedAssets.length > 0,
+  };
 }
 
 export async function produceEpisode720p(
@@ -745,10 +1097,28 @@ export async function produceEpisode720p(
     const audioDir = join(input.workDir, "audio");
     await mkdir(audioDir, { recursive: true });
     let totalAudioChars = 0;
+    const audioDependencies = {
+      scriptVersion: input.scriptVersion,
+      planHash: computeDependencyHash(
+        plan.map((item) => ({
+          character: item.character,
+          voiceId: item.voiceId,
+          text: item.text,
+        })),
+      ),
+      segmentsDuration: input.script.segments.map((s) => ({
+        number: s.number,
+        durationSeconds: s.durationSeconds,
+      })),
+    };
+    const audioDependenciesHash = computeDependencyHash(audioDependencies);
 
     if (
       fault.type !== "silence_4_1s" &&
-      (await isCheckpointValid(checkpoints.steps.audio_synthesis))
+      (await isCheckpointValidForDependencies(
+        checkpoints.steps.audio_synthesis,
+        audioDependenciesHash,
+      ))
     ) {
       reusedSteps.push("audio_synthesis");
     } else {
@@ -791,6 +1161,8 @@ export async function produceEpisode720p(
           step: "audio_synthesis",
           completedAt: new Date().toISOString(),
           files: audioFiles,
+          dependenciesHash: audioDependenciesHash,
+          dependencies: audioDependencies,
         };
         await saveCheckpoints(checkpointPath, checkpoints);
       }
@@ -805,7 +1177,51 @@ export async function produceEpisode720p(
     const srtPath = join(assetsDir, "subtitles.srt");
     const checkedAssetPaths: string[] = [];
 
-    if (await isCheckpointValid(checkpoints.steps.visual_assets)) {
+    // Revalidar siempre rutas reales y SHA-256 de activos homologados (incluso al reutilizar checkpoints)
+    const resolvedAssets = await resolveApprovedVisualAssets({
+      assetsDir,
+      approvedStudioAssets: input.approvedStudioAssets,
+    });
+    const provisionalAssetPaths = [...resolvedAssets.provisionalAssetPaths];
+    const v03ManifestPath = join(resolveBrandRepoRoot(), "05_Validacion", "manifest.json");
+    const v03ManifestSha256 = await sha256File(v03ManifestPath);
+    const visualDependencies = {
+      scriptVersion: input.scriptVersion,
+      scriptContentSha256: computeDependencyHash(input.script),
+      v03ManifestSha256,
+      usedProvisionalAssets: resolvedAssets.usedProvisionalStage,
+      scenarios: SEGMENT_SCENARIOS.map((_, idx) => {
+        const segNum = idx + 1;
+        const approved = input.approvedStudioAssets?.scenarios?.[segNum];
+        return {
+          segNum,
+          path: resolvedAssets.scenarioPaths[segNum],
+          approvedSha256: approved?.sha256 ?? null,
+          version: approved?.version ?? "provisional",
+          homologated: !provisionalAssetPaths.includes(resolvedAssets.scenarioPaths[segNum]),
+        };
+      }),
+      characterLoops: CHARACTER_KEYS.map((charKey) => {
+        const approved = input.approvedStudioAssets?.characterLoops?.[charKey];
+        return {
+          charKey,
+          path: resolvedAssets.characterLoopPaths[charKey],
+          approvedSha256: approved?.sha256 ?? null,
+          version: approved?.version ?? "provisional",
+          homologated: !provisionalAssetPaths.includes(resolvedAssets.characterLoopPaths[charKey]),
+        };
+      }),
+    };
+    const visualDependenciesHash = computeDependencyHash(visualDependencies);
+
+    if (
+      resolvedAssets.tamperedApprovedAssets.length === 0 &&
+      (await isCheckpointValidForDependencies(
+        checkpoints.steps.visual_assets,
+        visualDependenciesHash,
+        { requireHomologated: !resolvedAssets.usedProvisionalStage },
+      ))
+    ) {
       reusedSteps.push("visual_assets");
       checkedAssetPaths.push(...Object.keys(checkpoints.steps.visual_assets.files));
     } else {
@@ -813,26 +1229,31 @@ export async function produceEpisode720p(
       const assetFiles: Record<string, string> = {};
 
       for (const [idx, scenario] of SEGMENT_SCENARIOS.entries()) {
-        const scenarioPath = join(assetsDir, `scenario-0${idx + 1}-${scenario.name}.png`);
-        await generateScenarioAsset(scenarioPath, scenario.bgColor, scenario.accent);
-        assetFiles[scenarioPath] = await sha256File(scenarioPath);
-        checkedAssetPaths.push(scenarioPath);
+        const segNum = idx + 1;
+        const targetPath = resolvedAssets.scenarioPaths[segNum];
+        if (provisionalAssetPaths.includes(targetPath)) {
+          await generateScenarioAsset(targetPath, scenario.bgColor, scenario.accent);
+        }
+        assetFiles[targetPath] = await sha256File(targetPath);
+        checkedAssetPaths.push(targetPath);
       }
 
       const loopColors = [
-        "0x2563eb", "0x7c3aed", "0x0d9488", "0xd97706",
-        "0x4f46e5", "0xdb2777", "0x0284c7", "0x059669",
+        FFMPEG_BRAND_COLORS.azulNoche,
+        FFMPEG_BRAND_COLORS.grisPizarra,
       ];
       for (const [idx, charKey] of CHARACTER_KEYS.entries()) {
-        const loopPath = join(assetsDir, `loop-${charKey}.mp4`);
-        await generateCharacterLoopAsset(
-          loopPath,
-          loopColors[idx % loopColors.length],
-          CHARACTER_DISPLAY[charKey],
-          fontFile,
-        );
-        assetFiles[loopPath] = await sha256File(loopPath);
-        checkedAssetPaths.push(loopPath);
+        const targetPath = resolvedAssets.characterLoopPaths[charKey];
+        if (provisionalAssetPaths.includes(targetPath)) {
+          await generateCharacterLoopAsset(
+            targetPath,
+            loopColors[idx % loopColors.length],
+            CHARACTER_PLECA_DISPLAY[charKey].name,
+            fontFile,
+          );
+        }
+        assetFiles[targetPath] = await sha256File(targetPath);
+        checkedAssetPaths.push(targetPath);
       }
 
       const srtBuild = buildTimedSrtForSegments(input.script.segments, true);
@@ -856,42 +1277,78 @@ export async function produceEpisode720p(
         step: "visual_assets",
         completedAt: new Date().toISOString(),
         files: assetFiles,
+        dependenciesHash: visualDependenciesHash,
+        dependencies: visualDependencies,
       };
       await saveCheckpoints(checkpointPath, checkpoints);
     }
 
     // =========================================================================
     // STEP 4: Render 5 segments (1280x720, 30 FPS constant, H.264 yuv420p, AAC 48kHz)
+    // Cada segmento valida su propio manifiesto de dependencias SHA-256 antes de reutilizar.
     // =========================================================================
     const segmentsDir = join(input.workDir, "segments");
     await mkdir(segmentsDir, { recursive: true });
     const segmentPaths: string[] = [];
+    const segFiles: Record<string, string> = {};
+    const segmentDepHashes: Record<string, string> = {};
+    let anySegmentRerendered = false;
 
-    if (
-      fault.type !== "silence_4_1s" &&
-      (await isCheckpointValid(checkpoints.steps.segment_renders))
-    ) {
-      reusedSteps.push("segment_renders");
-      for (const segment of input.script.segments) {
-        const segPath = join(segmentsDir, `seg-0${segment.number}.mp4`);
-        segmentPaths.push(segPath);
-        storageKeys.intermedios.push(
-          `intermedios/${input.episodeDate}/v${input.scriptVersion}/segments/seg-0${segment.number}.mp4`,
-        );
-      }
-    } else {
-      executedSteps.push("segment_renders");
-      const segFiles: Record<string, string> = {};
+    for (const segment of input.script.segments) {
+      const primaryChar = (segment.primaryCharacter ?? segment.characters[0]) as CharacterKey;
+      const scenarioPath = resolvedAssets.scenarioPaths[segment.number];
+      const loopPath = resolvedAssets.characterLoopPaths[primaryChar];
+      const segAudioPath = join(audioDir, `seg-0${segment.number}.m4a`);
+      const segSrtPath = join(assetsDir, `seg-0${segment.number}.srt`);
+      const segOutPath = join(segmentsDir, `seg-0${segment.number}.mp4`);
+      const segStepKey = `segment_render_0${segment.number}`;
+      const isTragic = Boolean(segment.isTragic || segment.tone === "sobrio");
+      const scenarioApproved = input.approvedStudioAssets?.scenarios?.[segment.number];
+      const loopApproved = input.approvedStudioAssets?.characterLoops?.[primaryChar];
+      const scenarioHomologated = !provisionalAssetPaths.includes(scenarioPath);
+      const loopHomologated = !provisionalAssetPaths.includes(loopPath);
 
-      for (const segment of input.script.segments) {
-        const primaryChar = (segment.primaryCharacter ?? segment.characters[0]) as CharacterKey;
-        const scenario = SEGMENT_SCENARIOS[(segment.number - 1) % SEGMENT_SCENARIOS.length];
-        const scenarioPath = join(assetsDir, `scenario-0${segment.number}-${scenario.name}.png`);
-        const loopPath = join(assetsDir, `loop-${primaryChar}.mp4`);
-        const segAudioPath = join(audioDir, `seg-0${segment.number}.m4a`);
-        const segSrtPath = join(assetsDir, `seg-0${segment.number}.srt`);
-        const segOutPath = join(segmentsDir, `seg-0${segment.number}.mp4`);
+      const { manifest: segDepManifest, dependenciesHash: segDepHash } =
+        await buildSegmentDependencyManifest({
+          scenarioPath,
+          scenarioVersion: scenarioApproved?.version ?? (scenarioHomologated ? "homologated" : "provisional"),
+          scenarioHomologated,
+          characterKey: primaryChar,
+          characterLoopPath: loopPath,
+          characterLoopVersion: loopApproved?.version ?? (loopHomologated ? "homologated" : "provisional"),
+          characterLoopHomologated: loopHomologated,
+          audioPath: segAudioPath,
+          srtPath: segSrtPath,
+          scriptVersion: input.scriptVersion,
+          segmentNumber: segment.number,
+          segmentTitle: segment.title,
+          segmentContent: segment,
+          editorialMode: isTragic ? "sobrio" : "estandar",
+          renderConfig: { ...PRODUCER_RENDER_CONFIG },
+        });
+      segmentDepHashes[segStepKey] = segDepHash;
 
+      const canReuseSegment =
+        fault.type !== "silence_4_1s" &&
+        resolvedAssets.tamperedApprovedAssets.length === 0 &&
+        (await isCheckpointValidForDependencies(
+          checkpoints.steps[segStepKey],
+          segDepHash,
+          { requireHomologated: !segDepManifest.usedProvisionalAssets },
+        ));
+
+      const r2Key = `intermedios/${input.episodeDate}/v${input.scriptVersion}/segments/seg-0${segment.number}.mp4`;
+
+      if (canReuseSegment) {
+        reusedSteps.push(segStepKey);
+        const segHash = checkpoints.steps[segStepKey].files[segOutPath];
+        segFiles[segOutPath] = segHash;
+        segmentPaths.push(segOutPath);
+        storageKeys.intermedios.push(r2Key);
+      } else {
+        anySegmentRerendered = true;
+        executedSteps.push(segStepKey);
+        const plecaInfo = CHARACTER_PLECA_DISPLAY[primaryChar];
         await render720pSegment({
           scenarioPath,
           characterLoopPath: loopPath,
@@ -901,8 +1358,10 @@ export async function produceEpisode720p(
           durationSeconds: segment.durationSeconds,
           segmentNumber: segment.number,
           title: segment.title,
-          characterLabel: CHARACTER_DISPLAY[primaryChar] ?? primaryChar,
-          isTragic: Boolean(segment.isTragic),
+          characterLabel: plecaInfo?.name ?? CHARACTER_DISPLAY[primaryChar] ?? primaryChar,
+          characterRole: plecaInfo?.role,
+          primaryCharacterKey: primaryChar,
+          isTragic,
           fontFile,
         });
 
@@ -910,7 +1369,6 @@ export async function produceEpisode720p(
         segFiles[segOutPath] = segHash;
         segmentPaths.push(segOutPath);
 
-        const r2Key = `intermedios/${input.episodeDate}/v${input.scriptVersion}/segments/seg-0${segment.number}.mp4`;
         await input.store.putFile(r2Key, segOutPath, "video/mp4");
         storageKeys.intermedios.push(r2Key);
 
@@ -926,20 +1384,43 @@ export async function produceEpisode720p(
               segmentNumber: segment.number,
               scriptVersion: input.scriptVersion,
               renderJobId,
+              dependenciesHash: segDepHash,
+              usedProvisionalAssets: segDepManifest.usedProvisionalAssets,
             },
           },
           { onConflict: "episode_id,storage_key" },
         );
-      }
 
+        if (fault.type !== "silence_4_1s") {
+          checkpoints.steps[segStepKey] = {
+            step: segStepKey,
+            completedAt: new Date().toISOString(),
+            files: { [segOutPath]: segHash },
+            dependenciesHash: segDepHash,
+            dependencies: segDepManifest as unknown as Record<string, unknown>,
+          };
+          await saveCheckpoints(checkpointPath, checkpoints);
+        }
+      }
+    }
+
+    if (anySegmentRerendered) {
+      executedSteps.push("segment_renders");
       if (fault.type !== "silence_4_1s") {
         checkpoints.steps.segment_renders = {
           step: "segment_renders",
           completedAt: new Date().toISOString(),
           files: segFiles,
+          dependenciesHash: computeDependencyHash(segmentDepHashes),
+          dependencies: {
+            segments: segmentDepHashes,
+            usedProvisionalAssets: resolvedAssets.usedProvisionalStage,
+          },
         };
         await saveCheckpoints(checkpointPath, checkpoints);
       }
+    } else {
+      reusedSteps.push("segment_renders");
     }
 
     // =========================================================================
@@ -1004,24 +1485,50 @@ export async function produceEpisode720p(
     }
 
     // =========================================================================
-    // STEP 6: Recorded QA (no default-true flags!)
+    // STEP 6: Recorded QA (fail-closed: liga integridad v03, modo sobrio y archivos reales)
     // =========================================================================
     executedSteps.push("qa_verification");
     const missingAssets = checkedAssetPaths.filter((p) => !existsSync(p));
+    const v03Integrity = verifyV03ManifestIntegrity();
+    const soberViolations: string[] = [];
+    for (const seg of input.script.segments) {
+      if (seg.isTragic || seg.tone === "sobrio") {
+        const primary = seg.primaryCharacter ?? seg.characters[0] ?? "";
+        const check = validateSoberModeCompliance({
+          editorialMode: "sobrio",
+          primaryCharacter: primary,
+          allowHumor: false,
+          accentHexUsed: BRAND_COLORS.grisPizarra,
+          templateId: "BB-08",
+        });
+        soberViolations.push(...check.violations);
+      }
+    }
+    const assetsReallyVerified =
+      checkedAssetPaths.length > 0 &&
+      missingAssets.length === 0 &&
+      v03Integrity.passed &&
+      soberViolations.length === 0;
+
     const assetCheck: RecordedAssetCheck = {
-      verified: true,
+      verified: assetsReallyVerified,
       checkedAssets: checkedAssetPaths,
-      missingAssets,
+      missingAssets: [
+        ...missingAssets,
+        ...v03Integrity.errors,
+        ...soberViolations,
+      ],
       voiceMappingValid: voiceValidation.valid,
       voiceMismatches: voiceValidation.mismatches,
       recordedAt: new Date().toISOString(),
     };
 
+    const pleca720 = OFFICIAL_SAFE_ZONES["720p"].pleca;
     const safeZoneCheck: RecordedSafeZoneCheck = evaluateSafeZones(1280, 720, [
-      { name: "top_banner", x: 64, y: 36, w: 1152, h: 52 },
+      { name: "header_logo", x: 64, y: 36, w: 210, h: 66 },
       { name: "character_stage", x: 480, y: 130, w: 320, h: 320 },
-      { name: "lower_third_cintillo", x: 64, y: 516, w: 1152, h: 76 },
-      { name: "subtitle_box", x: 96, y: 608, w: 1088, h: 68 },
+      { name: "pleca_oficial", x: pleca720.x, y: pleca720.y, w: pleca720.w, h: pleca720.h },
+      { name: "subtitle_box", x: 96, y: 656, w: 1088, h: 28 },
     ]);
 
     const qa = await validateRenderedEpisode(masterPath, {
@@ -1064,6 +1571,39 @@ export async function produceEpisode720p(
       );
     }
 
+    // Gate efectivo de integridad SHA-256 y activos publicables determinado por procedencia real
+    const computedMasterSha = existsSync(masterPath) ? await sha256File(masterPath) : "";
+    const hasTragicSegment = input.script.segments.some((s) => Boolean(s.isTragic || s.tone === "sobrio"));
+    const usedProvisionalStage = resolvedAssets.usedProvisionalStage;
+    const publishableGate = validatePublishableArtifactGate({
+      artifactPath: masterPath,
+      expectedSha256: computedMasterSha,
+      usedProvisionalStage,
+      brandAssetsUsed: [
+        resolveBrandIdentityPng("BB-01"),
+        resolveBrandIdentityPng("BB-05"),
+      ],
+      editorialMode: hasTragicSegment ? "sobrio" : "estandar",
+      primaryCharacter: hasTragicSegment
+        ? (input.script.segments.find((s) => s.isTragic || s.tone === "sobrio")?.primaryCharacter ?? "anchor_01")
+        : "anchor_01",
+      accentHexUsed: hasTragicSegment ? BRAND_COLORS.grisPizarra : BRAND_COLORS.naranjaEditorial,
+      templateId: hasTragicSegment ? "BB-08" : "BB-07",
+    });
+    if (resolvedAssets.tamperedApprovedAssets.length > 0) {
+      qa.passed = false;
+      qa.blockingFailures.push(
+        ...resolvedAssets.tamperedApprovedAssets.map((a) => `approved_asset_sha256_mismatch:${a}`),
+      );
+    }
+    const blockingGateViolations = input.publishable === false
+      ? publishableGate.violations.filter((v) => v !== "PROVISIONAL_ASSETS_IN_PUBLISHABLE_OUTPUT")
+      : publishableGate.violations;
+    if (blockingGateViolations.length > 0) {
+      qa.passed = false;
+      qa.blockingFailures.push(...blockingGateViolations);
+    }
+
     if (!qa.passed) {
       logger.error("production_720p_qa_failed", {
         blockingFailures: qa.blockingFailures,
@@ -1081,17 +1621,29 @@ export async function produceEpisode720p(
     }
 
     // =========================================================================
-    // STEP 7: Upload to maestros/ and finales/, verify SHA-256 read-back, link DB
+    // STEP 7: Separación inequívoca entre ensayos provisionales (intermedios/)
+    // y salidas publicables (maestros/ + finales/) con lectura SHA-256.
     // =========================================================================
     executedSteps.push("storage_upload_and_verify");
     const localSha256 = await sha256File(masterPath);
-    const masterKey = `maestros/${input.episodeDate}/v${input.scriptVersion}/master-720p.mp4`;
-    const finalKey = `finales/${input.episodeDate}/v${input.scriptVersion}/episode-720p.mp4`;
+    const isRehearsalOnly = usedProvisionalStage || input.publishable === false;
+    const masterKey = isRehearsalOnly
+      ? `intermedios/${input.episodeDate}/v${input.scriptVersion}/ensayo-provisional-master-720p.mp4`
+      : `maestros/${input.episodeDate}/v${input.scriptVersion}/master-720p.mp4`;
+    const finalKey = isRehearsalOnly
+      ? `intermedios/${input.episodeDate}/v${input.scriptVersion}/ensayo-provisional-720p.mp4`
+      : `finales/${input.episodeDate}/v${input.scriptVersion}/episode-720p.mp4`;
 
     await input.store.putFile(masterKey, masterPath, "video/mp4");
     await input.store.putFile(finalKey, masterPath, "video/mp4");
-    storageKeys.maestro = masterKey;
-    storageKeys.final = finalKey;
+    if (isRehearsalOnly) {
+      storageKeys.intermedios.push(masterKey, finalKey);
+      storageKeys.maestro = null;
+      storageKeys.final = null;
+    } else {
+      storageKeys.maestro = masterKey;
+      storageKeys.final = finalKey;
+    }
 
     const verifiedStorageSha256 = await input.store.getSha256(finalKey);
     if (verifiedStorageSha256 !== localSha256) {
@@ -1261,10 +1813,20 @@ export async function produceEpisode720p(
       },
     });
 
+    const masterAssemblyDeps = {
+      scriptVersion: input.scriptVersion,
+      segmentFiles: segFiles,
+      segmentDependencies: segmentDepHashes,
+      episodeSrtSha256: await sha256File(srtPath),
+      usedProvisionalAssets: usedProvisionalStage,
+      isRehearsalOnly,
+    };
     checkpoints.steps.master_assembly = {
       step: "master_assembly",
       completedAt: finishedAt,
       files: { [masterPath]: localSha256 },
+      dependenciesHash: computeDependencyHash(masterAssemblyDeps),
+      dependencies: masterAssemblyDeps,
     };
     await saveCheckpoints(checkpointPath, checkpoints);
 

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { StudioShell } from "@/components/layout/StudioShell";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
@@ -10,20 +9,10 @@ import {
   type AdminUserProfile,
 } from "@/lib/supabase/panel";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "El Michinoticiero · Estudio de Producción",
+  title: "MICHINOTICIERO by Checa Nota México · Estudio de Producción",
   description:
-    "Estudio de producción editorial en tiempo real, validación QA y aprobación criptográfica.",
+    "Periodismo serio, personalidad felina. Estudio de producción editorial homologado con Brand Book 2.2 Master Edition, validación QA y aprobación humana obligatoria.",
 };
 
 export default async function RootLayout({
@@ -47,7 +36,7 @@ export default async function RootLayout({
   const initialDateLabel = formatOperationalDateLongCST();
 
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="es">
       <body>
         <StudioShell
           initialUser={userProfile}

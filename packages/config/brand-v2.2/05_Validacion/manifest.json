@@ -1,0 +1,578 @@
+{
+  "version": "2.1 / activos v03",
+  "fecha": "2026-12-30",
+  "estado": "validacion tecnica local; aprobacion editorial pendiente",
+  "fuentes": "Paquete de fuentes suministrado por el propietario",
+  "activos": [
+    {
+      "id": "BB-01",
+      "nombre": "Isotipo huella negativo",
+      "archivo": "01_Identidad/michinoticiero_isotipo_huella_512_v03.svg",
+      "origen": "michinoticiero_isotipo_huella_512_v02.svg",
+      "dimensiones_px": [
+        512,
+        512
+      ],
+      "viewBox": "0 0 512 512",
+      "sha256": "60ac63b5f05e23069645d4bc41f52160667e032899562a71b6c41c541c3dcb77",
+      "sha256_fuente": "522828f9b50994a60ff042203750a4f114139295d1367104c744739f402d523e",
+      "texto_editable": 0,
+      "textos_marca_a_trazados": 0,
+      "formas_a_trazados": 5,
+      "comparacion_raster_error_medio_pct": 0.0,
+      "margen_alpha_px": [
+        84,
+        130,
+        84,
+        69
+      ],
+      "alto_M_px": null,
+      "descriptor_alto_a_140px": null,
+      "safe_xyxy": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "campos_editables": [],
+      "prueba": "OK",
+      "render_sin_fuentes": "identico pixel a pixel"
+    },
+    {
+      "id": "BB-02",
+      "nombre": "Isotipo huella positivo",
+      "archivo": "01_Identidad/michinoticiero_isotipo_huella_positivo_512_v03.svg",
+      "origen": "michinoticiero_isotipo_huella_positivo_512_v02.svg",
+      "dimensiones_px": [
+        512,
+        512
+      ],
+      "viewBox": "0 0 512 512",
+      "sha256": "9f103886e56fc6bea8da28a8b39cb4b0e2d84635edbfc1e5f6dad58f1f52ba54",
+      "sha256_fuente": "0c609e677ec0750a38e30c705c472a7832fed90877e258b9633559763a83ba5a",
+      "texto_editable": 0,
+      "textos_marca_a_trazados": 0,
+      "formas_a_trazados": 5,
+      "comparacion_raster_error_medio_pct": 0.0,
+      "margen_alpha_px": [
+        84,
+        130,
+        84,
+        69
+      ],
+      "alto_M_px": null,
+      "descriptor_alto_a_140px": null,
+      "safe_xyxy": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "campos_editables": [],
+      "prueba": "OK",
+      "render_sin_fuentes": "identico pixel a pixel"
+    },
+    {
+      "id": "BB-03",
+      "nombre": "Logotipo cuadrado negativo",
+      "archivo": "01_Identidad/michinoticiero_logo_cuadrado_2400_v03.svg",
+      "origen": "michinoticiero_logo_cuadrado_2400_v02.svg",
+      "dimensiones_px": [
+        2400,
+        2400
+      ],
+      "viewBox": "0 0 1000 1000",
+      "sha256": "32e4c08de444f9958683376775e84c1d30960b705589e83f2b1ee24b243a43b9",
+      "sha256_fuente": "7e1de14904343616144b7f4a2389b3f31cc45ecef047ceac98f4231f02f2cbb2",
+      "texto_editable": 0,
+      "textos_marca_a_trazados": 3,
+      "formas_a_trazados": 9,
+      "comparacion_raster_error_medio_pct": 1.2e-05,
+      "margen_alpha_px": [
+        564,
+        469,
+        564,
+        450
+      ],
+      "alto_M_px": 177.18,
+      "descriptor_alto_a_140px": 4.01,
+      "safe_xyxy": [
+        0,
+        0,
+        2400,
+        2400
+      ],
+      "campos_editables": [],
+      "prueba": "OK",
+      "render_sin_fuentes": "identico pixel a pixel"
+    },
+    {
+      "id": "BB-04",
+      "nombre": "Logotipo cuadrado positivo",
+      "archivo": "01_Identidad/michinoticiero_logo_cuadrado_positivo_2400_v03.svg",
+      "origen": "michinoticiero_logo_cuadrado_positivo_2400_v02.svg",
+      "dimensiones_px": [
+        2400,
+        2400
+      ],
+      "viewBox": "0 0 1000 1000",
+      "sha256": "8cab74d9fa11a8cb01cab486ba4991540583b6fb266397f2b9fba0e02e867aaf",
+      "sha256_fuente": "eddb90c83772f2dff059c32b807f5ab322f602177fe69e1ace98f31708470122",
+      "texto_editable": 0,
+      "textos_marca_a_trazados": 3,
+      "formas_a_trazados": 9,
+      "comparacion_raster_error_medio_pct": 1.2e-05,
+      "margen_alpha_px": [
+        564,
+        469,
+        564,
+        450
+      ],
+      "alto_M_px": 177.18,
+      "descriptor_alto_a_140px": 4.01,
+      "safe_xyxy": [
+        0,
+        0,
+        2400,
+        2400
+      ],
+      "campos_editables": [],
+      "prueba": "OK",
+      "render_sin_fuentes": "identico pixel a pixel"
+    },
+    {
+      "id": "BB-05",
+      "nombre": "Logotipo horizontal negativo",
+      "archivo": "01_Identidad/michinoticiero_logo_horizontal_2400_v03.svg",
+      "origen": "michinoticiero_logo_horizontal_2400_v02.svg",
+      "dimensiones_px": [
+        2400,
+        750
+      ],
+      "viewBox": "0 0 1600 500",
+      "sha256": "90d327603219b69c327c6a3e94d39a888c5cadbcade52efc8ede8164f12ac729",
+      "sha256_fuente": "a0cd5389ac568e5713cddc2cf56c7588465b2542559580fe48e4761b40e1c904",
+      "texto_editable": 0,
+      "textos_marca_a_trazados": 2,
+      "formas_a_trazados": 8,
+      "comparacion_raster_error_medio_pct": 3.9e-05,
+      "margen_alpha_px": [
+        232,
+        202,
+        157,
+        135
+      ],
+      "alto_M_px": 124.58,
+      "descriptor_alto_a_140px": 2.67,
+      "safe_xyxy": [
+        0,
+        0,
+        2400,
+        750
+      ],
+      "campos_editables": [],
+      "prueba": "OK",
+      "render_sin_fuentes": "identico pixel a pixel"
+    },
+    {
+      "id": "BB-06",
+      "nombre": "Logotipo horizontal positivo",
+      "archivo": "01_Identidad/michinoticiero_logo_horizontal_positivo_2400_v03.svg",
+      "origen": "michinoticiero_logo_horizontal_positivo_2400_v02.svg",
+      "dimensiones_px": [
+        2400,
+        750
+      ],
+      "viewBox": "0 0 1600 500",
+      "sha256": "eed491b6846f495e45c4653ff0b74b6bb3c8b7f148937acc50fdaeaecb690194",
+      "sha256_fuente": "cd899a8c1f13212da9a093a81408ca50d5ffaae7253de3bd7e9baaa5f7a74f9a",
+      "texto_editable": 0,
+      "textos_marca_a_trazados": 2,
+      "formas_a_trazados": 8,
+      "comparacion_raster_error_medio_pct": 3.6e-05,
+      "margen_alpha_px": [
+        232,
+        202,
+        157,
+        135
+      ],
+      "alto_M_px": 124.58,
+      "descriptor_alto_a_140px": 2.67,
+      "safe_xyxy": [
+        0,
+        0,
+        2400,
+        750
+      ],
+      "campos_editables": [],
+      "prueba": "OK",
+      "render_sin_fuentes": "identico pixel a pixel"
+    },
+    {
+      "id": "BB-07",
+      "nombre": "Pleca de identificación estándar",
+      "archivo": "02_Plantillas/michinoticiero_pleca_estandar_1920x1080_v03.svg",
+      "origen": "michinoticiero_pleca_estandar_1920x1080_v02.svg",
+      "dimensiones_px": [
+        1920,
+        1080
+      ],
+      "viewBox": "0 0 1920 1080",
+      "sha256": "67aea62a1b9e9fdab66e40bcb92c275f60f0313c7c5355d71334c5f465e53579",
+      "sha256_fuente": "3adaa8f2a0d972b20af4a7c57db43de400d18dfdb0d86c8bc412543543194766",
+      "texto_editable": 2,
+      "textos_marca_a_trazados": 0,
+      "formas_a_trazados": 0,
+      "comparacion_raster_error_medio_pct": 0.0,
+      "margen_alpha_px": [
+        110,
+        845,
+        850,
+        99
+      ],
+      "alto_M_px": null,
+      "descriptor_alto_a_140px": null,
+      "safe_xyxy": [
+        110,
+        845,
+        1070,
+        981
+      ],
+      "campos_editables": [
+        "nombre",
+        "cargo"
+      ],
+      "prueba": "OK"
+    },
+    {
+      "id": "BB-08",
+      "nombre": "Pleca de identificación sobria",
+      "archivo": "02_Plantillas/michinoticiero_pleca_sobria_1920x1080_v03.svg",
+      "origen": "michinoticiero_pleca_sobria_1920x1080_v02.svg",
+      "dimensiones_px": [
+        1920,
+        1080
+      ],
+      "viewBox": "0 0 1920 1080",
+      "sha256": "ced166dd6980cc2584bda638d80086c9bfa535082c28ff2de6f6ae635ccddd23",
+      "sha256_fuente": "da5d145f21817f97ed1096ddd93b107ddbc801bfa4f85e933ab60a66cae81341",
+      "texto_editable": 2,
+      "textos_marca_a_trazados": 0,
+      "formas_a_trazados": 0,
+      "comparacion_raster_error_medio_pct": 0.0,
+      "margen_alpha_px": [
+        108,
+        843,
+        848,
+        97
+      ],
+      "alto_M_px": null,
+      "descriptor_alto_a_140px": null,
+      "safe_xyxy": [
+        110,
+        845,
+        1070,
+        981
+      ],
+      "campos_editables": [
+        "nombre",
+        "cargo"
+      ],
+      "prueba": "OK"
+    },
+    {
+      "id": "BB-09",
+      "nombre": "Noticia cuadrada",
+      "archivo": "02_Plantillas/michinoticiero_noticia_cuadrada_1080x1080_v03.svg",
+      "origen": "michinoticiero_noticia_cuadrada_1080x1080_v02.svg",
+      "dimensiones_px": [
+        1080,
+        1080
+      ],
+      "viewBox": "0 0 1080 1080",
+      "sha256": "b1020cd1b2a3be5dc12ff52daec041e8ba87e32cac3d68cf3ca28a7143f7fe78",
+      "sha256_fuente": "7352eb59823c7da19930e78434ea762ad61faf16651884e9d2c4b82c709d6976",
+      "texto_editable": 9,
+      "textos_marca_a_trazados": 2,
+      "formas_a_trazados": 2,
+      "comparacion_raster_error_medio_pct": 4e-06,
+      "margen_alpha_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alto_M_px": null,
+      "descriptor_alto_a_140px": null,
+      "safe_xyxy": [
+        72,
+        72,
+        1008,
+        1008
+      ],
+      "campos_editables": [
+        "placeholder-imagen",
+        "rotulo-ejemplo",
+        "categoria",
+        "fecha",
+        "titular-1",
+        "titular-2",
+        "contexto-1",
+        "contexto-2",
+        "fuente"
+      ],
+      "prueba": "OK"
+    },
+    {
+      "id": "BB-10",
+      "nombre": "Alerta última hora",
+      "archivo": "02_Plantillas/michinoticiero_ultima_hora_1080x1080_v03.svg",
+      "origen": "michinoticiero_ultima_hora_1080x1080_v02.svg",
+      "dimensiones_px": [
+        1080,
+        1080
+      ],
+      "viewBox": "0 0 1080 1080",
+      "sha256": "21056d0d098ff481185ffe5edfc44e466fbf948d1d87690e332d1837d2c729c9",
+      "sha256_fuente": "ed9922e473348b01c759df327aa75af523d5914225e50b17706ca4254e62249f",
+      "texto_editable": 8,
+      "textos_marca_a_trazados": 2,
+      "formas_a_trazados": 2,
+      "comparacion_raster_error_medio_pct": 0.0,
+      "margen_alpha_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alto_M_px": null,
+      "descriptor_alto_a_140px": null,
+      "safe_xyxy": [
+        72,
+        72,
+        1008,
+        1008
+      ],
+      "campos_editables": [
+        "seccion",
+        "rotulo-ejemplo",
+        "titular-1",
+        "titular-2",
+        "titular-3",
+        "contexto-1",
+        "contexto-2",
+        "fuente"
+      ],
+      "prueba": "OK"
+    },
+    {
+      "id": "BB-11",
+      "nombre": "Dato verificado",
+      "archivo": "02_Plantillas/michinoticiero_dato_verificado_1080x1080_v03.svg",
+      "origen": "michinoticiero_dato_verificado_1080x1080_v02.svg",
+      "dimensiones_px": [
+        1080,
+        1080
+      ],
+      "viewBox": "0 0 1080 1080",
+      "sha256": "1b49073014e5794f001490778f81b4547600d68fa2c0fe4d3883545567a1bab5",
+      "sha256_fuente": "dc9915a732aee4c0d7db9a4100f34acfd36768d97b5a633cac93b6e9bd97d594",
+      "texto_editable": 13,
+      "textos_marca_a_trazados": 2,
+      "formas_a_trazados": 2,
+      "comparacion_raster_error_medio_pct": 4e-06,
+      "margen_alpha_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alto_M_px": null,
+      "descriptor_alto_a_140px": null,
+      "safe_xyxy": [
+        72,
+        72,
+        1008,
+        1008
+      ],
+      "campos_editables": [
+        "seccion",
+        "rotulo-ejemplo",
+        "etiqueta-afirmacion",
+        "afirmacion-1",
+        "afirmacion-2",
+        "etiqueta-resultado",
+        "resultado",
+        "etiqueta-evidencia",
+        "evidencia-1",
+        "evidencia-2",
+        "evidencia-3",
+        "fuente",
+        "fecha"
+      ],
+      "prueba": "OK"
+    },
+    {
+      "id": "BB-12",
+      "nombre": "Plantilla vertical 9:16",
+      "archivo": "02_Plantillas/michinoticiero_vertical_9x16_1080x1920_v03.svg",
+      "origen": "michinoticiero_vertical_9x16_1080x1920_v02.svg",
+      "dimensiones_px": [
+        1080,
+        1920
+      ],
+      "viewBox": "0 0 1080 1920",
+      "sha256": "0ef02f0a29e7feb991b75b57143601f20ea46f4ecbfc7a72a8bcda322548a552",
+      "sha256_fuente": "65ea6653240fb37c552dcbf2ab8fe5ed583d12b8d097362152aa7012a0789a56",
+      "texto_editable": 13,
+      "textos_marca_a_trazados": 2,
+      "formas_a_trazados": 2,
+      "comparacion_raster_error_medio_pct": 4e-06,
+      "margen_alpha_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alto_M_px": null,
+      "descriptor_alto_a_140px": null,
+      "safe_xyxy": [
+        72,
+        220,
+        920,
+        1520
+      ],
+      "campos_editables": [
+        "rotulo-ejemplo",
+        "placeholder-video",
+        "categoria",
+        "fecha",
+        "titular-1",
+        "titular-2",
+        "titular-3",
+        "contexto-1",
+        "contexto-2",
+        "fuente"
+      ],
+      "prueba": "OK"
+    },
+    {
+      "id": "BB-13",
+      "nombre": "Portada YouTube",
+      "archivo": "02_Plantillas/michinoticiero_portada_youtube_2560x1440_v03.svg",
+      "origen": "michinoticiero_portada_youtube_2560x1440_v02.svg",
+      "dimensiones_px": [
+        2560,
+        1440
+      ],
+      "viewBox": "0 0 2560 1440",
+      "sha256": "a328ac513e6415dfe1c3af4afce31b64800f7198523ca94fba14452218ee1b1e",
+      "sha256_fuente": "775a4b89f0efae4e1b504e2d67211ad040e4e04e5d8a6baad13341b2af8d074d",
+      "texto_editable": 2,
+      "textos_marca_a_trazados": 2,
+      "formas_a_trazados": 2,
+      "comparacion_raster_error_medio_pct": 1e-06,
+      "margen_alpha_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alto_M_px": null,
+      "descriptor_alto_a_140px": null,
+      "safe_xyxy": [
+        507,
+        508,
+        2053,
+        931
+      ],
+      "campos_editables": [
+        "lema"
+      ],
+      "prueba": "OK"
+    }
+  ],
+  "navegador": "No ejecutado: Chromium local sin ejecutable funcional. Verificar en navegador objetivo antes de integración web.",
+  "herramienta": "Inkscape 1.4 (e7c3feb100, 2024-10-09); Fontconfig aislado con solo fuentes del paquete",
+  "fuentes_ficheros": [
+    {
+      "archivo": "03_Fuentes/TTF/Inter-VariableFont_opsz,wght.ttf",
+      "nombre": "Inter",
+      "estilo": "Regular",
+      "version": "Version 4.001;git-66647c0bb",
+      "sha256": "acd23339f6825db28a4498840ba49c932fcd4b0f64ec950a1457ade0b1e2a511",
+      "ejes": [
+        {
+          "eje": "opsz",
+          "min": 14.0,
+          "max": 32.0,
+          "default": 14.0
+        },
+        {
+          "eje": "wght",
+          "min": 100.0,
+          "max": 900.0,
+          "default": 400.0
+        }
+      ]
+    },
+    {
+      "archivo": "03_Fuentes/TTF/JetBrainsMono-Bold.ttf",
+      "nombre": "JetBrains Mono",
+      "estilo": "Bold",
+      "version": "Version 2.211",
+      "sha256": "a2349098b9e45419e7bf0e2958d6c4937a049dded37387b08be725be4c7615f3",
+      "ejes": []
+    },
+    {
+      "archivo": "03_Fuentes/TTF/JetBrainsMono-Medium.ttf",
+      "nombre": "JetBrains Mono Medium",
+      "estilo": "Regular",
+      "version": "Version 2.211",
+      "sha256": "23d57b8a635d023c3717a9c7ac1721199d0f8c6fe4b06d4d5ba3af2170fcbaa2",
+      "ejes": []
+    },
+    {
+      "archivo": "03_Fuentes/TTF/PlusJakartaSans-Bold.ttf",
+      "nombre": "Plus Jakarta Sans",
+      "estilo": "Bold",
+      "version": "Version 2.071;gftools[0.9.30]",
+      "sha256": "71af7a0aac7db1b7e30cd389d7aabdabb44b5b5553d470ddd5aa25c0537c8108",
+      "ejes": []
+    },
+    {
+      "archivo": "03_Fuentes/TTF/PlusJakartaSans-ExtraBold.ttf",
+      "nombre": "Plus Jakarta Sans ExtraBold",
+      "estilo": "Regular",
+      "version": "Version 2.071;gftools[0.9.30]",
+      "sha256": "f95af252acb2a09e79452366d05346975e7fda7e0a5831ff671effcb2568504c",
+      "ejes": []
+    }
+  ],
+  "entradas": [
+    {
+      "archivo": "Inter,JetBrains_Mono,Plus_Jakarta_Sans.zip",
+      "sha256": "8954e0031511f5b9d88929a13c611935fbf54f655e0aed99513c5b37c85cd446"
+    },
+    {
+      "archivo": "MICHINOTICIERO_Activos_SVG_v2.1.zip",
+      "sha256": "2edd0545b077086ea629d9d1f645089104e9913da428a536a570b3d166427466"
+    },
+    {
+      "archivo": "MICHINOTICIERO_Brand_Book_2.1_Master_Edition.docx",
+      "sha256": "d5b1fee3eff2687fcbe7549cb9e077307a1074c12418223e28922cb87ba60053"
+    }
+  ],
+  "prueba_preflight": {
+    "integridad": "13/13 OK",
+    "demo_BB-09": "rechazado por EJEMPLO y marcadores",
+    "pleca_BB-07": "OK",
+    "pleca_BB-07_nombre_extenso": "rechazado por desborde"
+  },
+  "restricciones_release": [
+    "No se modifica Brand Book 2.1 original.",
+    "Verificar navegador o motor final de producción y textos reales.",
+    "Aprobación formal humana D02 y decisiones editoriales pendientes; no equivale a publicación.",
+    "No publicar PNG de muestra; no usar fuentes editables de identidad como maestros."
+  ]
+}

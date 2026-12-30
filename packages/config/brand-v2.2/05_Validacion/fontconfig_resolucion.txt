@@ -1,0 +1,16 @@
+Plus Jakarta Sans:weight=bold
+PlusJakartaSans-Bold.ttf
+Plus Jakarta Sans:weight=extrabold
+PlusJakartaSans-ExtraBold.ttf
+Inter:weight=regular
+Inter-VariableFont_opsz,wght.ttf
+Inter:weight=medium
+Inter-VariableFont_opsz,wght.ttf
+Inter:weight=demibold
+Inter-VariableFont_opsz,wght.ttf
+Inter:weight=bold
+Inter-VariableFont_opsz,wght.ttf
+JetBrains Mono:weight=medium
+JetBrainsMono-Medium.ttf
+JetBrains Mono:weight=bold
+JetBrainsMono-Bold.ttf

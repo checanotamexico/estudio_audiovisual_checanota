@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "verifiedAt": "2026-12-30T12:31:42.756Z",
+  "postgresImage": "postgres:15-alpine",
+  "consecutiveRuns": 2,
+  "historicalUuidsPreserved": 3,
+  "coexistingAliasVerified": true,
+  "uniqueCatCodes": 9,
+  "cat09ForcedInactiveAndNullVoice": true,
+  "negativeChecksBlockedByPostgres": [
+    "characters_cat09_d07_guard",
+    "voice_catalog_cat09_d07_guard",
+    "characters_cat_code_unique_idx",
+    "voice_catalog_voice_id_unique_idx"
+  ]
+}

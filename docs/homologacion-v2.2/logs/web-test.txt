@@ -1,0 +1,28 @@
+﻿
+> web@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ Brand Book 2.2: 13 activos SVG v03 y 5 fuentes TTF íntegros por SHA-256 (248.7403ms)
+✔ Brand Book 2.2: tipografía local Plus Jakarta Sans, Inter y JetBrains Mono sin Google Fonts (2.0938ms)
+✔ Brand Book 2.2: declaración D03 autorizada y D07 abierto (Pendiente) (2.7004ms)
+✔ Character Book 1.0: 9 personajes CAT-01 a CAT-09 y Brisa Centella sin voiceId inventado (1.5718ms)
+✔ R2 hashes all chunks and rejects an altered object (184.253ms)
+✔ approve 401 (73.3126ms)
+✔ approve 403 (21.1913ms)
+✔ hold 401 (17.527ms)
+✔ hold 403 (14.4765ms)
+✔ sign 401 (18.8642ms)
+✔ sign 403 (23.5305ms)
+✔ missing (16.2999ms)
+✔ unapproved (15.9026ms)
+✔ hash (12.9552ms)
+✔ R2 mismatch (21.3377ms)
+✔ valid (10.564ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2676.8883

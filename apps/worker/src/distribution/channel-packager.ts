@@ -1,3 +1,4 @@
+import { AI_TRANSPARENCY_STATEMENT } from "../brand/brand-v2-2.js";
 import { putObject } from "../storage/r2.js";
 
 export type DistributionChannel = "web" | "youtube" | "facebook" | "tiktok" | "instagram";
@@ -42,8 +43,8 @@ export function createChannelPackages(params: {
   return channels.map((channel) => {
     const caption =
       channel === "web" || channel === "youtube"
-        ? `${params.title} | Edición ${params.episodeDate}\n\n${params.summary}\n\n${hashtags.join(" ")}`
-        : `[Paquete ${channel.toUpperCase()}] ${params.title} (${params.episodeDate})\n${params.summary}\n${hashtags.join(" ")}`;
+        ? `${params.title} | Edición ${params.episodeDate}\n\n${params.summary}\n\n${AI_TRANSPARENCY_STATEMENT}\n\n${hashtags.join(" ")}`
+        : `[Paquete ${channel.toUpperCase()}] ${params.title} (${params.episodeDate})\n${params.summary}\n\n${AI_TRANSPARENCY_STATEMENT}\n${hashtags.join(" ")}`;
 
     const isSocialDownloadable = channel === "facebook" || channel === "tiktok" || channel === "instagram";
 

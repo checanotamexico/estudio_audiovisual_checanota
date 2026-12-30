@@ -259,7 +259,7 @@ export function AprobacionCenter({ initialSnapshot }: AprobacionCenterProps) {
     switch (snapshot.governanceKind) {
       case "approved_signed":
         return {
-          classes: "border-emerald-500/45 bg-emerald-500/12 text-emerald-100",
+          classes: "border-[#1E9E6A]/45 bg-[#1E9E6A]/12 text-[#157A52]",
           Icon: ShieldCheck,
           title:
             ep?.status === "published"
@@ -322,10 +322,10 @@ export function AprobacionCenter({ initialSnapshot }: AprobacionCenterProps) {
       {/* 1. ENCABEZADO OPERATIVO Y ESTADO DE LIBERACIÓN */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-100 sm:text-2xl">
+          <h1 className="font-display text-xl font-extrabold tracking-tight text-[#132238] sm:text-2xl">
             Centro de Aprobación · Expediente Editorial
           </h1>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-[#2D3748]">
             Auditoría consolidada previa a la publicación de las 08:00 AM CST y
             firma criptográfica SHA-256.
           </p>

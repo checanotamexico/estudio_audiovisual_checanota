@@ -1,0 +1,34 @@
+NOTICE:  constraint "characters_cat09_d07_guard" of relation "characters" does not exist, skipping
+NOTICE:  constraint "voice_catalog_cat09_d07_guard" of relation "voice_catalog" does not exist, skipping
+NOTICE:  column "cat_code" of relation "characters" already exists, skipping
+NOTICE:  column "d07_approved" of relation "characters" already exists, skipping
+NOTICE:  relation "characters_cat_code_unique_idx" already exists, skipping
+NOTICE:  column "cat_code" of relation "voice_catalog" already exists, skipping
+NOTICE:  column "d07_approved" of relation "voice_catalog" already exists, skipping
+NOTICE:  relation "voice_catalog_cat_code_unique_idx" already exists, skipping
+NOTICE:  relation "voice_catalog_voice_id_unique_idx" already exists, skipping
+ERROR:  new row for relation "characters" violates check constraint "characters_cat09_d07_guard"
+DETAIL:  Failing row contains (ce98a278-bca2-44a9-99ce-7af85eba410a, meteorology_01, Brisa Centella, Meteorología, pendiente_d07, maestros/personajes/cat-09-brisa-centella.png, t, 2026-12-30 12:31:38.136714+00, CAT-09, f).
+ERROR:  new row for relation "voice_catalog" violates check constraint "voice_catalog_cat09_d07_guard"
+DETAIL:  Failing row contains (c949bf4c-6d10-4d77-829d-806b7bc5cae8, meteorology_01, Brisa Centella, elevenlabs, null, eleven_multilingual_v2, es-MX, t, null, 2026-12-30 12:31:37.841735+00, CAT-09, f).
+ERROR:  duplicate key value violates unique constraint "characters_cat_code_unique_idx"
+DETAIL:  Key (cat_code)=(CAT-01) already exists.
+ERROR:  duplicate key value violates unique constraint "voice_catalog_voice_id_unique_idx"
+DETAIL:  Key (voice_id)=(pxGHiVl2LzEGISY8DEjS) already exists.
+TEST PASSED: migración SQL validada en Postgres 15 real (2 corridas idempotentes, UUIDs preservados, alias coexistentes, candados D07/unicidad)
+{
+  "passed": true,
+  "verifiedAt": "2026-12-30T12:31:42.756Z",
+  "postgresImage": "postgres:15-alpine",
+  "consecutiveRuns": 2,
+  "historicalUuidsPreserved": 3,
+  "coexistingAliasVerified": true,
+  "uniqueCatCodes": 9,
+  "cat09ForcedInactiveAndNullVoice": true,
+  "negativeChecksBlockedByPostgres": [
+    "characters_cat09_d07_guard",
+    "voice_catalog_cat09_d07_guard",
+    "characters_cat_code_unique_idx",
+    "voice_catalog_voice_id_unique_idx"
+  ]
+}

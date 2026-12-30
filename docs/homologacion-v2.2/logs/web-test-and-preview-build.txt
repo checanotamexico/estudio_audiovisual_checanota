@@ -1,0 +1,92 @@
+
+> web@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ Brand Book 2.2: 13 activos SVG v03 y 5 fuentes TTF íntegros por SHA-256 (564.5181ms)
+✔ Brand Book 2.2: tipografía local Plus Jakarta Sans, Inter y JetBrains Mono sin Google Fonts (57.2895ms)
+✔ Brand Book 2.2: declaración D03 autorizada y D07 abierto (Pendiente) (1.0577ms)
+✔ Character Book 1.0: 9 personajes CAT-01 a CAT-09 y Brisa Centella sin voiceId inventado (16.9565ms)
+✔ D01: bloqueo sin aprobación humana y aprobación válida con hash íntegro (14.9984ms)
+✔ D01: cambiar 1 byte del contenido aprobado invalida la aprobación y bloquea salida (0.5538ms)
+✔ D01: fallo de QA bloquea salida aunque exista aprobación previa (0.3567ms)
+✔ D07: ruta /api/personajes bloquea activación de CAT-09 Brisa Centella sin autorización D07 (3.6028ms)
+✔ Migración SQL 20261230120000: conciliación idempotente por alias y candados CHECK D07 (1.1919ms)
+✔ Vercel Preview guard en next.config.ts sigue intacto contra Supabase/R2 de producción (4.4776ms)
+✔ R2 hashes all chunks and rejects an altered object (498.563ms)
+✔ approve 401 (372.284ms)
+✔ approve 403 (119.5469ms)
+✔ hold 401 (78.9301ms)
+✔ hold 403 (44.6516ms)
+✔ sign 401 (69.7243ms)
+✔ sign 403 (139.7608ms)
+✔ missing (109.6906ms)
+✔ unapproved (188.4529ms)
+✔ hash (44.6466ms)
+✔ R2 mismatch (45.1446ms)
+✔ valid (41.0713ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8430.0939
+
+> web@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 2.7s
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 13.7s
+  Running TypeScript ...
+  Finished TypeScript in 15.0s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/14) ...
+  Generating static pages using 3 workers (3/14) 
+  Generating static pages using 3 workers (6/14) 
+  Generating static pages using 3 workers (10/14) 
+✓ Generating static pages using 3 workers (14/14) in 1167ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/aprobacion
+├ ƒ /api/archivos
+├ ƒ /api/configuracion
+├ ƒ /api/distribucion
+├ ƒ /api/episodes/[id]/approve
+├ ƒ /api/episodes/[id]/hold
+├ ƒ /api/episodes/[id]/sign
+├ ƒ /api/estudio
+├ ƒ /api/guiones
+├ ƒ /api/noticias
+├ ƒ /api/personajes
+├ ƒ /api/v1/[...path]
+├ ƒ /aprobacion
+├ ƒ /archivos
+├ ƒ /configuracion
+├ ƒ /costs
+├ ƒ /distribucion
+├ ƒ /episodes/[id]
+├ ƒ /estudio
+├ ƒ /guiones
+├ ƒ /login
+├ ƒ /noticias
+├ ƒ /personajes
+└ ƒ /prototipo
+
+
+ƒ Proxy (Middleware)
+
+ƒ  (Dynamic)  server-rendered on demand
+

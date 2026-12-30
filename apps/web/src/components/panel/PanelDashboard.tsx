@@ -300,12 +300,12 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-100 sm:text-2xl">
+          <h1 className="font-display text-xl font-extrabold tracking-tight text-[#132238] sm:text-2xl">
             Panel de Control
           </h1>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-[#2D3748]">
             Supervisión en tiempo real del ciclo nocturno y aprobación diaria ·{" "}
-            <span className="font-mono text-slate-300">
+            <span className="font-mono font-bold text-[#132238]">
               {snapshot.operationalDate}
             </span>
           </p>

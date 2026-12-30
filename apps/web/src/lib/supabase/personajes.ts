@@ -1,4 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  OFFICIAL_CHARACTER_BY_CODE,
+  OFFICIAL_CHARACTER_BY_KEY,
+  OFFICIAL_CHARACTERS_V2_2,
+} from "@/lib/brand/characters";
 
 export type CharacterRoleFilter =
   | "all"
@@ -29,6 +34,8 @@ export interface CharacterRecord {
   voiceSampleUrl: string | null;
   isActive: boolean;
   createdAt: string;
+  d07PendingNote: string;
+  voicePendingD07: boolean;
   governance: CharacterGovernanceRules;
 }
 
@@ -71,7 +78,7 @@ export async function fetchPersonajesSnapshot(
     supabase
       .from("characters")
       .select(
-        "id, slug, name, role, voice_model, rig_asset_key, is_active, created_at",
+        "id, slug, cat_code, name, role, voice_model, rig_asset_key, is_active, created_at",
       )
       .order("created_at", { ascending: true }),
     supabase
@@ -83,10 +90,19 @@ export async function fetchPersonajesSnapshot(
       .limit(200),
   ]);
 
+  let rows: Array<Record<string, unknown>> = (charsRes.data ?? []) as Array<Record<string, unknown>>;
   if (charsRes.error) {
-    throw new Error(
-      `No se pudo cargar el catálogo de personajes: ${charsRes.error.message}`,
-    );
+    // Fallback si la columna cat_code aún no se ha migrado en el entorno remoto
+    const fallbackRes = await supabase
+      .from("characters")
+      .select("id, slug, name, role, voice_model, rig_asset_key, is_active, created_at")
+      .order("created_at", { ascending: true });
+    if (fallbackRes.error) {
+      throw new Error(
+        `No se pudo cargar el catálogo de personajes: ${fallbackRes.error.message}`,
+      );
+    }
+    rows = (fallbackRes.data ?? []) as Array<Record<string, unknown>>;
   }
 
   // Map latest governance metadata per character id
@@ -97,34 +113,57 @@ export async function fetchPersonajesSnapshot(
     }
   }
 
-  const characters: CharacterRecord[] = (charsRes.data ?? []).map((row, idx) => {
+  const characters: CharacterRecord[] = rows.map((raw, idx) => {
+    const row = {
+      id: String(raw.id),
+      slug: String(raw.slug),
+      cat_code: typeof raw.cat_code === "string" ? raw.cat_code : null,
+      name: String(raw.name),
+      role: String(raw.role),
+      voice_model: String(raw.voice_model ?? ""),
+      rig_asset_key: String(raw.rig_asset_key ?? ""),
+      is_active: Boolean(raw.is_active),
+      created_at: String(raw.created_at ?? ""),
+    };
     const gov = govMap.get(row.id) ?? {};
     const voiceEntry = voiceByKey?.get(row.slug);
+    const derivedCode =
+      (row.cat_code && row.cat_code.trim()) ||
+      (typeof gov.code === "string" && gov.code.trim()) ||
+      deriveCharacterCode(row.slug, idx);
+    const official =
+      OFFICIAL_CHARACTER_BY_KEY.get(row.slug) ??
+      OFFICIAL_CHARACTER_BY_CODE.get(
+        derivedCode as (typeof OFFICIAL_CHARACTERS_V2_2)[number]["catCode"],
+      );
     const isMainAnchor =
-      row.slug.includes("conductora") || row.slug === "anchor_01";
+      official?.allowTragic ??
+      (row.slug.includes("conductora") || row.slug === "anchor_01");
 
-    const voiceId =
+    // Nunca usar voice_model (p. ej. "eleven_multilingual_v2") como fallback de voiceId
+    const rawVoiceId =
       (typeof gov.voice_id === "string" && gov.voice_id.trim()) ||
       voiceEntry?.voice_id ||
-      row.voice_model;
+      official?.voiceId ||
+      null;
+
+    const resolvedPortrait =
+      /^(?:https?:\/\/|\/brand\/)/i.test(row.rig_asset_key)
+        ? row.rig_asset_key
+        : null;
 
     return {
       id: row.id,
       slug: row.slug,
-      code:
-        typeof gov.code === "string" && gov.code.trim()
-          ? gov.code.trim()
-          : deriveCharacterCode(row.slug, idx),
+      code: official?.catCode ?? derivedCode,
       name: row.name,
       role: row.role,
       roleCategory: classifyRole(row.role),
       voiceModel: row.voice_model,
-      voiceId,
+      voiceId: rawVoiceId,
       voiceProvider: voiceEntry?.provider || "ElevenLabs",
       rigAssetKey: row.rig_asset_key,
-      imageUrl: /^https?:\/\//i.test(row.rig_asset_key)
-        ? row.rig_asset_key
-        : null,
+      imageUrl: resolvedPortrait,
       voiceSampleUrl:
         typeof gov.voice_sample_url === "string" &&
         /^https?:\/\//i.test(gov.voice_sample_url)
@@ -132,6 +171,10 @@ export async function fetchPersonajesSnapshot(
           : null,
       isActive: Boolean(row.is_active),
       createdAt: row.created_at,
+      d07PendingNote:
+        official?.d07PendingNote ??
+        "Validación audiovisual y de voz sujeta a control D07.",
+      voicePendingD07: !rawVoiceId || official?.voiceStatus === "pendiente_sin_id_d07",
       governance: {
         allowTragic:
           typeof gov.allow_tragic === "boolean"
@@ -147,13 +190,15 @@ export async function fetchPersonajesSnapshot(
         stylePrompt:
           typeof gov.style_prompt === "string"
             ? gov.style_prompt
-            : `Voz clara, ritmo noticioso y apego a fuentes verificadas (${row.role}).`,
+            : official?.editorialLimits ??
+              `Voz clara, ritmo noticioso y apego a fuentes verificadas (${row.role}).`,
         restrictions:
           typeof gov.restrictions === "string"
             ? gov.restrictions
-            : isMainAnchor
-              ? "Habilitado para cobertura sobria de notas sensibles sin remates cómicos."
-              : "Sin participación en notas marcadas como sensibles/trágicas.",
+            : official?.soberWardrobeNote ??
+              (isMainAnchor
+                ? "Habilitado para cobertura sobria de notas sensibles sin remates cómicos."
+                : "Sin participación en notas marcadas como sensibles/trágicas."),
       },
     };
   });
