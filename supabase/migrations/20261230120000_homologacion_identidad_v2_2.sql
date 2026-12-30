@@ -90,7 +90,7 @@ create unique index if not exists voice_catalog_voice_id_unique_idx
   where voice_id is not null and btrim(voice_id) <> '';
 
 insert into public.voice_catalog
-  (character_key, cat_code, display_name, provider, voice_id, model_id, language, is_active, validated_at, d07_approved)
+  (character_key, cat_code, display_name, provider, voice_id, model_id, language_code, is_active, validated_at, d07_approved)
 values
   ('anchor_01',      'CAT-01', 'Gatalina Ríos',   'elevenlabs', 'pxGHiVl2LzEGISY8DEjS', 'eleven_multilingual_v2', 'es-MX', false, null, false),
   ('reporter_01',    'CAT-02', 'Michi Reportero', 'elevenlabs', 'vS8gx61s3wgJ2GfbZS9e', 'eleven_multilingual_v2', 'es-MX', false, null, false),
