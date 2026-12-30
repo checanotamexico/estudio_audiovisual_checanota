@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "verifiedAt": "2026-12-30T12:33:34.485Z",
+  "migrationsApplied": 20,
+  "checks": {
+    "unapprovedSignBlocked": true,
+    "unsignedDistributionBlocked": true,
+    "nonAdminApprovalBlocked": true,
+    "failedQaApprovalBlocked": true,
+    "validApprovalSignAuditQueuePassed": true,
+    "postApproval1ByteModificationInvalidatedOldAndNewHash": true,
+    "dispatcherDiskSha256AndD03GateEnforced": true
+  }
+}

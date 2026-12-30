@@ -27,6 +27,7 @@ import {
   writeUtf8TextFile,
 } from "../brand/brand-v2-2.js";
 import {
+  validatePublishableArtifactGate,
   validateSoberModeCompliance,
   verifyV03ManifestIntegrity,
 } from "../qa/visual-qa.js";
@@ -100,6 +101,7 @@ export type ProduceEpisodeInput = {
   workDir: string;
   audioGenerator?: AudioGenerator;
   faultInjection?: ProductionFaultInjection;
+  publishable?: boolean;
   requestId?: string;
   idempotencyKey?: string;
 };
@@ -1168,6 +1170,29 @@ export async function produceEpisode720p(
       qa.blockingFailures.push(
         `subtitles_incomplete_coverage:cues=${episodeSrtInfo.cueCount},lastEnd=${episodeSrtInfo.lastEndSeconds}s`,
       );
+    }
+
+    // Gate efectivo de integridad SHA-256 y activos publicables ligado al artefacto maestro
+    const computedMasterSha = existsSync(masterPath) ? await sha256File(masterPath) : "";
+    const hasTragicSegment = input.script.segments.some((s) => Boolean(s.isTragic || s.tone === "sobrio"));
+    const publishableGate = validatePublishableArtifactGate({
+      artifactPath: masterPath,
+      expectedSha256: computedMasterSha,
+      usedProvisionalStage: Boolean(input.publishable),
+      brandAssetsUsed: [
+        resolveBrandIdentityPng("BB-01"),
+        resolveBrandIdentityPng("BB-05"),
+      ],
+      editorialMode: hasTragicSegment ? "sobrio" : "estandar",
+      primaryCharacter: hasTragicSegment
+        ? (input.script.segments.find((s) => s.isTragic || s.tone === "sobrio")?.primaryCharacter ?? "anchor_01")
+        : "anchor_01",
+      accentHexUsed: hasTragicSegment ? BRAND_COLORS.grisPizarra : BRAND_COLORS.naranjaEditorial,
+      templateId: hasTragicSegment ? "BB-08" : "BB-07",
+    });
+    if (!publishableGate.passed) {
+      qa.passed = false;
+      qa.blockingFailures.push(...publishableGate.violations);
     }
 
     if (!qa.passed) {

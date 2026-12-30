@@ -1,0 +1,86 @@
+{
+  "verifiedAt": "2026-12-30T12:28:00.746Z",
+  "passed": true,
+  "checkedCount": 6,
+  "errors": [],
+  "masters": [
+    {
+      "id": "BB-01",
+      "svgFile": "01_Identidad/michinoticiero_isotipo_huella_512_v03.svg",
+      "svgSha256": "60ac63b5f05e23069645d4bc41f52160667e032899562a71b6c41c541c3dcb77",
+      "svgMatchesOfficialV03": true,
+      "pngFile": "01_Identidad_PNG/michinoticiero_isotipo_huella_512_v03.png",
+      "pngSha256": "c80e0110d0394ab37ff063c89d4d32d14dc6ab3326339d5deb2f053756d214a2",
+      "pngMatchesOfficialInkscapeV03": true,
+      "width": 512,
+      "height": 512,
+      "pixFmt": "rgba",
+      "alphaChannelPreserved": true
+    },
+    {
+      "id": "BB-02",
+      "svgFile": "01_Identidad/michinoticiero_isotipo_huella_positivo_512_v03.svg",
+      "svgSha256": "9f103886e56fc6bea8da28a8b39cb4b0e2d84635edbfc1e5f6dad58f1f52ba54",
+      "svgMatchesOfficialV03": true,
+      "pngFile": "01_Identidad_PNG/michinoticiero_isotipo_huella_positivo_512_v03.png",
+      "pngSha256": "aaa169e26bb24535d0fee3824df8fcfaa62018201d42085c9304490786117aa5",
+      "pngMatchesOfficialInkscapeV03": true,
+      "width": 512,
+      "height": 512,
+      "pixFmt": "rgba",
+      "alphaChannelPreserved": true
+    },
+    {
+      "id": "BB-03",
+      "svgFile": "01_Identidad/michinoticiero_logo_cuadrado_2400_v03.svg",
+      "svgSha256": "32e4c08de444f9958683376775e84c1d30960b705589e83f2b1ee24b243a43b9",
+      "svgMatchesOfficialV03": true,
+      "pngFile": "01_Identidad_PNG/michinoticiero_logo_cuadrado_2400_v03.png",
+      "pngSha256": "61a6b4a90d84232d3da8849d48c9b910fa3bdb9d7ff840bbbc12f0696a4cfd68",
+      "pngMatchesOfficialInkscapeV03": true,
+      "width": 2400,
+      "height": 2400,
+      "pixFmt": "rgba",
+      "alphaChannelPreserved": true
+    },
+    {
+      "id": "BB-04",
+      "svgFile": "01_Identidad/michinoticiero_logo_cuadrado_positivo_2400_v03.svg",
+      "svgSha256": "8cab74d9fa11a8cb01cab486ba4991540583b6fb266397f2b9fba0e02e867aaf",
+      "svgMatchesOfficialV03": true,
+      "pngFile": "01_Identidad_PNG/michinoticiero_logo_cuadrado_positivo_2400_v03.png",
+      "pngSha256": "b3d347497606edcf097da4b5e006d72d938b85a348a8d8a921a20a593b628f35",
+      "pngMatchesOfficialInkscapeV03": true,
+      "width": 2400,
+      "height": 2400,
+      "pixFmt": "rgba",
+      "alphaChannelPreserved": true
+    },
+    {
+      "id": "BB-05",
+      "svgFile": "01_Identidad/michinoticiero_logo_horizontal_2400_v03.svg",
+      "svgSha256": "90d327603219b69c327c6a3e94d39a888c5cadbcade52efc8ede8164f12ac729",
+      "svgMatchesOfficialV03": true,
+      "pngFile": "01_Identidad_PNG/michinoticiero_logo_horizontal_2400_v03.png",
+      "pngSha256": "c63b8d4f076b7879fd4e3f4c2a591ab9f5c635c0e55b5a4aca91180456c0628c",
+      "pngMatchesOfficialInkscapeV03": true,
+      "width": 2400,
+      "height": 750,
+      "pixFmt": "rgba",
+      "alphaChannelPreserved": true
+    },
+    {
+      "id": "BB-06",
+      "svgFile": "01_Identidad/michinoticiero_logo_horizontal_positivo_2400_v03.svg",
+      "svgSha256": "eed491b6846f495e45c4653ff0b74b6bb3c8b7f148937acc50fdaeaecb690194",
+      "svgMatchesOfficialV03": true,
+      "pngFile": "01_Identidad_PNG/michinoticiero_logo_horizontal_positivo_2400_v03.png",
+      "pngSha256": "ddf9e2d104f6019170363eda8f27b4ee416c4202ffa036e35b63789a4860455f",
+      "pngMatchesOfficialInkscapeV03": true,
+      "width": 2400,
+      "height": 750,
+      "pixFmt": "rgba",
+      "alphaChannelPreserved": true
+    }
+  ]
+}

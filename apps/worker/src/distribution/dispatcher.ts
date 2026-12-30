@@ -1,5 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  validateAiTransparencyNotice,
+  validatePublishableArtifactGate,
+} from "../qa/visual-qa.js";
 import type { ChannelPackage, DistributionChannel } from "./channel-packager.js";
 
 export type DeliveryMode = "operational" | "simulation";
@@ -49,6 +53,12 @@ export type DispatchOptions = {
   adapters?: Partial<Record<DistributionChannel, ChannelDeliveryAdapter>>;
   idempotencyKeyBuilder?: (episodeId: string, pkg: ChannelPackage) => string;
   requestId?: string;
+  /** Ruta al artefacto maestro para validar integridad SHA-256 y gate publicable antes de distribuir */
+  artifactFilePath?: string;
+  publishableGate?: Omit<
+    Parameters<typeof validatePublishableArtifactGate>[0],
+    "artifactPath" | "expectedSha256"
+  >;
 };
 
 function computeReceiptHash(payload: Record<string, unknown>): string {
@@ -294,6 +304,28 @@ export async function dispatchSignedPackages(
         attemptCount: 0,
       });
       continue;
+    }
+
+    // Controles efectivos fail-closed antes de encolar o entregar en modo operativo:
+    if (!/^[a-f0-9]{64}$/.test(normalizedSha)) {
+      throw new Error(`DISTRIBUTION_INVALID_SHA256 (${pkg.channel}): "${normalizedSha}"`);
+    }
+    if (!validateAiTransparencyNotice(pkg.caption)) {
+      throw new Error(
+        `DISTRIBUTION_MISSING_D03_AI_NOTICE (${pkg.channel}): falta declaración autorizada de transparencia de IA`,
+      );
+    }
+    if (options.artifactFilePath && options.publishableGate) {
+      const gate = validatePublishableArtifactGate({
+        artifactPath: options.artifactFilePath,
+        expectedSha256: normalizedSha,
+        ...options.publishableGate,
+      });
+      if (!gate.passed) {
+        throw new Error(
+          `DISTRIBUTION_PUBLISHABLE_GATE_BLOCKED (${pkg.channel}): ${gate.violations.join(", ")}`,
+        );
+      }
     }
 
     // F5-OBS-03: If F4 Panel already queued this (episode_id, channel, artifact_sha256)
