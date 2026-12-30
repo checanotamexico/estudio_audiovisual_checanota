@@ -1,11 +1,12 @@
-import { ModulePlaceholder } from "@/components/layout/ModulePlaceholder";
+import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { fetchArchivosSnapshot } from "@/lib/supabase/archivos";
+import { ArchivosExplorer } from "@/components/archivos/ArchivosExplorer";
 
-export default function ArchivosPage() {
-  return (
-    <ModulePlaceholder
-      title="Archivos"
-      group="Control"
-      description="Repositorio de maestros finales, activos intermedios y registros de integridad."
-    />
-  );
+export const dynamic = "force-dynamic";
+
+export default async function ArchivosPage() {
+  const supabase = await createSupabaseServerClient();
+  const initialSnapshot = await fetchArchivosSnapshot(supabase);
+
+  return <ArchivosExplorer initialSnapshot={initialSnapshot} />;
 }
