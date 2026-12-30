@@ -1,0 +1,150 @@
+
+> worker@1.0.0 build
+> tsc
+
+
+> worker@1.0.0 lint
+> tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+
+> worker@1.0.0 test
+> node tests.mjs
+
+OMITIDAS en unitarias (npm run test:integration): [
+  'audio\\elevenlabs.test.ts',
+  'pilot\\pilot-suite.test.ts',
+  'pipeline\\persistence.test.ts',
+  'security\\trigger-guard.test.ts',
+  'storage\\r2.test.ts'
+]
+TEST PASSED: generador de audio por plan
+{ generatedItems: 8, totalBytes: 32 }
+✔ src\audio\audio-generator.test.ts (1710.9934ms)
+TEST PASSED: plan de audio creado
+{ items: 8 }
+✔ src\audio\audio-plan.test.ts (1299.8097ms)
+TEST PASSED: servicio de audio por personaje
+{ character: 'anchor_01', audioBytes: 3, configuredVoice: true }
+✔ src\audio\character-audio.test.ts (1710.7888ms)
+TEST PASSED: voz no validada bloqueada
+VOICE_CATALOG_UNVALIDATED: anchor_01
+✔ src\audio\voices-validation.test.ts (949.6222ms)
+TEST PASSED: stable voice keys
+✔ src\audio\voices.test.ts (1051.7078ms)
+TEST PASSED: F5 separacion simulacion/operacion, recibos, WhatsApp 06:45, Resend 20:00, ZIP y cron
+✔ src\distribution\distribution.test.ts (3073.8844ms)
+TEST PASSED: F2 ciclo editorial + OBS-01 (duración real), OBS-02 (fuentes/contradicción/agencia/404) y OBS-04 (recuperación 503) verificados
+✔ src\pipeline\editorial-cycle.test.ts (3384.8288ms)
+TEST PASSED: evaluacion editorial, regionalizacion, luto y corte 04:30
+✔ src\pipeline\editorial.test.ts (2938.6284ms)
+TEST PASSED: noticia normalizada correctamente
+{
+  sourceUrl: 'https://example.com/noticia-1',
+  headline: 'Noticia de prueba',
+  summary: 'Resumen de prueba',
+  publishedAt: '2026-12-19T09:00:00.000Z',
+  contentHash: '5ba6fab8d688ba5fbb1320cb2ba8ff30ec8176c13f501456473f5cffb58ce98f',
+  metadata: { category: 'local' }
+}
+✔ src\pipeline\news.test.ts (783.7148ms)
+TEST PASSED: adaptador de guion funcional
+{ version: 'script-v1', segments: 5, durationSeconds: 900 }
+✔ src\pipeline\script-adapter.test.ts (957.5605ms)
+TEST PASSED: guion válido
+✔ src\pipeline\script.test.ts (940.7039ms)
+TEST PASSED: flujo noticia a guion funcional
+{ news: 1, segments: 5, promptVersion: 'script-v1' }
+✔ src\pipeline\vertical.test.ts (2440.6757ms)
+TEST PASSED: QA bloqueó el video inválido
+{
+  passed: false,
+  failures: [
+    'loudness_measurement_failed',
+    'duration_must_be_between_840_and_960_seconds',
+    'assets_verification_missing',
+    'safe_zone_verification_missing'
+  ],
+  durationSeconds: 1
+}
+✔ src\qa\episode-qa.test.ts (4089.4332ms)
+TEST PASSED: inspector de medios funcional
+{
+  durationSeconds: 1,
+  videoDurationSeconds: 1,
+  audioDurationSeconds: 1,
+  avSyncDriftSeconds: 0,
+  videoStartTimeSeconds: 0,
+  audioStartTimeSeconds: 0,
+  avStartOffsetSeconds: 0,
+  width: 1280,
+  height: 720,
+  fps: 30,
+  avgFps: 30,
+  isConstantFps: true,
+  hasAudio: true,
+  audioCodec: 'aac',
+  audioSampleRate: 48000,
+  videoCodec: 'h264',
+  pixelFormat: 'yuv420p',
+  hasSubtitles: false,
+  subtitleCodec: null,
+  rawFfprobe: {
+    streams: [ [Object], [Object] ],
+    format: {
+      filename: 'media-probe-test.mp4',
+      nb_streams: 2,
+      nb_programs: 0,
+      nb_stream_groups: 0,
+      format_name: 'mov,mp4,m4a,3gp,3g2,mj2',
+      format_long_name: 'QuickTime / MOV',
+      start_time: '0.000000',
+      duration: '1.000000',
+      size: '4872',
+      bit_rate: '38976',
+      probe_score: 100,
+      tags: [Object]
+    }
+  }
+}
+✔ src\qa\media-probe.test.ts (2504.8479ms)
+TEST PASSED: silencio superior a 3 segundos bloqueado
+{
+  passed: false,
+  maxSilenceSeconds: 4,
+  failures: [
+    'loudness_measurement_failed',
+    'silence_over_3_seconds',
+    'duration_must_be_between_840_and_960_seconds',
+    'assets_verification_missing',
+    'safe_zone_verification_missing'
+  ]
+}
+✔ src\qa\silence-probe.test.ts (6814.6796ms)
+TEST PASSED: QA visual Brand Book 2.2 (13 SVG v03, 5 TTF, contrastes, safe zones, 9 personajes, D03, modo sobrio)
+✔ src\qa\visual-qa.test.ts (6161.3326ms)
+TEST PASSED: F3 validacion de voces, zonas seguras, archivo corrupto, SRT y prefijos R2
+✔ src\render\episode-producer.test.ts (6448.7337ms)
+TEST PASSED: renderizador 720p con audio funcional
+{ width: 1280, height: 720, fps: 30, audioCodec: 'aac' }
+✔ src\render\episode-renderer.test.ts (11014.699ms)
+TEST PASSED: render sintético 720p correcto
+width=1280
+height=720
+r_frame_rate=30/1
+r_frame_rate=0/0
+✔ src\render\ffmpeg.test.ts (2343.4637ms)
+TEST PASSED: manifiesto de render 720p
+✔ src\render\manifest.test.ts (837.7464ms)
+TEST PASSED: validación multiformato Brand Book 2.2 (720p, 1080p, cuadrado BB-09/10/11, vertical 9:16 BB-12, modos estándar y sobrio)
+✔ src\render\multiformat-v2-2.test.ts (42208.7784ms)
+TEST PASSED: perfil de produccion 1920x1080 @ 30fps certificado
+✔ src\render\production-1080p.test.ts (15793.7773ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59854.1283
+Generated 8 render evidences in C:\estudio_audiovisual_checanota\docs\homologacion-v2.2\evidencias-render
