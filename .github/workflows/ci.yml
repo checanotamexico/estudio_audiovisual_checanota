@@ -56,7 +56,7 @@ jobs:
           docker run --network container:checa-f1-verify --name checa-f1-api -d \
             -e PGRST_DB_URI=postgres://postgres@127.0.0.1:5432/postgres \
             -e PGRST_DB_ANON_ROLE=service_role -e PGRST_SERVER_HOST=127.0.0.1 \
-            public.ecr.aws/supabase/postgrest:v14.14
+            postgrest/postgrest:v14.14
           for i in {1..30}; do docker exec checa-f1-verify wget -qO /dev/null http://127.0.0.1:3000/ && break || sleep 1; done
           node scripts/f1-api.mjs
           node scripts/f1-media.mjs
