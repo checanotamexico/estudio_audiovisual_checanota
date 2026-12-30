@@ -6,6 +6,7 @@ import {
   timeToMinutes,
   type OperationalScheduleConfig,
 } from "@/lib/supabase/schedule";
+import { fetchOperationalLimitsRecord } from "@/lib/supabase/providers-limits";
 
 export const OPERATIONAL_TIMEZONE = "America/Mexico_City";
 export const DEFAULT_EPISODE_BUDGET_USD = Number(
@@ -572,7 +573,7 @@ export async function fetchPanelSnapshot(
 ): Promise<PanelSnapshot> {
   const fetchedAt = new Date().toISOString();
 
-  const [episodeRes, pendingCount, schedule] = await Promise.all([
+  const [episodeRes, pendingCount, schedule, limitsRecord] = await Promise.all([
     supabase
       .from("episodes")
       .select(
@@ -582,6 +583,7 @@ export async function fetchPanelSnapshot(
       .maybeSingle(),
     fetchPendingApprovalsCount(supabase),
     fetchOperationalSchedule(supabase),
+    fetchOperationalLimitsRecord(supabase),
   ]);
 
   if (episodeRes.error) {
@@ -593,7 +595,13 @@ export async function fetchPanelSnapshot(
   const episode = (episodeRes.data as EpisodeRow | null) ?? null;
 
   if (!episode) {
-    return buildEmptySnapshot(operationalDate, fetchedAt, pendingCount, schedule);
+    return buildEmptySnapshot(
+      operationalDate,
+      fetchedAt,
+      pendingCount,
+      schedule,
+      limitsRecord.limits.dailyBudgetUsd,
+    );
   }
 
   const [
@@ -827,7 +835,7 @@ export async function fetchPanelSnapshot(
 
   const costs: CostBreakdown = {
     totalUsd: geminiUsd + elevenLabsUsd + renderUsd + otherUsd,
-    budgetLimitUsd: DEFAULT_EPISODE_BUDGET_USD,
+    budgetLimitUsd: limitsRecord.limits.dailyBudgetUsd,
     geminiUsd,
     elevenLabsUsd,
     renderUsd,
@@ -907,6 +915,7 @@ function buildEmptySnapshot(
   fetchedAt: string,
   pendingApprovalsCount: number,
   schedule: OperationalScheduleConfig = DEFAULT_OPERATIONAL_SCHEDULE,
+  budgetLimitUsd: number = DEFAULT_EPISODE_BUDGET_USD,
 ): PanelSnapshot {
   const stepper: DailyStepperMilestone[] = [
     {
@@ -1040,7 +1049,7 @@ function buildEmptySnapshot(
     },
     costs: {
       totalUsd: 0,
-      budgetLimitUsd: DEFAULT_EPISODE_BUDGET_USD,
+      budgetLimitUsd,
       geminiUsd: 0,
       elevenLabsUsd: 0,
       renderUsd: 0,

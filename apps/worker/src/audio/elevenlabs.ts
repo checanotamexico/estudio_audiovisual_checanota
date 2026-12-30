@@ -1,9 +1,19 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { Agent, fetch } from "undici";
+import {
+  assertProviderEnabled,
+  checkEpisodeBudgetGuard,
+  loadOperationalLimits,
+  loadProviderRuntimeConfig,
+} from "../pipeline/runtime-config.js";
 
 export type SpeechRequest = {
   text: string;
   voiceId?: string;
   modelId?: string;
+  db?: Pick<SupabaseClient, "from">;
+  episodeId?: string;
+  maxRetries?: number;
 };
 
 export type SpeechResult = {
@@ -37,16 +47,54 @@ export async function synthesizeSpeech(
     throw new Error("AUDIO_INVALID: text is required");
   }
 
-  const apiKey = required("ELEVENLABS_API_KEY");
-  const voiceId = request.voiceId ?? required("ELEVENLABS_VOICE_ID");
+  let providerSecret: string | null = null;
+  let configuredModelId: string | undefined;
+  let configuredVoiceId: string | undefined;
+  let maxRetries = request.maxRetries ?? 3;
+
+  if (request.db) {
+    const [{ limits }, elProvider] = await Promise.all([
+      loadOperationalLimits(request.db),
+      loadProviderRuntimeConfig(request.db, "elevenlabs"),
+    ]);
+    assertProviderEnabled(elProvider);
+    if (request.episodeId) {
+      await checkEpisodeBudgetGuard(request.db, request.episodeId, {
+        enforce: true,
+        stage: "elevenlabs_tts",
+      });
+    }
+    providerSecret = elProvider.customSecret;
+    if (
+      typeof elProvider.config.model_id === "string" &&
+      elProvider.config.model_id.trim()
+    ) {
+      configuredModelId = elProvider.config.model_id.trim();
+    }
+    if (
+      typeof elProvider.config.default_voice_id === "string" &&
+      elProvider.config.default_voice_id.trim()
+    ) {
+      configuredVoiceId = elProvider.config.default_voice_id.trim();
+    }
+    if (request.maxRetries === undefined) {
+      maxRetries = Math.max(1, limits.maximo_reintentos_capsula);
+    }
+  }
+
+  const maxAttempts = Math.max(1, maxRetries);
+  const apiKey = providerSecret ?? required("ELEVENLABS_API_KEY");
+  const voiceId =
+    request.voiceId ?? configuredVoiceId ?? required("ELEVENLABS_VOICE_ID");
   const modelId =
     request.modelId ??
+    configuredModelId ??
     process.env.ELEVENLABS_MODEL ??
     "eleven_multilingual_v2";
 
   let lastError: unknown;
 
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       const response = await fetch(
         `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`,
@@ -87,7 +135,7 @@ export async function synthesizeSpeech(
         throw error;
       }
 
-      if (attempt < 3) {
+      if (attempt < maxAttempts) {
         await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
       }
     }

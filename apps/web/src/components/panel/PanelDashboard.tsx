@@ -184,6 +184,7 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
       "cost_ledger",
       "news_items",
       "operational_schedule",
+      "operational_limits",
     ];
 
     const channel = supabase.channel(

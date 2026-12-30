@@ -9,6 +9,17 @@ import {
   validateOperationalSchedule,
   type OperationalScheduleDbRow,
 } from "@/lib/supabase/schedule";
+import {
+  PROVIDER_CATALOG_BY_KEY,
+  maskCredentialValue,
+  validateOperationalLimits,
+  type ProviderKey,
+  type ProviderOperationalStatus,
+} from "@/lib/supabase/providers-limits";
+import {
+  encryptProviderSecret,
+  testProviderConnection,
+} from "@/lib/server/provider-crypto";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -123,6 +134,298 @@ export async function POST(request: Request) {
           (savedRow as OperationalScheduleDbRow).updated_at ??
           new Date().toISOString(),
         updatedByName: adminName,
+      });
+    }
+
+    if (payload.action === "save_limits" && payload.limits) {
+      const limitsInput = {
+        dailyBudgetUsd: Number(payload.limits.dailyBudgetUsd),
+        overBudgetAlertPercent: Number(payload.limits.overBudgetAlertPercent),
+        maxRetriesPerCapsule: Number(payload.limits.maxRetriesPerCapsule),
+      };
+
+      const validation = validateOperationalLimits(limitsInput);
+      if (!validation.valid) {
+        return NextResponse.json(
+          { error: validation.errors.join(" ") },
+          { status: 422 },
+        );
+      }
+
+      const { data: savedLimits, error: limitsErr } = await db
+        .from("operational_limits")
+        .upsert(
+          {
+            id: "default",
+            limite_diario_episodio_usd: limitsInput.dailyBudgetUsd,
+            umbral_alerta_sobrecosto_pct: limitsInput.overBudgetAlertPercent,
+            maximo_reintentos_capsula: limitsInput.maxRetriesPerCapsule,
+            updated_by: user.id,
+          },
+          { onConflict: "id" },
+        )
+        .select(
+          "limite_diario_episodio_usd, umbral_alerta_sobrecosto_pct, maximo_reintentos_capsula, updated_at",
+        )
+        .single();
+
+      if (limitsErr) {
+        const isBusinessRuleError =
+          limitsErr.code === "22023" ||
+          limitsErr.code === "P0001" ||
+          limitsErr.code === "23514";
+        return NextResponse.json(
+          {
+            error: isBusinessRuleError
+              ? limitsErr.message
+              : `No se pudieron guardar los límites operativos: ${limitsErr.message}`,
+          },
+          { status: isBusinessRuleError ? 422 : 500 },
+        );
+      }
+
+      return NextResponse.json({
+        ok: true,
+        message: "Límites de presupuesto y reintentos guardados en Supabase.",
+        limits: {
+          dailyBudgetUsd: Number(savedLimits.limite_diario_episodio_usd),
+          overBudgetAlertPercent: Number(
+            savedLimits.umbral_alerta_sobrecosto_pct,
+          ),
+          maxRetriesPerCapsule: Number(savedLimits.maximo_reintentos_capsula),
+        },
+        updatedAt: savedLimits.updated_at ?? new Date().toISOString(),
+        updatedByName: adminName,
+      });
+    }
+
+    if (
+      payload.action === "toggle_provider_status" &&
+      payload.providerKey &&
+      payload.status
+    ) {
+      const catalogMeta = PROVIDER_CATALOG_BY_KEY.get(
+        payload.providerKey as ProviderKey,
+      );
+      if (!catalogMeta) {
+        return NextResponse.json(
+          { error: "Proveedor no reconocido." },
+          { status: 400 },
+        );
+      }
+
+      const validStatuses: ProviderOperationalStatus[] = [
+        "habilitado",
+        "pausado",
+        "mantenimiento",
+      ];
+      if (!validStatuses.includes(payload.status)) {
+        return NextResponse.json(
+          { error: "Estado operativo de proveedor inválido." },
+          { status: 422 },
+        );
+      }
+
+      const { data: updatedRow, error: updErr } = await db
+        .from("provider_configs")
+        .upsert(
+          {
+            provider_key: catalogMeta.key,
+            display_name: catalogMeta.name,
+            category: catalogMeta.category,
+            status: payload.status,
+            updated_by: user.id,
+          },
+          { onConflict: "provider_key" },
+        )
+        .select("provider_key, status, updated_at")
+        .single();
+
+      if (updErr) {
+        return NextResponse.json(
+          {
+            error: `No se pudo actualizar el estado de ${catalogMeta.name}: ${updErr.message}`,
+          },
+          { status: 500 },
+        );
+      }
+
+      return NextResponse.json({
+        ok: true,
+        message: `${catalogMeta.name} actualizado a estado "${updatedRow.status}".`,
+        provider: {
+          id: catalogMeta.key,
+          status: updatedRow.status as ProviderOperationalStatus,
+        },
+        updatedAt: updatedRow.updated_at ?? new Date().toISOString(),
+        updatedByName: adminName,
+      });
+    }
+
+    if (payload.action === "save_provider_config" && payload.providerKey) {
+      const catalogMeta = PROVIDER_CATALOG_BY_KEY.get(
+        payload.providerKey as ProviderKey,
+      );
+      if (!catalogMeta) {
+        return NextResponse.json(
+          { error: "Proveedor no reconocido." },
+          { status: 400 },
+        );
+      }
+
+      const cleanConfig: Record<string, unknown> = {};
+      const incoming =
+        payload.config && typeof payload.config === "object"
+          ? payload.config
+          : {};
+      for (const field of catalogMeta.fields) {
+        const val = incoming[field.key];
+        if (field.type === "boolean") {
+          cleanConfig[field.key] = Boolean(val);
+        } else if (field.type === "number") {
+          const n = Number(val);
+          cleanConfig[field.key] = Number.isFinite(n)
+            ? n
+            : catalogMeta.defaultConfig[field.key];
+        } else {
+          cleanConfig[field.key] =
+            typeof val === "string" ? val.trim() : String(val ?? "");
+        }
+      }
+
+      const rawSecret =
+        typeof payload.newCredential === "string"
+          ? payload.newCredential.trim()
+          : "";
+      let maskedCredential: string | undefined;
+      let rotated = false;
+
+      if (rawSecret && catalogMeta.supportsCredentialRotation) {
+        const encryptedSecret = encryptProviderSecret(rawSecret);
+        maskedCredential = maskCredentialValue(rawSecret);
+        const { error: credErr } = await db
+          .from("provider_credentials")
+          .upsert(
+            {
+              provider_key: catalogMeta.key,
+              encrypted_secret: encryptedSecret,
+              key_version: "v1",
+              updated_at: new Date().toISOString(),
+              updated_by: user.id,
+            },
+            { onConflict: "provider_key" },
+          );
+
+        if (credErr) {
+          return NextResponse.json(
+            {
+              error: `No se pudo cifrar/guardar la credencial de ${catalogMeta.name}: ${credErr.message}`,
+            },
+            { status: 500 },
+          );
+        }
+        rotated = true;
+      }
+
+      const upsertBody: Record<string, unknown> = {
+        provider_key: catalogMeta.key,
+        display_name: catalogMeta.name,
+        category: catalogMeta.category,
+        status: payload.status ?? "habilitado",
+        config: cleanConfig,
+        updated_by: user.id,
+      };
+
+      if (rotated && maskedCredential) {
+        upsertBody.credential_masked = maskedCredential;
+        upsertBody.has_custom_credential = true;
+        upsertBody.credential_updated_at = new Date().toISOString();
+      }
+
+      const { data: savedProvider, error: provErr } = await db
+        .from("provider_configs")
+        .upsert(upsertBody, { onConflict: "provider_key" })
+        .select(
+          "provider_key, status, config, credential_masked, has_custom_credential, updated_at",
+        )
+        .single();
+
+      if (provErr) {
+        return NextResponse.json(
+          {
+            error: `No se pudo guardar la configuración de ${catalogMeta.name}: ${provErr.message}`,
+          },
+          { status: 500 },
+        );
+      }
+
+      return NextResponse.json({
+        ok: true,
+        message: rotated
+          ? `Configuración y credencial cifrada de ${catalogMeta.name} guardadas correctamente.`
+          : `Configuración operativa de ${catalogMeta.name} guardada correctamente.`,
+        provider: {
+          id: catalogMeta.key,
+          status: savedProvider.status as ProviderOperationalStatus,
+          config: (savedProvider.config ?? {}) as Record<string, unknown>,
+          hasCustomCredential: Boolean(savedProvider.has_custom_credential),
+          ...(savedProvider.credential_masked
+            ? {
+                maskedValue: String(savedProvider.credential_masked),
+                configured: true,
+              }
+            : {}),
+        },
+        updatedAt: savedProvider.updated_at ?? new Date().toISOString(),
+        updatedByName: adminName,
+      });
+    }
+
+    if (payload.action === "test_provider_connection" && payload.providerKey) {
+      const catalogMeta = PROVIDER_CATALOG_BY_KEY.get(
+        payload.providerKey as ProviderKey,
+      );
+      if (!catalogMeta) {
+        return NextResponse.json(
+          { error: "Proveedor no reconocido." },
+          { status: 400 },
+        );
+      }
+
+      const { data: currentRow } = await db
+        .from("provider_configs")
+        .select("config")
+        .eq("provider_key", catalogMeta.key)
+        .maybeSingle();
+
+      const config = {
+        ...catalogMeta.defaultConfig,
+        ...((currentRow?.config ?? {}) as Record<string, unknown>),
+      };
+
+      const result = await testProviderConnection(db, catalogMeta.key, config);
+      const checkedAt = new Date().toISOString();
+      const status = result.ok ? "ok" : "error";
+
+      await db
+        .from("provider_configs")
+        .update({
+          last_connection_status: status,
+          last_connection_checked_at: checkedAt,
+          last_connection_message: result.message,
+          updated_by: user.id,
+        })
+        .eq("provider_key", catalogMeta.key);
+
+      return NextResponse.json({
+        ok: true,
+        message: result.message,
+        connectionTest: {
+          ok: result.ok,
+          status,
+          checkedAt,
+          message: result.message,
+        },
       });
     }
 

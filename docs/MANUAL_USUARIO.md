@@ -278,7 +278,16 @@ Permite ajustar los parámetros operativos del estudio (presupuesto, horarios, a
 
 **Qué vas a ver en pantalla**
 Cuatro pestañas de control:
-1. **Proveedores y Límites:** Estado de los servicios externos conectados (`Configurado` o `Pendiente`, con claves ocultas por seguridad), gasto acumulado por servicio y formulario para definir el **Límite diario por episodio (USD)**, el **Umbral de alerta de sobrecosto (%)** y el **Máximo de reintentos por cápsula**.
+1. **Proveedores y Límites:** Control en vivo de los 6 proveedores externos (`Supabase`, `Cloudflare R2`, `Google Gemini`, `ElevenLabs`, `Resend` y `YouTube Data API`) y del presupuesto diario:
+   - **Tarjetas de proveedores:** Muestran el estado de configuración (`Configurado` / `Pendiente`), el estado operativo (`Activo`, `Pausado` o `Mantenimiento`), la credencial enmascarada (por ejemplo `sk_9••••6105`), el gasto real acumulado y operaciones (`ops`) desde `cost_ledger`, y el resultado de la última prueba de conexión.
+   - **Acciones por proveedor:**
+     - **Pausar / Activar:** Switch rápido para detener o reanudar llamadas del worker a ese proveedor sin borrar credenciales.
+     - **Probar:** Ejecuta una prueba de conectividad real desde el servidor contra la API o servicio del proveedor.
+     - **Configurar:** Abre un panel para ajustar el estado operativo (`habilitado`, `pausado`, `mantenimiento`), los parámetros no sensibles (modelo activo de Gemini, modelo/voz por defecto de ElevenLabs, bucket/prefijo de R2, remitente de Resend, privacidad/categoría por defecto de YouTube) y, opcionalmente, **rotar la credencial** escribiendo una nueva clave (nunca se vuelve a mostrar en texto plano; el servidor la cifra con AES-256-GCM).
+   - **Límites de Presupuesto y Reintentos:** Formulario persistente para definir:
+     - **Límite diario por episodio (USD):** debe ser mayor a `0` (ej. `15.00`). Si el gasto acumulado del episodio alcanza este tope, el worker detiene nuevas generaciones para evitar sobrecostos.
+     - **Umbral de alerta de sobrecosto (%):** entero entre `1` y `100` (ej. `85`). Al alcanzarse este porcentaje del presupuesto, se dispara una alerta auditada.
+     - **Máximo reintentos por cápsula:** entero entre `0` y `10` (ej. `3`). Controla cuántos reintentos automáticos hace el worker ante fallos transitorios en APIs externas.
 2. **Calendario (CST):** Los 7 hitos operativos de la jornada diaria en zona horaria `America/Mexico_City` (CST), almacenados de forma persistente en Supabase y sincronizados en vivo con toda la plataforma:
    1. **Investigación automática** *(base: `03:00`)* — Inicio de recolección y verificación de fuentes.
    2. **Corte editorial (auto-retención)** *(base: `04:30`)* — Hora límite para selección humana antes de que el worker avance con retención preventiva.

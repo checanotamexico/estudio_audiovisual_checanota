@@ -5,6 +5,10 @@ import {
   isWithinScheduleWindow,
   loadOperationalSchedule,
 } from "../pipeline/editorial-schedule.js";
+import {
+  loadOperationalLimits,
+  loadProviderRuntimeConfig,
+} from "../pipeline/runtime-config.js";
 
 export type AdminRecipient = {
   name: string;
@@ -261,22 +265,33 @@ export async function sendDailyResendReport(
   payload: DailyReportPayload,
 ): Promise<DailyReportResult> {
   const now = payload.now ?? new Date();
-  const { schedule } = await loadOperationalSchedule(payload.db);
+  const [{ schedule }, { limits }, resendProvider] = await Promise.all([
+    loadOperationalSchedule(payload.db),
+    loadOperationalLimits(payload.db),
+    loadProviderRuntimeConfig(payload.db, "resend"),
+  ]);
   const summaryTime = schedule.resumen_diario_operativo;
   const cdmx = getMexicoCityTimeParts(now);
   const executedAtCdmx = `${cdmx.dateStr} ${String(cdmx.hour).padStart(2, "0")}:${String(cdmx.minute).padStart(2, "0")} ${schedule.timezone}`;
   const withinWindow = isWithinScheduleWindow(summaryTime, now, 60);
 
   const subject = `[El Michinoticiero ${summaryTime}] Reporte Operativo ${payload.episodeDate} (${payload.status})`;
-  const apiKey = payload.apiKey ?? process.env.RESEND_API_KEY;
+  const apiKey =
+    payload.apiKey ?? resendProvider.customSecret ?? process.env.RESEND_API_KEY;
   const toEmails =
     payload.toEmails ??
     (process.env.REPORT_EMAIL_TO ?? process.env.REPORT_TO_EMAIL ?? "")
       .split(",")
       .map((e) => e.trim())
       .filter(Boolean);
+  const configuredFrom =
+    typeof resendProvider.config.from_email === "string" &&
+    resendProvider.config.from_email.trim()
+      ? resendProvider.config.from_email.trim()
+      : undefined;
   const fromEmail =
     payload.fromEmail ??
+    configuredFrom ??
     process.env.REPORT_FROM_EMAIL ??
     "reportes@michinoticiero.local";
   const apiUrl =
@@ -284,9 +299,30 @@ export async function sendDailyResendReport(
     process.env.RESEND_API_URL ??
     "https://api.resend.com/emails";
   const fetchImpl = payload.fetchImpl ?? fetch;
-  const maxAttempts = Math.max(1, payload.maxAttempts ?? 3);
+  const maxAttempts = Math.max(
+    1,
+    payload.maxAttempts ?? Math.max(1, limits.maximo_reintentos_capsula),
+  );
   const retryDelayMs = Math.max(0, payload.retryDelayMs ?? 50);
   const requestId = payload.requestId ?? randomUUID();
+
+  if (resendProvider.status !== "habilitado") {
+    return {
+      delivered: false,
+      channel: "resend",
+      scheduledWindowCdmx: summaryTime,
+      executedAtCdmx,
+      withinWindow,
+      subject,
+      recipients: toEmails,
+      attempts: 0,
+      httpStatus: null,
+      providerEmailId: null,
+      receivedAt: null,
+      estimatedCostUsd: 0,
+      error: `PROVIDER_PAUSED (resend): estado "${resendProvider.status}"`,
+    };
+  }
 
   if (!apiKey || toEmails.length === 0) {
     return {

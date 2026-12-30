@@ -7,9 +7,16 @@ import {
   loadOperationalSchedule,
 } from "./editorial-schedule.js";
 import {
+  createGoogleGenAiTransport,
   GeminiScriptGenerator,
   type GeminiTransport,
 } from "./gemini-script-adapter.js";
+import {
+  assertProviderEnabled,
+  checkEpisodeBudgetGuard,
+  loadOperationalLimits,
+  loadProviderRuntimeConfig,
+} from "./runtime-config.js";
 import { saveEpisodeScript, saveNewsItems } from "./persistence.js";
 import type { EpisodeScript } from "./script.js";
 import {
@@ -516,9 +523,34 @@ export async function runResearchTask(
       if (dbId) newsIdToDbId.set(item.newsId, dbId);
     }
 
+    const [{ limits }, geminiProvider] = await Promise.all([
+      loadOperationalLimits(db),
+      loadProviderRuntimeConfig(db, "google_gemini"),
+    ]);
+
+    assertProviderEnabled(geminiProvider);
+    await checkEpisodeBudgetGuard(db, episode.id, {
+      enforce: true,
+      requestId,
+      stage: "editorial_research",
+    });
+
+    const configuredModel =
+      typeof geminiProvider.config.model === "string" &&
+      geminiProvider.config.model.trim()
+        ? geminiProvider.config.model.trim()
+        : model;
+
+    const resolvedTransport =
+      params.geminiTransport ??
+      (geminiProvider.customSecret
+        ? createGoogleGenAiTransport(geminiProvider.customSecret)
+        : undefined);
+
     const generator = new GeminiScriptGenerator({
-      transport: params.geminiTransport,
-      model,
+      transport: resolvedTransport,
+      model: configuredModel,
+      maxAttempts: Math.max(1, limits.maximo_reintentos_capsula),
     });
 
     const generated = await generator.generateEditorial(verified, {
@@ -634,6 +666,12 @@ export async function runResearchTask(
         hasMourning: verified.some((v) => v.isTragic),
         elapsedMs,
       },
+    });
+
+    await checkEpisodeBudgetGuard(db, episode.id, {
+      enforce: false,
+      requestId,
+      stage: "editorial_research_post_cost",
     });
 
     logger.info("editorial_research_succeeded", {
@@ -777,9 +815,34 @@ export async function recordHumanSelection(
     .map((n) => n.id)
     .filter((id) => !selectedSet.has(id));
 
+  const [{ limits }, geminiProvider] = await Promise.all([
+    loadOperationalLimits(db),
+    loadProviderRuntimeConfig(db, "google_gemini"),
+  ]);
+
+  assertProviderEnabled(geminiProvider);
+  await checkEpisodeBudgetGuard(db, episodeId, {
+    enforce: true,
+    requestId,
+    stage: "human_selection_regeneration",
+  });
+
+  const configuredModel =
+    typeof geminiProvider.config.model === "string" &&
+    geminiProvider.config.model.trim()
+      ? geminiProvider.config.model.trim()
+      : model;
+
+  const resolvedTransport =
+    params.geminiTransport ??
+    (geminiProvider.customSecret
+      ? createGoogleGenAiTransport(geminiProvider.customSecret)
+      : undefined);
+
   const generator = new GeminiScriptGenerator({
-    transport: params.geminiTransport,
-    model,
+    transport: resolvedTransport,
+    model: configuredModel,
+    maxAttempts: Math.max(1, limits.maximo_reintentos_capsula),
   });
 
   const generated = await generator.generateEditorial(selectedProposals, {

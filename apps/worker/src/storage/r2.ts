@@ -4,10 +4,16 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import {
+  assertProviderEnabled,
+  loadOperationalLimits,
+  loadProviderRuntimeConfig,
+} from "../pipeline/runtime-config.js";
 
 export const ALLOWED_R2_PREFIXES = ["maestros/", "intermedios/", "finales/"] as const;
 
@@ -45,21 +51,74 @@ function getR2Client(): { client: S3Client; bucket: string } {
   return { client: cachedClient, bucket };
 }
 
+async function resolveR2Client(
+  db?: Pick<SupabaseClient, "from"> | null,
+): Promise<{ client: S3Client; bucket: string; maxAttempts: number }> {
+  if (!db) {
+    const base = getR2Client();
+    return { ...base, maxAttempts: 3 };
+  }
+
+  const [{ limits }, r2Provider] = await Promise.all([
+    loadOperationalLimits(db),
+    loadProviderRuntimeConfig(db, "cloudflare_r2"),
+  ]);
+  assertProviderEnabled(r2Provider);
+
+  const bucket =
+    (typeof r2Provider.config.bucket_name === "string" &&
+      r2Provider.config.bucket_name.trim()) ||
+    required("R2_BUCKET_NAME");
+
+  const secretAccessKey =
+    r2Provider.customSecret || required("R2_SECRET_ACCESS_KEY");
+
+  const client = r2Provider.customSecret
+    ? new S3Client({
+        region: "auto",
+        endpoint: required("R2_ENDPOINT"),
+        credentials: {
+          accessKeyId: required("R2_ACCESS_KEY_ID"),
+          secretAccessKey,
+        },
+      })
+    : getR2Client().client;
+
+  return {
+    client,
+    bucket,
+    maxAttempts: Math.max(1, limits.maximo_reintentos_capsula),
+  };
+}
+
 export async function putObject(
   key: string,
   body: string | Uint8Array,
   contentType: string,
+  options?: { db?: Pick<SupabaseClient, "from"> | null },
 ): Promise<void> {
   assertValidR2Key(key);
-  const { client, bucket } = getR2Client();
-  await client.send(
-    new PutObjectCommand({
-      Bucket: bucket,
-      Key: key,
-      Body: body,
-      ContentType: contentType,
-    }),
-  );
+  const { client, bucket, maxAttempts } = await resolveR2Client(options?.db);
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      await client.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          Body: body,
+          ContentType: contentType,
+        }),
+      );
+      return;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, attempt * 500));
+      }
+    }
+  }
+  throw lastErr;
 }
 
 export async function deleteObject(key: string): Promise<void> {

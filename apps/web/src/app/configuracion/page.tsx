@@ -2,6 +2,7 @@ import { createSupabaseServerClient } from "@/lib/supabase-server";
 import {
   fetchConfiguracionSnapshot,
   maskSecret,
+  type ServerEnvProviderSeed,
 } from "@/lib/supabase/configuracion";
 import { ConfiguracionPanel } from "@/components/configuracion/ConfiguracionPanel";
 
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function ConfiguracionPage() {
   const supabase = await createSupabaseServerClient();
 
-  const serverEnvProviders = [
+  const serverEnvProviders: ServerEnvProviderSeed[] = [
     {
       id: "supabase",
       name: "Supabase",
@@ -22,7 +23,7 @@ export default async function ConfiguracionPage() {
       maskedValue: maskSecret(process.env.NEXT_PUBLIC_SUPABASE_URL),
     },
     {
-      id: "r2",
+      id: "cloudflare_r2",
       name: "Cloudflare R2",
       category: "Almacenamiento de video y maestros",
       configured: Boolean(
@@ -30,10 +31,14 @@ export default async function ConfiguracionPage() {
           process.env.R2_ACCESS_KEY_ID &&
           process.env.R2_BUCKET_NAME,
       ),
-      maskedValue: maskSecret(process.env.R2_BUCKET_NAME || process.env.R2_ENDPOINT),
+      maskedValue: maskSecret(
+        process.env.R2_SECRET_ACCESS_KEY ||
+          process.env.R2_BUCKET_NAME ||
+          process.env.R2_ENDPOINT,
+      ),
     },
     {
-      id: "gemini",
+      id: "google_gemini",
       name: "Google Gemini",
       category: "Investigación y generación de guiones",
       configured: Boolean(
@@ -58,14 +63,14 @@ export default async function ConfiguracionPage() {
       maskedValue: maskSecret(process.env.RESEND_API_KEY),
     },
     {
-      id: "youtube",
+      id: "youtube_data_api",
       name: "YouTube Data API",
       category: "Distribución automática de video",
       configured: Boolean(
         process.env.YOUTUBE_CLIENT_ID || process.env.YOUTUBE_REFRESH_TOKEN,
       ),
       maskedValue: maskSecret(
-        process.env.YOUTUBE_CLIENT_ID || process.env.YOUTUBE_REFRESH_TOKEN,
+        process.env.YOUTUBE_REFRESH_TOKEN || process.env.YOUTUBE_CLIENT_ID,
       ),
     },
   ];
