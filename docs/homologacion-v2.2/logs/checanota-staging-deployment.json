@@ -1,24 +1,17 @@
 {
-  "deploymentId": "dpl_FcpYe7cqWwmVgB81wJA66HURLJfn",
+  "deploymentId": "dpl_AhVZ9xAyg2BvoAPYBVPU6s1fmuDs",
   "projectId": "prj_AHbCB4Blb9J7X9wkvkKNHuIGmyIx",
   "projectName": "checanota-staging",
+  "teamId": "team_8fNpMySpziC5yWAjYAKtFSFI",
+  "url": "https://checanota-staging-3jbo7wxml-michis2.vercel.app",
+  "branchAlias": "https://checanota-staging-git-feat-homologacion-identidad-v22-michis2.vercel.app",
   "target": null,
   "environment": "preview",
   "readyState": "READY",
-  "url": "https://checanota-staging-klc9sh20n-michis2.vercel.app",
-  "branchAlias": "https://checanota-staging-git-feat-homologacion-identidad-v22-michis2.vercel.app",
-  "githubCommitRef": "feat/homologacion-identidad-v2.2",
-  "githubCommitSha": "7da1bfcefc7b0f1492eba20e4df652de4fdd4696",
-  "ssoProtectionEnabled": true,
-  "productionIsolationPreserved": true,
-  "authenticatedScreenshotsVerified": [
-    "docs/homologacion-v2.2/capturas-ui/autenticadas/01-panel-desktop-1280x900.png",
-    "docs/homologacion-v2.2/capturas-ui/autenticadas/02-panel-mobile-390x844.png",
-    "docs/homologacion-v2.2/capturas-ui/autenticadas/03-personajes-desktop-1280x900.png",
-    "docs/homologacion-v2.2/capturas-ui/autenticadas/04-personajes-mobile-390x844.png",
-    "docs/homologacion-v2.2/capturas-ui/autenticadas/05-aprobacion-desktop-1280x900.png",
-    "docs/homologacion-v2.2/capturas-ui/autenticadas/06-aprobacion-mobile-390x844.png"
-  ],
-  "r2IntegrityEndpoint": "POST https://checanota-staging-klc9sh20n-michis2.vercel.app/api/staging/verify-r2-integrity",
-  "verifiedAt": "2026-12-30T13:27:38Z"
+  "branch": "feat/homologacion-identidad-v2.2",
+  "commitSha": "45bf085caaa335b28c70eaa626e1925f343c5b03",
+  "githubActionsRunId": 52768897502,
+  "githubActionsConclusion": "success",
+  "verifiedAt": "2026-12-30T14:27:07.536Z",
+  "productionUntouched": true
 }

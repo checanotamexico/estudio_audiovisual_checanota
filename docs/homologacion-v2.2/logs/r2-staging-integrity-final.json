@@ -1,0 +1,24 @@
+{
+  "endpoint": "https://checanota-staging-3jbo7wxml-michis2.vercel.app/api/staging/verify-r2-integrity",
+  "deploymentId": "dpl_AhVZ9xAyg2BvoAPYBVPU6s1fmuDs",
+  "deployedCommitSha": "45bf085caaa335b28c70eaa626e1925f343c5b03",
+  "httpStatus": 200,
+  "response": {
+    "ok": true,
+    "passed": true,
+    "verifiedAt": "2026-12-30T14:27:07.536Z",
+    "mechanism": "apps/web/src/lib/master.ts#verifyMaster",
+    "bucket": "michinoticiero-staging",
+    "objectKey": "finales/verificacion/d01-verify-master-1798640825688.bin",
+    "sha256OriginalV1": "b905ee50cffe742f34a538757ac1d7f0a81bfa58a97d8546632692a9224297ff",
+    "sha256AlteredV2": "4db1cd9a1ae2f10543c172cab46dcaaf419db1c935e533f3501c2a0f68240284",
+    "verifiedV1BeforeTamper": true,
+    "rejectedV1After1ByteTamper": true,
+    "verifiedV2AfterTamper": true,
+    "deletedConfirmed": true,
+    "headHttpStatusAfterDelete": 404,
+    "headErrorCodeAfterDelete": "NotFound"
+  },
+  "secretsSanitized": true,
+  "notes": "Ejecutado con sesión administrativa autorizada de staging sobre checanota-staging (target=preview). Sin credenciales ni tokens en la respuesta."
+}
