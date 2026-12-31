@@ -11,17 +11,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CalendarClock,
+  Camera,
   CheckCircle2,
   Clock,
   ExternalLink,
-  Facebook,
-  Instagram,
+  AtSign,
   MessageCircle,
   Music2,
   Radio,
   Send,
-  Twitter,
-  Youtube,
+  UsersRound,
 } from "lucide-react";
 import { getOperationalDateCST } from "@/lib/supabase/panel";
 import {
@@ -35,12 +34,12 @@ import {
   type PlatformState,
 } from "@/data/demo/productionDemo";
 
-const PLATFORM_ICON: Record<PlatformId, typeof Youtube> = {
-  youtube: Youtube,
+const PLATFORM_ICON: Record<PlatformId, typeof Camera> = {
+  youtube: Radio,
   tiktok: Music2,
-  reels: Instagram,
-  x: Twitter,
-  facebook: Facebook,
+  reels: Camera,
+  x: AtSign,
+  facebook: UsersRound,
   whatsapp: MessageCircle,
 };
 
@@ -193,7 +192,6 @@ export function DistribucionDemo() {
     if (!distribution) {
       demoActions.saveDistribution(date, createDistributionState(date));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [distribution, date]);
 
   const dist = distribution ?? createDistributionState(date);

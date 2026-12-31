@@ -10,7 +10,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  CheckCircle2,
   ClipboardCheck,
   FileWarning,
   Lock,
@@ -46,7 +45,6 @@ export function AprobacionDemo() {
 
   useEffect(() => {
     if (!stored) demoActions.saveApproval(date, createApprovalState(date));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stored, date]);
 
   const scenes = studio?.scenes ?? [];

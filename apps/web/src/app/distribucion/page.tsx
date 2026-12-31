@@ -4,6 +4,8 @@ import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getOperationalDateCST } from "@/lib/supabase/panel";
 import { fetchDistribucionSnapshot } from "@/lib/supabase/distribucion";
 import { DistribucionHub } from "@/components/distribucion/DistribucionHub";
+import { DistribucionDemo } from "@/components/distribucion/DistribucionDemo";
+import { isDemoSessionActive } from "@/lib/demo-session-server";
 
 export const dynamic = "force-dynamic";
 
@@ -58,37 +60,50 @@ export default async function DistribucionPage({
       ? params.date
       : getOperationalDateCST();
 
-  const supabase = await createSupabaseServerClient();
-  const initialSnapshot = await fetchDistribucionSnapshot(
-    supabase,
-    requestedDate,
-  );
-
-  // Sign unique downloadable storage keys once on the server
-  const uniqueKeys = new Set<string>();
-  for (const pkg of initialSnapshot.socialPackages) {
-    for (const asset of pkg.assets) {
-      if (!asset.downloadUrl) uniqueKeys.add(asset.storageKey);
-    }
+  if (await isDemoSessionActive()) {
+    return <DistribucionDemo />;
   }
 
-  if (uniqueKeys.size > 0) {
-    const signedEntries = await Promise.all(
-      Array.from(uniqueKeys).map(async (key) => [
-        key,
-        await signDownloadKey(key),
-      ] as const),
+  let snapshot: Awaited<
+    ReturnType<typeof fetchDistribucionSnapshot>
+  > | null = null;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const initialSnapshot = await fetchDistribucionSnapshot(
+      supabase,
+      requestedDate,
     );
-    const signedMap = new Map<string, string | null>(signedEntries);
 
+    const uniqueKeys = new Set<string>();
     for (const pkg of initialSnapshot.socialPackages) {
       for (const asset of pkg.assets) {
-        if (!asset.downloadUrl) {
-          asset.downloadUrl = signedMap.get(asset.storageKey) ?? null;
+        if (!asset.downloadUrl) uniqueKeys.add(asset.storageKey);
+      }
+    }
+
+    if (uniqueKeys.size > 0) {
+      const signedEntries = await Promise.all(
+        Array.from(uniqueKeys).map(async (key) => [
+          key,
+          await signDownloadKey(key),
+        ] as const),
+      );
+      const signedMap = new Map<string, string | null>(signedEntries);
+
+      for (const pkg of initialSnapshot.socialPackages) {
+        for (const asset of pkg.assets) {
+          if (!asset.downloadUrl) {
+            asset.downloadUrl = signedMap.get(asset.storageKey) ?? null;
+          }
         }
       }
     }
+
+    snapshot = initialSnapshot;
+  } catch {
+    snapshot = null;
   }
 
-  return <DistribucionHub initialSnapshot={initialSnapshot} />;
+  if (!snapshot) return <DistribucionDemo />;
+  return <DistribucionHub initialSnapshot={snapshot} />;
 }

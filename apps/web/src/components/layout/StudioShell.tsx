@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   CheckSquare,
   Clapperboard,
+  DollarSign,
   FileText,
   FolderArchive,
   LayoutDashboard,
@@ -70,6 +71,7 @@ const CONTROL_NAV: NavItem[] = [
   { label: "Distribución", href: "/distribucion", icon: Send },
   { label: "Personajes", href: "/personajes", icon: Users },
   { label: "Archivos", href: "/archivos", icon: FolderArchive },
+  { label: "Costos", href: "/costs", icon: DollarSign },
   { label: "Configuración", href: "/configuracion", icon: Settings },
 ];
 

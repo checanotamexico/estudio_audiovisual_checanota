@@ -3,12 +3,19 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { EpisodeActions } from "./EpisodeActions";
+import { EpisodeDetailDemo } from "@/components/episodes/EpisodeDetailDemo";
+import { isDemoSessionActive } from "@/lib/demo-session-server";
 
 type PageProps = { params: Promise<{ id: string }> };
 
 export default async function EpisodeDetailPage({ params }: PageProps) {
   await connection();
   const { id } = await params;
+
+  if (await isDemoSessionActive()) {
+    return <EpisodeDetailDemo episodeId={id} />;
+  }
+
   const supabase = await createSupabaseServerClient();
 
   const [epRes, newsRes, scriptRes, qaRes, assetsRes, sigRes] = await Promise.all([
@@ -35,8 +42,8 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
   const candidateSha = episode.master_sha256 ?? masterAsset?.sha256 ?? "";
 
   return (
-    <main className="min-h-screen bg-slate-950 px-6 py-10 text-slate-100">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <div className="space-y-6 text-slate-100">
+      <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <Link href="/" className="text-xs text-orange-400 hover:underline">
@@ -136,6 +143,6 @@ export default async function EpisodeDetailPage({ params }: PageProps) {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

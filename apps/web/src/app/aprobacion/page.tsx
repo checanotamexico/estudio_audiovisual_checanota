@@ -4,6 +4,8 @@ import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getOperationalDateCST } from "@/lib/supabase/panel";
 import { fetchAprobacionSnapshot } from "@/lib/supabase/aprobacion";
 import { AprobacionCenter } from "@/components/aprobacion/AprobacionCenter";
+import { AprobacionDemo } from "@/components/aprobacion/AprobacionDemo";
+import { isDemoSessionActive } from "@/lib/demo-session-server";
 
 export const dynamic = "force-dynamic";
 
@@ -58,20 +60,34 @@ export default async function AprobacionPage({
       ? params.date
       : getOperationalDateCST();
 
-  const supabase = await createSupabaseServerClient();
-  const initialSnapshot = await fetchAprobacionSnapshot(
-    supabase,
-    requestedDate,
-  );
-
-  if (
-    initialSnapshot.episode?.masterStorageKey &&
-    !initialSnapshot.episode.masterPreviewUrl
-  ) {
-    initialSnapshot.episode.masterPreviewUrl = await signMasterKey(
-      initialSnapshot.episode.masterStorageKey,
-    );
+  if (await isDemoSessionActive()) {
+    return <AprobacionDemo />;
   }
 
-  return <AprobacionCenter initialSnapshot={initialSnapshot} />;
+  let snapshot: Awaited<
+    ReturnType<typeof fetchAprobacionSnapshot>
+  > | null = null;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const initialSnapshot = await fetchAprobacionSnapshot(
+      supabase,
+      requestedDate,
+    );
+
+    if (
+      initialSnapshot.episode?.masterStorageKey &&
+      !initialSnapshot.episode.masterPreviewUrl
+    ) {
+      initialSnapshot.episode.masterPreviewUrl = await signMasterKey(
+        initialSnapshot.episode.masterStorageKey,
+      );
+    }
+
+    snapshot = initialSnapshot;
+  } catch {
+    snapshot = null;
+  }
+
+  if (!snapshot) return <AprobacionDemo />;
+  return <AprobacionCenter initialSnapshot={snapshot} />;
 }

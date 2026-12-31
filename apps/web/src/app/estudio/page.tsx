@@ -4,6 +4,8 @@ import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getOperationalDateCST } from "@/lib/supabase/panel";
 import { fetchEstudioSnapshot } from "@/lib/supabase/estudio";
 import { EstudioWorkspace } from "@/components/estudio/EstudioWorkspace";
+import { EstudioDemo } from "@/components/estudio/EstudioDemo";
+import { isDemoSessionActive } from "@/lib/demo-session-server";
 
 export const dynamic = "force-dynamic";
 
@@ -56,28 +58,42 @@ export default async function EstudioPage({ searchParams }: EstudioPageProps) {
       ? params.date
       : getOperationalDateCST();
 
-  const supabase = await createSupabaseServerClient();
-  const initialSnapshot = await fetchEstudioSnapshot(supabase, requestedDate);
-
-  // Enrich signed preview URLs server-side when R2 credentials are available
-  if (
-    initialSnapshot.masterItem?.mediaAsset &&
-    !initialSnapshot.masterItem.mediaAsset.previewUrl
-  ) {
-    initialSnapshot.masterItem.mediaAsset.previewUrl = await signStorageKey(
-      initialSnapshot.masterItem.mediaAsset.storageKey,
-    );
+  if (await isDemoSessionActive()) {
+    return <EstudioDemo />;
   }
 
-  await Promise.all(
-    initialSnapshot.capsules.map(async (cap) => {
-      if (cap.mediaAsset && !cap.mediaAsset.previewUrl) {
-        cap.mediaAsset.previewUrl = await signStorageKey(
-          cap.mediaAsset.storageKey,
-        );
-      }
-    }),
-  );
+  let snapshot: Awaited<ReturnType<typeof fetchEstudioSnapshot>> | null = null;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const initialSnapshot = await fetchEstudioSnapshot(
+      supabase,
+      requestedDate,
+    );
 
-  return <EstudioWorkspace initialSnapshot={initialSnapshot} />;
+    if (
+      initialSnapshot.masterItem?.mediaAsset &&
+      !initialSnapshot.masterItem.mediaAsset.previewUrl
+    ) {
+      initialSnapshot.masterItem.mediaAsset.previewUrl = await signStorageKey(
+        initialSnapshot.masterItem.mediaAsset.storageKey,
+      );
+    }
+
+    await Promise.all(
+      initialSnapshot.capsules.map(async (cap) => {
+        if (cap.mediaAsset && !cap.mediaAsset.previewUrl) {
+          cap.mediaAsset.previewUrl = await signStorageKey(
+            cap.mediaAsset.storageKey,
+          );
+        }
+      }),
+    );
+
+    snapshot = initialSnapshot;
+  } catch {
+    snapshot = null;
+  }
+
+  if (!snapshot) return <EstudioDemo />;
+  return <EstudioWorkspace initialSnapshot={snapshot} />;
 }
