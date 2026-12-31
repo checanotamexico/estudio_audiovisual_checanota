@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase";
 import { BrandMark } from "@/components/brand/BrandMark";
@@ -108,6 +109,21 @@ export default function LoginPage() {
         >
           {loading ? "Iniciando sesión..." : "Iniciar sesión"}
         </button>
+
+        {/* Acceso de presentación sin correo ni magic link (solo datos demo locales) */}
+        <div className="mt-5 border-t border-[#132238]/12 pt-4">
+          <a
+            href="/api/demo/enter?next=/"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#132238]/30 bg-[#F7F4EE]/60 px-4 py-2.5 text-xs font-bold text-[#132238]/80 transition hover:border-[#FF6B2B] hover:bg-[#FF6B2B]/10 hover:text-[#C2410C]"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Entrar en Modo Demo (Sin correo)
+          </a>
+          <p className="mt-2 text-center text-[10px] leading-relaxed text-[#2D3748]/55">
+            Navega todo el estudio con datos simulados guardados en este
+            navegador. No se envían correos ni se accede a datos reales.
+          </p>
+        </div>
       </form>
 
       <div className="w-full max-w-md">

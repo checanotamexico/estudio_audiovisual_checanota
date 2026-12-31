@@ -2,6 +2,8 @@ import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getOperationalDateCST } from "@/lib/supabase/panel";
 import { fetchNoticiasSnapshot } from "@/lib/supabase/noticias";
 import { NoticiasBoard } from "@/components/noticias/NoticiasBoard";
+import { createDemoNoticiasSnapshot } from "@/data/demo/noticiasDemo";
+import { isDemoSessionActive } from "@/lib/demo-session-server";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +18,30 @@ export default async function NoticiasPage({ searchParams }: NoticiasPageProps) 
       ? params.date
       : getOperationalDateCST();
 
-  const supabase = await createSupabaseServerClient();
-  const initialSnapshot = await fetchNoticiasSnapshot(supabase, requestedDate);
+  const forceDemo = await isDemoSessionActive();
 
-  return <NoticiasBoard initialSnapshot={initialSnapshot} />;
+  // Frontend First: la sesión demo, Supabase no disponible o el episodio aún
+  // sin noticias activan la bandeja simulada con acciones manuales locales.
+  let initialSnapshot;
+  let demoMode = forceDemo;
+
+  if (forceDemo) {
+    initialSnapshot = createDemoNoticiasSnapshot(requestedDate);
+  } else {
+    try {
+      const supabase = await createSupabaseServerClient();
+      initialSnapshot = await fetchNoticiasSnapshot(supabase, requestedDate);
+      if (!initialSnapshot.episode || initialSnapshot.items.length === 0) {
+        initialSnapshot = createDemoNoticiasSnapshot(requestedDate);
+        demoMode = true;
+      }
+    } catch {
+      initialSnapshot = createDemoNoticiasSnapshot(requestedDate);
+      demoMode = true;
+    }
+  }
+
+  return (
+    <NoticiasBoard initialSnapshot={initialSnapshot} demoMode={demoMode} />
+  );
 }

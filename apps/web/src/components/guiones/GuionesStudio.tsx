@@ -41,9 +41,25 @@ import {
   type ScriptVersionSummary,
   type SegmentTone,
 } from "@/lib/supabase/guiones";
+import { demoActions, getDemoState, useDemoGuion } from "@/data/demo/demoStore";
+import {
+  approveAndSendToStudio,
+  createEmptyGuionDoc,
+  createInitialGuionDoc,
+  generateAiDraft,
+  restoreVersion,
+  saveHumanVersion,
+  type GuionDemoDocument,
+} from "@/data/demo/guionesDemo";
+import {
+  createDemoNoticiasSnapshot,
+  getSelectedNews,
+} from "@/data/demo/noticiasDemo";
 
 interface GuionesStudioProps {
   initialSnapshot: GuionesSnapshot;
+  /** Supabase vacío/no disponible: el guion opera en el store local. */
+  demoMode?: boolean;
 }
 
 interface FeedbackState {
@@ -51,7 +67,10 @@ interface FeedbackState {
   text: string;
 }
 
-export function GuionesStudio({ initialSnapshot }: GuionesStudioProps) {
+export function GuionesStudio({
+  initialSnapshot,
+  demoMode = false,
+}: GuionesStudioProps) {
   const router = useRouter();
   const [snapshot, setSnapshot] = useState<GuionesSnapshot>(initialSnapshot);
   const [selectedDate, setSelectedDate] = useState<string>(
@@ -75,14 +94,61 @@ export function GuionesStudio({ initialSnapshot }: GuionesStudioProps) {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [remoteUpdatePending, setRemoteUpdatePending] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
+  const [demoApproved, setDemoApproved] = useState(false);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isDirtyRef = useRef(isDirty);
 
+  // Store demo (localStorage): documento completo del guion por fecha.
+  const storedGuion = useDemoGuion(initialSnapshot.operationalDate);
+  const [versionCapsulesMap, setVersionCapsulesMap] = useState<
+    Record<number, EditableCapsule[]>
+  >(() => ({
+    [initialSnapshot.viewedVersion ?? 1]: initialSnapshot.capsules,
+  }));
+  const [guionHydrated, setGuionHydrated] = useState(false);
+  if (demoMode && storedGuion && !guionHydrated) {
+    setGuionHydrated(true);
+    setVersionCapsulesMap(storedGuion.versionCapsules);
+    setSnapshot(storedGuion.snapshot);
+    setDraftCapsules(storedGuion.capsules);
+    setViewedVersion(storedGuion.viewedVersion);
+    setDemoApproved(storedGuion.approved);
+  }
+
   useEffect(() => {
     isDirtyRef.current = isDirty;
   }, [isDirty]);
+
+  /** Aplica un documento demo al estado del componente y lo persiste. */
+  const applyDemoDoc = useCallback((doc: GuionDemoDocument) => {
+    setVersionCapsulesMap(doc.versionCapsules);
+    setSnapshot(doc.snapshot);
+    setDraftCapsules(doc.capsules);
+    setViewedVersion(doc.viewedVersion);
+    setDemoApproved(doc.approved);
+    setIsDirty(false);
+    demoActions.saveGuion(doc.snapshot.operationalDate, doc);
+  }, []);
+
+  /** Construye el documento actual a partir del estado React del editor. */
+  const buildCurrentDoc = useCallback((): GuionDemoDocument => {
+    return {
+      snapshot,
+      capsules: draftCapsules,
+      viewedVersion,
+      approved: demoApproved,
+      versionCapsules: versionCapsulesMap,
+      updatedAt: new Date().toISOString(),
+    };
+  }, [
+    snapshot,
+    draftCapsules,
+    viewedVersion,
+    demoApproved,
+    versionCapsulesMap,
+  ]);
 
   const supabase = useMemo(() => {
     try {
@@ -103,6 +169,21 @@ export function GuionesStudio({ initialSnapshot }: GuionesStudioProps) {
 
   const loadSnapshot = useCallback(
     async (dateStr: string, versionNum?: number | null) => {
+      // Modo demo: el guion vive en el store local.
+      if (demoMode) {
+        setRefreshing(true);
+        const existing = getDemoState().guionesByDate[dateStr];
+        const doc = existing ?? createInitialGuionDoc(dateStr);
+        if (!existing) demoActions.saveGuion(dateStr, doc);
+        applyDemoDoc(doc);
+        if (versionNum && doc.versionCapsules[versionNum]) {
+          setDraftCapsules(doc.versionCapsules[versionNum]);
+          setViewedVersion(versionNum);
+          setSnapshot((prev) => ({ ...prev, isViewingCurrent: false }));
+        }
+        setRefreshing(false);
+        return;
+      }
       if (!supabase) return;
       setRefreshing(true);
       try {
@@ -128,12 +209,12 @@ export function GuionesStudio({ initialSnapshot }: GuionesStudioProps) {
         setRefreshing(false);
       }
     },
-    [supabase, showFeedback],
+    [supabase, showFeedback, demoMode, applyDemoDoc],
   );
 
-  // Realtime subscription to episode_scripts and script_segments
+  // Realtime subscription to episode_scripts and script_segments (demo: off)
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || demoMode) return;
 
     const handleChange = () => {
       if (isDirtyRef.current) {
@@ -164,7 +245,7 @@ export function GuionesStudio({ initialSnapshot }: GuionesStudioProps) {
       if (debounceRef.current) clearTimeout(debounceRef.current);
       void supabase.removeChannel(channel);
     };
-  }, [supabase, selectedDate, loadSnapshot]);
+  }, [supabase, selectedDate, loadSnapshot, demoMode]);
 
   useEffect(() => {
     return () => {
@@ -222,6 +303,24 @@ export function GuionesStudio({ initialSnapshot }: GuionesStudioProps) {
   const handleSaveNewVersion = async () => {
     if (!ep || !canEdit || !isDirty) return;
     setBusyAction("save");
+
+    if (demoMode) {
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const doc = saveHumanVersion(
+        buildCurrentDoc(),
+        draftCapsules,
+        changeReason.trim(),
+      );
+      applyDemoDoc(doc);
+      setChangeReason("");
+      setBusyAction(null);
+      showFeedback(
+        "success",
+        `Versión v${doc.viewedVersion} guardada en el navegador.`,
+      );
+      return;
+    }
+
     try {
       const result = await mutateGuiones({
         action: "save_version",
@@ -260,6 +359,20 @@ export function GuionesStudio({ initialSnapshot }: GuionesStudioProps) {
   const handleRestoreVersion = async (versionItem: ScriptVersionSummary) => {
     if (!ep || !ep.isEditable) return;
     setBusyAction(`restore:${versionItem.id}`);
+
+    if (demoMode) {
+      await new Promise((resolve) => setTimeout(resolve, 220));
+      const doc = restoreVersion(buildCurrentDoc(), versionItem.version);
+      applyDemoDoc(doc);
+      setHistoryOpen(false);
+      setBusyAction(null);
+      showFeedback(
+        "success",
+        `Contenido de v${versionItem.version} restaurado como nueva versión.`,
+      );
+      return;
+    }
+
     try {
       const result = await mutateGuiones({
         action: "restore_version",
@@ -283,6 +396,29 @@ export function GuionesStudio({ initialSnapshot }: GuionesStudioProps) {
 
   const handleSendToRender = async () => {
     if (!ep) return;
+
+    if (demoMode) {
+      setBusyAction("render");
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      // Si hay cambios sin guardar, se consolidan en una versión y se aprueba.
+      let doc = buildCurrentDoc();
+      if (isDirty) {
+        doc = saveHumanVersion(
+          doc,
+          draftCapsules,
+          "Versión consolidada antes de aprobación y envío a Estudio",
+        );
+      }
+      doc = approveAndSendToStudio(doc);
+      applyDemoDoc(doc);
+      setBusyAction(null);
+      showFeedback(
+        "success",
+        "Guion aprobado manualmente y enviado a Estudio (demo). Ya puedes gestionar escenas y renders.",
+      );
+      return;
+    }
+
     if (isDirty) {
       showFeedback(
         "info",
@@ -308,6 +444,48 @@ export function GuionesStudio({ initialSnapshot }: GuionesStudioProps) {
     } finally {
       setBusyAction(null);
     }
+  };
+
+  // ---- Acciones manuales de la demo (Frontend First) ----
+
+  const handleCreateBlank = () => {
+    const doc = createEmptyGuionDoc(selectedDate);
+    applyDemoDoc(doc);
+    setActiveSlot("intro");
+    showFeedback(
+      "success",
+      "Guion en blanco creado. Completa cada cápsula y guarda una versión.",
+    );
+  };
+
+  const handleGenerateAiDraft = async () => {
+    if (busyAction) return;
+    setBusyAction("ai-draft");
+    await new Promise((resolve) => setTimeout(resolve, 650));
+
+    // Las notas seleccionadas en Noticias alimentan el guion; si el operador
+    // aún no seleccionó, se usan las notas verificadas/propuestas no descartadas.
+    const noticiasSnap =
+      getDemoState().noticiasByDate[selectedDate] ??
+      createDemoNoticiasSnapshot(selectedDate);
+    const selected = getSelectedNews(noticiasSnap);
+    const newsForDraft =
+      selected.length > 0
+        ? selected
+        : noticiasSnap.items
+            .filter((n) => n.editorialStatus !== "rejected")
+            .slice(0, 5);
+
+    const baseDoc =
+      getDemoState().guionesByDate[selectedDate] ?? buildCurrentDoc();
+    const doc = generateAiDraft(baseDoc, newsForDraft);
+    applyDemoDoc(doc);
+    setActiveSlot(doc.capsules[1]?.slotKey ?? "intro");
+    setBusyAction(null);
+    showFeedback(
+      "success",
+      `Borrador IA simulado generado con ${newsForDraft.length} nota(s) · ${selected.length} seleccionada(s) en escaleta.`,
+    );
   };
 
   const characterNameByKey = useMemo(() => {
@@ -385,6 +563,78 @@ export function GuionesStudio({ initialSnapshot }: GuionesStudioProps) {
           </button>
         </div>
       </div>
+
+      {/* Barra de control manual del guion (modo demo híbrido) */}
+      {demoMode && (
+        <section className="rounded-2xl border border-[#FF6B2B]/25 bg-gradient-to-r from-[#171f33] via-[#121a2b] to-[#101623] p-4 shadow-lg sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#FF6B2B]/35 bg-[#FF6B2B]/15 text-[#FF8A50]">
+                <Sparkles className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-50">
+                  Control manual del guion
+                </h2>
+                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">
+                  Crea desde cero, genera un borrador con IA simulada a partir de
+                  las noticias seleccionadas, edita cualquier cápsula y aprueba
+                  para enviar a Estudio. Todo se guarda en este navegador.
+                </p>
+                {demoApproved && (
+                  <Link
+                    href="/estudio"
+                    className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/25"
+                  >
+                    <Clapperboard className="h-3.5 w-3.5" />
+                    Guion aprobado · Ir a Estudio para gestionar escenas
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCreateBlank}
+                disabled={busyAction !== null}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-900/70 px-3 py-2 text-xs font-bold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 active:scale-[0.98] disabled:opacity-50"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                Crear Guion desde Cero
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleGenerateAiDraft()}
+                disabled={busyAction !== null}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF6B2B] px-3.5 py-2 text-xs font-extrabold text-[#132238] shadow-md shadow-[#FF6B2B]/20 transition hover:bg-[#ff7d44] active:scale-[0.98] disabled:opacity-60"
+              >
+                {busyAction === "ai-draft" ? (
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                {busyAction === "ai-draft"
+                  ? "Generando borrador..."
+                  : "Generar Borrador con IA (Simulado)"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleSendToRender()}
+                disabled={busyAction !== null}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/25 active:scale-[0.98] disabled:opacity-50"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {busyAction === "render"
+                  ? "Aprobando..."
+                  : "Aprobar Guion y enviar a Estudio"}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Feedback & Remote Update Notices */}
       {remoteUpdatePending && (

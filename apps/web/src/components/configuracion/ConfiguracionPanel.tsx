@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Bell,
+  Bot,
   CalendarClock,
   CheckCircle2,
   Cpu,
@@ -18,6 +19,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { AgentsPromptsTab } from "./AgentsPromptsTab";
 import { formatTimeCST } from "@/lib/supabase/panel";
 import {
   mutateConfiguracion,
@@ -38,9 +40,16 @@ import {
 
 interface ConfiguracionPanelProps {
   initialSnapshot: ConfiguracionSnapshot;
+  /** Indica que la configuración base proviene de datos demo (Supabase vacío). */
+  demoMode?: boolean;
 }
 
-type ConfigTab = "proveedores" | "calendario" | "notificaciones" | "admins";
+type ConfigTab =
+  | "proveedores"
+  | "agentes"
+  | "calendario"
+  | "notificaciones"
+  | "admins";
 
 function formatUsd(val: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -53,6 +62,7 @@ function formatUsd(val: number): string {
 
 export function ConfiguracionPanel({
   initialSnapshot,
+  demoMode = false,
 }: ConfiguracionPanelProps) {
   const [snapshot, setSnapshot] =
     useState<ConfiguracionSnapshot>(initialSnapshot);
@@ -392,6 +402,7 @@ export function ConfiguracionPanel({
 
   const tabs: { id: ConfigTab; label: string; Icon: typeof Cpu }[] = [
     { id: "proveedores", label: "Proveedores y Límites", Icon: Cpu },
+    { id: "agentes", label: "Agentes IA y Prompts", Icon: Bot },
     { id: "calendario", label: "Calendario (CST)", Icon: CalendarClock },
     { id: "notificaciones", label: "Notificaciones y Alertas", Icon: Bell },
     { id: "admins", label: "Administradores", Icon: Users },
@@ -408,6 +419,12 @@ export function ConfiguracionPanel({
             Integraciones, límites de presupuesto, calendario CST, alertas y
             control de administradores.
           </p>
+          {demoMode && (
+            <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Configuración demo · cambios locales
+            </span>
+          )}
         </div>
 
         {draft.updatedAt && (
@@ -740,6 +757,9 @@ export function ConfiguracionPanel({
           </form>
         </div>
       )}
+
+      {/* TAB: AGENTES IA Y PROMPTS (control manual + simulación) */}
+      {activeTab === "agentes" && <AgentsPromptsTab />}
 
       {/* TAB 2: CALENDARIO OPERATIVO (CST) */}
       {activeTab === "calendario" && (
