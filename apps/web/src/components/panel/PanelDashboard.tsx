@@ -571,6 +571,15 @@ export function PanelDashboard({
               <span>{contextualCta.label}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
+            {ep && (
+              <Link
+                href={`/episodes/${ep.id}`}
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 underline decoration-slate-600 underline-offset-2 transition hover:text-amber-200"
+              >
+                <Film className="h-3.5 w-3.5" />
+                Ver detalle del episodio
+              </Link>
+            )}
             <span className="text-xs text-slate-400">
               Corte de publicación:{" "}
               <strong className="font-mono text-slate-200">

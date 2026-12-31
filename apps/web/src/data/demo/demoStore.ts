@@ -12,6 +12,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { PanelSnapshot } from "@/lib/supabase/panel";
+import { createDemoPanelSnapshot } from "./panelDemo";
 import type { NoticiasSnapshot } from "@/lib/supabase/noticias";
 import {
   createDefaultAgents,
@@ -249,35 +250,33 @@ export const demoActions = {
 
   /** Marca el episodio del Panel como Publicado y completa la etapa final. */
   markEpisodePublished(date: string, publishedAt: string): void {
-    const panel = state.panels[date];
-    if (panel) {
-      const next: PanelSnapshot = structuredClone(panel);
-      if (next.episode) {
-        next.episode.status = "published";
-        next.episode.updated_at = publishedAt;
-      }
-      next.publicationState = "Publicado";
-      next.productionState = "Ensamblado";
-      const publishStep = next.stepper.find((s) => s.id === "step-0800");
-      if (publishStep) {
-        publishStep.status = "completed";
-        publishStep.completedAt = publishedAt;
-        publishStep.detail = "Publicado manualmente por plataforma";
-      }
-      const publishTl = next.timeline.find((t) => t.id === "tl-0800");
-      if (publishTl) {
-        publishTl.status = "completed";
-        publishTl.actualTime = publishedAt;
-        publishTl.detail = "Distribución manual confirmada con enlace público";
-      }
-      next.fetchedAt = publishedAt;
-      setState({
-        ...state,
-        panels: { ...state.panels, [date]: next },
-      });
-      return;
+    // Si el operador pasó directo a Distribución, se crea el panel demo base.
+    const basePanel =
+      state.panels[date] ?? createDemoPanelSnapshot(date, "live");
+    const next: PanelSnapshot = structuredClone(basePanel);
+    if (next.episode) {
+      next.episode.status = "published";
+      next.episode.updated_at = publishedAt;
     }
-    setState({ ...state });
+    next.publicationState = "Publicado";
+    next.productionState = "Ensamblado";
+    const publishStep = next.stepper.find((s) => s.id === "step-0800");
+    if (publishStep) {
+      publishStep.status = "completed";
+      publishStep.completedAt = publishedAt;
+      publishStep.detail = "Publicado manualmente por plataforma";
+    }
+    const publishTl = next.timeline.find((t) => t.id === "tl-0800");
+    if (publishTl) {
+      publishTl.status = "completed";
+      publishTl.actualTime = publishedAt;
+      publishTl.detail = "Distribución manual confirmada con enlace público";
+    }
+    next.fetchedAt = publishedAt;
+    setState({
+      ...state,
+      panels: { ...state.panels, [date]: next },
+    });
   },
 
   resetAll(): void {
@@ -358,11 +357,13 @@ export function useDemoCharacters(): DemoCharacter[] {
   );
 }
 
+const EMPTY_ASSETS: DemoAsset[] = [];
+
 export function useDemoAssets(): DemoAsset[] {
   return useSyncExternalStore(
     subscribe,
     () => state.assets,
-    () => [],
+    () => EMPTY_ASSETS,
   );
 }
 

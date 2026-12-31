@@ -30,7 +30,6 @@ export {
   createDemoCharacters,
   formatBytes,
   kindFromMime,
-  DEMO_EPISODE_ID,
 } from "./productionDemo";
 export type {
   StudioDemoState,
@@ -71,7 +70,6 @@ export {
   saveHumanVersion,
   restoreVersion,
   approveAndSendToStudio,
-  createDemoCharacters,
 } from "./guionesDemo";
 export type { GuionDemoDocument } from "./guionesDemo";
 
