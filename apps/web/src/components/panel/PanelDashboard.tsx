@@ -15,6 +15,7 @@ import {
   DollarSign,
   Film,
   Lock,
+  Play,
   Radio,
   RefreshCw,
   ShieldAlert,
@@ -38,9 +39,23 @@ import {
   DEFAULT_OPERATIONAL_SCHEDULE,
   formatTime12hCST,
 } from "@/lib/supabase/schedule";
+import { PanelManualControls } from "./PanelManualControls";
+import { demoActions, useDemoPanel } from "@/data/demo/demoStore";
+import {
+  advanceToNextStage,
+  createDemoPanelSnapshot,
+  isCycleComplete,
+  runStageNow,
+  setQaBlocked,
+} from "@/data/demo/panelDemo";
 
 interface PanelDashboardProps {
   initialSnapshot: PanelSnapshot;
+  /**
+   * Cuando es true, el panel opera 100% sobre el store demo/localStorage
+   * (Supabase vacío o no disponible). Los controles manuales persisten.
+   */
+  demoMode?: boolean;
 }
 
 const PRODUCTION_BADGE: Record<ProductionState, string> = {
@@ -126,14 +141,27 @@ function formatUsd(value: number): string {
   }).format(value);
 }
 
-export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
-  const [snapshot, setSnapshot] = useState<PanelSnapshot>(initialSnapshot);
+export function PanelDashboard({
+  initialSnapshot,
+  demoMode = false,
+}: PanelDashboardProps) {
+  // En modo conectado el estado vive en React; en modo demo la fuente de
+  // verdad es el store externo (localStorage) vía useDemoPanel.
+  const [liveSnapshot, setLiveSnapshot] =
+    useState<PanelSnapshot>(initialSnapshot);
+  const storedPanel = useDemoPanel(initialSnapshot.operationalDate);
+  const snapshot: PanelSnapshot = demoMode
+    ? (storedPanel ?? initialSnapshot)
+    : liveSnapshot;
+
   const [refreshing, setRefreshing] = useState(false);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [copiedHash, setCopiedHash] = useState(false);
   const [nowTick, setNowTick] = useState<Date>(() => new Date());
+  const [flash, setFlash] = useState<string | null>(null);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const supabase = useMemo(() => {
     try {
@@ -143,12 +171,88 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
     }
   }, []);
 
+  const notify = useCallback((message: string) => {
+    setFlash(message);
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = setTimeout(() => setFlash(null), 2600);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    };
+  }, []);
+
+  /** Aplica una transición manual: store local persistido (demo) o estado React. */
+  const commitManual = useCallback(
+    (next: PanelSnapshot, message: string) => {
+      if (demoMode) {
+        demoActions.savePanel(next.operationalDate, next);
+      } else {
+        setLiveSnapshot(next);
+      }
+      notify(message);
+    },
+    [demoMode, notify],
+  );
+
+  const handleCreateEpisode = useCallback(() => {
+    const next = createDemoPanelSnapshot(snapshot.operationalDate, "fresh");
+    commitManual(
+      next,
+      `Nuevo episodio creado para ${next.operationalDate} · ciclo iniciado.`,
+    );
+  }, [snapshot.operationalDate, commitManual]);
+
+  const handleAdvanceStage = useCallback(() => {
+    const next = advanceToNextStage(snapshot);
+    if (next === snapshot) {
+      notify("El ciclo completo ya está ejecutado. Puedes restablecer la demo.");
+      return;
+    }
+    commitManual(next, "Etapa ejecutada y avanzada manualmente.");
+  }, [snapshot, commitManual, notify]);
+
+  const handleRunStage = useCallback(
+    (stageId: string, stageTitle: string) => {
+      const next = runStageNow(snapshot, stageId);
+      if (next === snapshot) {
+        notify(`La etapa «${stageTitle}» ya estaba completada.`);
+        return;
+      }
+      commitManual(next, `«${stageTitle}» ejecutada manualmente.`);
+    },
+    [snapshot, commitManual, notify],
+  );
+
+  const handleToggleQa = useCallback(() => {
+    const willBlock = snapshot.qaBlockedCount === 0;
+    const next = setQaBlocked(snapshot, willBlock);
+    commitManual(
+      next,
+      willBlock
+        ? "Bloqueo de QA simulado · revisa el centro de alertas."
+        : "Bloqueo de QA resuelto · maestro aprobado.",
+    );
+  }, [snapshot, commitManual]);
+
+  const handleResetDemo = useCallback(() => {
+    const next = createDemoPanelSnapshot(snapshot.operationalDate, "live");
+    commitManual(next, "Datos de demostración restablecidos.");
+  }, [snapshot.operationalDate, commitManual]);
+
   const refreshSnapshot = useCallback(async () => {
+    // En modo demo el estado es el store local: solo animamos el indicador.
+    if (demoMode) {
+      setRefreshing(true);
+      setTimeout(() => setRefreshing(false), 450);
+      return;
+    }
     if (!supabase) return;
     setRefreshing(true);
     try {
       const next = await fetchPanelSnapshot(supabase, snapshot.operationalDate);
-      setSnapshot(next);
+      setLiveSnapshot(next);
       setNetworkError(null);
     } catch (err) {
       setNetworkError(
@@ -159,7 +263,7 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
     } finally {
       setRefreshing(false);
     }
-  }, [supabase, snapshot.operationalDate]);
+  }, [demoMode, supabase, snapshot.operationalDate]);
 
   const scheduleRefresh = useCallback(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -169,8 +273,9 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
   }, [refreshSnapshot]);
 
   // Real-time subscriptions for nocturnal worker updates (03:00 - 08:00 CST)
+  // En modo demo el estado es local y no debe sobrescribirse con Realtime.
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || demoMode) return;
 
     const watchedTables = [
       "episodes",
@@ -217,7 +322,7 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
       if (debounceRef.current) clearTimeout(debounceRef.current);
       void supabase.removeChannel(channel);
     };
-  }, [supabase, snapshot.operationalDate, scheduleRefresh]);
+  }, [supabase, snapshot.operationalDate, scheduleRefresh, demoMode]);
 
   // Keep time-based rules (e.g. >= 06:45 AM CST critical alert) evaluated automatically
   useEffect(() => {
@@ -302,6 +407,8 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
         )
       : 0;
 
+  const cycleComplete = isCycleComplete(snapshot);
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -330,6 +437,18 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
           {refreshing ? "Sincronizando..." : "Actualizar"}
         </button>
       </div>
+
+      {/* Controles manuales híbridos (IA + operador humano) */}
+      <PanelManualControls
+        demoMode={demoMode}
+        hasEpisode={Boolean(ep)}
+        cycleComplete={cycleComplete}
+        qaBlocked={snapshot.qaBlockedCount > 0}
+        onCrearEpisodio={handleCreateEpisode}
+        onAvanzarEtapa={handleAdvanceStage}
+        onToggleQa={handleToggleQa}
+        onRestablecer={handleResetDemo}
+      />
 
       {/* Network / Sync Error Banner */}
       {networkError && (
@@ -516,6 +635,20 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
                         {actualTime ? `${actualTime} CST` : "—"}
                       </span>
                     </div>
+
+                    {milestone.status !== "completed" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleRunStage(milestone.id, milestone.title)
+                        }
+                        title={`Ejecutar «${milestone.title}» manualmente (completa las etapas previas si es necesario)`}
+                        className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-amber-400/35 bg-amber-500/10 px-2 py-1.5 text-[10px] font-bold text-amber-200 transition hover:border-amber-400/60 hover:bg-amber-500/20 active:scale-[0.99]"
+                      >
+                        <Play className="h-3 w-3" />
+                        Ejecutar paso ahora
+                      </button>
+                    )}
                   </li>
                 );
               },
@@ -845,6 +978,17 @@ export function PanelDashboard({ initialSnapshot }: PanelDashboardProps) {
           </table>
         </div>
       </section>
+
+      {/* Toast de confirmación de acciones manuales */}
+      {flash && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-[70] flex max-w-sm items-start gap-2.5 rounded-xl border border-emerald-500/40 bg-[#0d1a17] px-4 py-3 text-xs font-semibold text-emerald-100 shadow-2xl shadow-black/40"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+          <span>{flash}</span>
+        </div>
+      )}
     </div>
   );
 }

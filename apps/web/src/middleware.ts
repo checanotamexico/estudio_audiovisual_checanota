@@ -1,9 +1,22 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  DEMO_SESSION_COOKIE,
+  isDemoSessionValue,
+} from "@/lib/demo-auth";
 
 export async function middleware(request: NextRequest) {
+  // Las rutas de la sesión demo (entrada/salida) son públicas por diseño.
+  if (request.nextUrl.pathname.startsWith("/api/demo/")) {
+    return NextResponse.next();
+  }
   // v1 validates sessions or signed callbacks inside the route handler.
   if (request.nextUrl.pathname.startsWith("/api/v1/")) return NextResponse.next();
+
+  const demoSession = isDemoSessionValue(
+    request.cookies.get(DEMO_SESSION_COOKIE)?.value,
+  );
+
   let response = NextResponse.next({
     request,
   });
@@ -49,7 +62,7 @@ export async function middleware(request: NextRequest) {
   const isLoginPage = request.nextUrl.pathname === "/login";
   const isHealthRoute = request.nextUrl.pathname === "/api/health";
 
-  if (!user && !isLoginPage && !isHealthRoute) {
+  if (!user && !demoSession && !isLoginPage && !isHealthRoute) {
     if (request.nextUrl.pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
@@ -60,7 +73,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user && isLoginPage) {
+  if ((user || demoSession) && isLoginPage) {
     const panelUrl = request.nextUrl.clone();
     panelUrl.pathname = "/";
     panelUrl.search = "";

@@ -15,6 +15,7 @@ import {
   Newspaper,
   Send,
   Settings,
+  Sparkles,
   Sun,
   Users,
   Wifi,
@@ -78,6 +79,7 @@ interface StudioShellProps {
   initialPendingApprovals: number;
   initialDateLabel: string;
   initialSchedule?: OperationalScheduleConfig;
+  demoSession?: boolean;
 }
 
 export function StudioShell({
@@ -86,6 +88,7 @@ export function StudioShell({
   initialPendingApprovals,
   initialDateLabel,
   initialSchedule,
+  demoSession = false,
 }: StudioShellProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -136,7 +139,7 @@ export function StudioShell({
 
   // Supabase Realtime subscription for connection health & pending approvals badge
   useEffect(() => {
-    if (!supabase || isAuthPage || !initialUser) return;
+    if (!supabase || isAuthPage || !initialUser || demoSession) return;
     let active = true;
 
     const refreshBadge = async () => {
@@ -212,7 +215,7 @@ export function StudioShell({
       );
       void supabase.removeChannel(channel);
     };
-  }, [supabase, isAuthPage, initialUser]);
+  }, [supabase, isAuthPage, initialUser, demoSession]);
 
   if (isAuthPage || !initialUser) {
     return <>{children}</>;
@@ -220,6 +223,14 @@ export function StudioShell({
 
   const handleSignOut = async () => {
     if (signingOut) return;
+    // La sesión demo se limpia con su ruta dedicada (cookie).
+    if (demoSession) {
+      setSigningOut(true);
+      // Navegación completa intencional: la ruta del servidor limpia la cookie.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = "/api/demo/exit";
+      return;
+    }
     setSigningOut(true);
     try {
       const client = supabase ?? createSupabaseBrowserClient();
@@ -472,15 +483,26 @@ export function StudioShell({
               <span>{isSober ? "Modo sobrio" : "Modo estándar"}</span>
             </button>
 
-            {/* Realtime Status Pill */}
-            <div
-              className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${realtimeIndicator.pill}`}
-              title="Estado de suscripción en tiempo real con Supabase"
-            >
-              <span className={`h-2 w-2 rounded-full ${realtimeIndicator.dot}`} />
-              <RealtimeIcon className="hidden h-3 w-3 sm:inline-block" />
-              <span className="hidden sm:inline">{realtimeIndicator.label}</span>
-            </div>
+            {/* Realtime Status Pill (o indicador de Modo Demo) */}
+            {demoSession ? (
+              <div
+                className="inline-flex items-center gap-2 rounded-full border border-[#FF6B2B]/45 bg-[#FF6B2B]/12 px-2.5 py-1 text-[11px] font-bold text-[#C2410C]"
+                title="Sesión de demostración: toda la operación usa datos locales en este navegador"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#FF6B2B]" />
+                <Sparkles className="hidden h-3 w-3 sm:inline-block" />
+                <span>Demo · datos locales</span>
+              </div>
+            ) : (
+              <div
+                className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${realtimeIndicator.pill}`}
+                title="Estado de suscripción en tiempo real con Supabase"
+              >
+                <span className={`h-2 w-2 rounded-full ${realtimeIndicator.dot}`} />
+                <RealtimeIcon className="hidden h-3 w-3 sm:inline-block" />
+                <span className="hidden sm:inline">{realtimeIndicator.label}</span>
+              </div>
+            )}
 
             {/* Authenticated Admin Profile */}
             <div className="flex items-center gap-2.5 rounded-lg border border-[#132238]/15 bg-white py-1 pl-2 pr-1.5 shadow-xs">

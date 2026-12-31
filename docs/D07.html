@@ -1,0 +1,91 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D07 · Revisión audiovisual</title>
+<style>body{margin:auto;max-width:940px;padding:4%;background:#f2f4f7;color:#132238;font:16px/1.55 Inter,Arial}header,article,details{padding:20px;margin:12px 0;border-radius:12px;background:white}header{background:#132238;color:white;border-top:6px solid #ff893d}h1,h2,summary{font-family:'Plus Jakarta Sans',Arial;font-weight:800}summary,button{cursor:pointer}small,output{font:14px 'JetBrains Mono',monospace}video{width:100%;max-height:420px;background:black}input,select,button{font:inherit;padding:7px;max-width:95%;margin:4px}input{width:55%}button{background:#132238;color:white;border:0;border-radius:6px}article,details{break-inside:avoid}img{width:100%}@media print{video,button{display:none}body{font-size:11pt}}</style>
+<header><small>MICHINOTICIERO / CHECA NOTA MÉXICO · 30 DIC 2026</small><h1>D07 · Revisión audiovisual</h1>Custodia · Héctor Manuel &nbsp; / &nbsp; Pendiente de decisión humana</header>
+<h2>01 &nbsp; Prueba técnica F3</h2>
+<p>El SHA-256 del máster coincide con el registro. Se contaron 193 entradas SRT. El informe F3 registra 15 minutos, 1280 × 720 a 30 fps, AAC a 48 kHz, −16 LUFS y −11.6 dBTP. El desfase de duración de 21 ms no demuestra sincronía labial. La prueba utiliza arte provisional y carece de locución final.</p>
+<video controls preload="metadata" src="../dist/f3-master-2026-12-30/master-720p.mp4"></video>
+<details><summary>Cinco fotogramas de la prueba</summary>
+<img loading="lazy" alt="Segmento 1" src="f3/frames/seg-01.png"><img loading="lazy" alt="Segmento 2" src="f3/frames/seg-02.png"><img loading="lazy" alt="Segmento 3" src="f3/frames/seg-03.png"><img loading="lazy" alt="Segmento 4" src="f3/frames/seg-04.png"><img loading="lazy" alt="Segmento 5" src="f3/frames/seg-05.png"></details>
+<h2>02 &nbsp; Prueba de cámara y voz propuesta</h2>
+<article><b>00–10 s · Apertura habitual</b><p>Gatalina, plano medio, escritorio azul, saco rojo y mirada directa. «Buenos días. Hoy revisamos cómo distinguir un aviso oficial de una imagen que circula sin fecha».</p>
+<b>10–20 s · Verificación</b><p>La Checadora señala la fecha y la fuente con una pata felina. «Antes de compartir, busca la publicación original. ¿Coinciden el lugar, la fecha y el nombre de quien firma?»</p>
+<b>20–30 s · Ensayo sobrio independiente</b><p>Corte limpio. Solo Gatalina con saco Azul Noche, sin prendedor, humor ni música. Rotular SIMULACRO durante toda la toma. «Este es un ejercicio de comunicación. En una emergencia, consulta los avisos de Protección Civil de tu localidad».</p></article>
+<h2>03 &nbsp; Continuidad del reparto</h2><p>El sistema usa ocho claves genéricas. Documenta por personaje la clave, la versión de voz y la toma de prueba. Si el personaje no participa en el piloto, registra una muestra aparte. Compara cada toma con el Character Book 1.0.</p>
+<div id="cast"></div><h2>04 &nbsp; Control de entrega</h2>
+<p>Registra el archivo, la versión y el minuto de cada evidencia. Guarda el acta antes de cerrar. Cualquier cambio al material exige revisar de nuevo los controles afectados. Este formulario no autoriza publicación.</p>
+<label>Revisor <input id="who"></label><br><label>Versión <input id="ver"></label><div id="checks"></div>
+<output id="status"></output> <button id="save">Guardar acta JSON</button> <button onclick="print()">Imprimir</button>
+<p>Fuentes locales · Brand Book 2.1, Character Book 1.0, docs/f3/README.md, audio-measurements.json, ffprobe-master.json y apps/worker/src/audio/voices.ts.</p>
+<script>
+const fichas=[
+  {
+    "nombre": "CAT-01 · Gatalina Ríos",
+    "aspecto": "Aspecto canónico  Gata siamesa, ojos azules, saco rojo, aretes dorados",
+    "set": "Escenario  En set, tras un escritorio de noticiero azul, a cuadro medio y mirada a cámara",
+    "voz": "Dirección de voz  Voz femenina adulta de tono medio, de conductora de noticiero en estudio. Pausada, segura y elegante, con dicción impecable y un acento mexicano neutro. Ironía fina: no grita, deja pausas cortas antes de la frase final. Sonido limpio de estudio, sin eco."
+  },
+  {
+    "nombre": "CAT-02 · Michi Reportero",
+    "aspecto": "Aspecto canónico  Gato atigrado naranja, ojos ámbar, lentes redondos negros, boina azul marino con etiqueta «PRENSA», chamarra verde olivo sobre playera gris, micrófono rojo con el cubo «Michinoticiero»",
+    "set": "Escenario  Siempre en exteriores, cámara en mano, gente o tráfico de fondo",
+    "voz": "Dirección de voz  Voz: masculina, de unos 30 años, medio-grave, con resonancia de pecho, nada aguda ni juvenil. Ritmo: rápido, de transmisión en vivo, pero con aplomo. Acento: chilango, de barrio, con dicción clara. Actitud: enérgico, entusiasta y con un toque pícaro; le pregunta igual al funcionario que a la señora de la tiendita. Muletilla: «Y mientras tanto, en la vida real...»"
+  },
+  {
+    "nombre": "CAT-03 · Lic. Garras",
+    "aspecto": "Aspecto canónico  Gato negro, ojos amarillos, lentes redondos, traje gris y corbata roja",
+    "set": "Escenario  En set o en una oficina con libreros, con papeles en la mano",
+    "voz": "Dirección de voz  Voz: masculina, grave, ronca ligera, de abogado cansado. Ritmo: medido, con pausas para que se entienda el dato; más ágil que Don Ronroneo. Acento: mexicano formal, sin slang. Actitud: seco, sin risa; su humor es decir algo brutal con cara seria. Muletilla: «Revisemos el documento, no el chisme.»"
+  },
+  {
+    "nombre": "CAT-04 · Michelle Michi",
+    "aspecto": "Aspecto canónico  Gata persa blanca, lentes de sol en la cabeza, mascada rosa, saco azul marino",
+    "set": "Escenario  Set con luces de colores, alfombra roja o foto de evento de fondo",
+    "voz": "Dirección de voz  Voz: femenina, aguda, brillante, de conductora de alfombra roja. Ritmo: rápido, con subidas de emoción y mucha energía. Acento: mexicano fresa, exagerado a propósito. Actitud: emocionada por todo, aunque sea un escándalo político. Muletilla: «En la alfombra roja de la política.»"
+  },
+  {
+    "nombre": "CAT-05 · Don Ronroneo",
+    "aspecto": "Aspecto canónico  Gato gordo gris con bigote canoso, sombrero de palma, jorongo o sarape, saco azul marino, prendedor de patita con estrella",
+    "set": "Escenario  Plazas, mercados, kioscos y calles del centro de Querétaro y sus municipios",
+    "voz": "Dirección de voz  Voz: masculina, grave y cálida, un poco rasposa, con un ronroneo leve; de señor de plaza que cuenta todo con calma. Ritmo: muy lento, con pausas largas, como si estuviera en la banca. Acento: del Bajío, queretano, campechano y con dichos. Actitud: sabio, tranquilo, con humor de abuelo. Muletilla: «¿Y eso a nosotros qué nos deja?»"
+  },
+  {
+    "nombre": "CAT-06 · La Checadora",
+    "aspecto": "Aspecto canónico  Gata calicó, gorra de detective, lupa grande como la del logo, libreta",
+    "set": "Escenario  En set con lupa, sellos y la nota viral en pantalla de fondo",
+    "voz": "Dirección de voz  femenina, media-aguda, rápida, de verificadora que ya revisó todo. Ritmo: rápido en el dato, pausa larga antes del veredicto. Acento: mexicano urbano, con un toque coloquial pero sin groserías. Actitud: segura, directa, sin miedo a corregir. Muletilla: «Esto es falso, y aquí está por qué.» (solo con el sello FAKE)."
+  },
+  {
+    "nombre": "CAT-07 · Madame Miaurora",
+    "aspecto": "Aspecto canónico  Gata angora gris, turbante morado, collar de estrellas doradas, bola de cristal, frente a un mapa del clima",
+    "set": "Escenario  Set oscuro con estrellas y el mapa real del clima detrás",
+    "voz": "Dirección de voz  Voz femenina adulta de tono medio, misteriosa y teatral, como una adivina que disfruta su propio espectáculo. Pausas largas y dramáticas antes de cada predicción, voz envolvente y un poco susurrada en los remates. Acento mexicano neutro. Sonido cálido de estudio, con muy poca reverberación."
+  },
+  {
+    "nombre": "CAT-08 · Mimoso",
+    "aspecto": "Aspecto canónico  Gato atigrado gris plateado de pelo semilargo, ojos azules grandes, nariz rosada, hocico color durazno, collar verde con cascabel; audífonos de narrador y playera deportiva color guinda.",
+    "set": "Escenario  Cabina de transmisión con estadio al fondo, o cancha del barrio",
+    "voz": "Dirección de voz  Voz masculina adulto joven de tono medio y brillante. Empieza con la calma de una transmisión y sube hasta la euforia total: alarga el grito de gol varios segundos, acelera en las jugadas de peligro y se le quiebra la voz de emoción. Acento chilango, apasionado y muy dramático, pero divertido. Sonido de cabina de estadio, con un poco de ambiente de afición al fondo."
+  },
+  {
+    "nombre": "CAT-09 · Brisa Centella",
+    "aspecto": "Aspecto canónico  Gata atigrada crema y jengibre (mix Calicó / Siamés) de ojos ámbar-esmeralda, aretes dorados de sol y nube, collar con dije solar y vestido tipo blazer verde esmeralda con detalles dorados; siempre con su control remoto interactivo o su paraguas amarillo translúcido.",
+    "set": "Escenario  Pendiente de especificar en la ficha.",
+    "voz": "Dirección de voz  Voz femenina clara, dinámica y confiable, con dicción precisa y calidez de conductora meteorológica. Ritmo ágil para datos y alertas, tono cercano sin perder autoridad. Acento mexicano neutro. Sonido limpio de estudio de televisión."
+  }
+]
+;
+const criterios=[
+['Set','Comparar apertura y modo sobrio. Revisar iluminación, patas felinas, continuidad de vestuario, pleca y ausencia de recortes.'],
+['Referencias visuales','Cotejar rostro, pelaje, ojos y proporciones al inicio, mitad y cierre de cada toma. Adjuntar comparativas.'],
+['Voces','Comprobar correspondencia de las nueve fichas con el catálogo y escuchar nombres, cifras y pausas. Revisar labios cuadro por cuadro.'],
+['Mezcla','Medir LUFS, pico real y silencios con las voces finales. Escuchar en teléfono y audífonos. La música debe permitir entender cada palabra.'],
+['Miniatura','Probar a 320 px de ancho. Confirmar lectura del titular, fidelidad a la nota, rostro despejado y tratamiento sobrio cuando corresponda.'],
+['Web y YouTube','Reproducir la exportación horizontal en ambos destinos de prueba. Comprobar aviso de IA, subtítulos, fuente, plecas y cierre.'],
+['Redes','Revisar en móvil las piezas 1080 × 1920 y 1080 × 1080. Verificar que los controles de cada plataforma no cubran ojos, texto ni créditos.']];
+const el=id=>document.getElementById(id);
+for(const f of fichas){let d=document.createElement('details');for(const [k,v] of Object.entries(f)){let t=document.createElement(k==='nombre'?'summary':'p');t.textContent=v;d.append(t)}el('cast').append(d)}
+for(const [k,v] of [...fichas.map(f=>[f.nombre,'Clave de catálogo, voz y evidencia visual']),...criterios]){
+let a=document.createElement('article');a.innerHTML='<b></b><div></div><select aria-label="Dictamen"><option>Pendiente</option><option>Corregir</option><option>Conforme</option></select><input aria-label="Evidencia" placeholder="Archivo, versión, minuto y observaciones">';a.firstChild.textContent=k;a.children[1].textContent=v;el('checks').append(a)}
+function read(){let filas=Array.from(document.querySelectorAll('#checks article'),a=>({control:a.firstChild.textContent,resultado:a.children[2].value,evidencia:a.lastChild.value.trim()}));el('status').textContent=filas.filter(x=>x.resultado==='Conforme'&&x.evidencia).length+' / 16 conformes con evidencia';return {fecha:new Date().toISOString(),revisor:el('who').value,version:el('ver').value,estado:'Sin autorización de publicación',filas}}
+document.oninput=read;read();el('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(read(),null,2)],{type:'application/json'}));a.download='D07-revision.json';a.click()}
+</script></html>

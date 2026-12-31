@@ -5,12 +5,13 @@ import {
   type ServerEnvProviderSeed,
 } from "@/lib/supabase/configuracion";
 import { ConfiguracionPanel } from "@/components/configuracion/ConfiguracionPanel";
+import { createDemoConfiguracionSnapshot } from "@/data/demo/configDemo";
+import { isDemoSessionActive } from "@/lib/demo-session-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function ConfiguracionPage() {
-  const supabase = await createSupabaseServerClient();
-
+  const forceDemo = await isDemoSessionActive();
   const serverEnvProviders: ServerEnvProviderSeed[] = [
     {
       id: "supabase",
@@ -75,10 +76,31 @@ export default async function ConfiguracionPage() {
     },
   ];
 
-  const initialSnapshot = await fetchConfiguracionSnapshot(
-    supabase,
-    serverEnvProviders,
-  );
+  // Frontend First: la sesión demo o un fallo de la capa de configuración
+  // (tablas/vistas ausentes) activan datos simulados. La pestaña de Agentes
+  // funciona siempre sobre el store local.
+  let initialSnapshot;
+  let demoMode = forceDemo;
 
-  return <ConfiguracionPanel initialSnapshot={initialSnapshot} />;
+  if (forceDemo) {
+    initialSnapshot = createDemoConfiguracionSnapshot(serverEnvProviders);
+  } else {
+    try {
+      const supabase = await createSupabaseServerClient();
+      initialSnapshot = await fetchConfiguracionSnapshot(
+        supabase,
+        serverEnvProviders,
+      );
+    } catch {
+      initialSnapshot = createDemoConfiguracionSnapshot(serverEnvProviders);
+      demoMode = true;
+    }
+  }
+
+  return (
+    <ConfiguracionPanel
+      initialSnapshot={initialSnapshot}
+      demoMode={demoMode}
+    />
+  );
 }

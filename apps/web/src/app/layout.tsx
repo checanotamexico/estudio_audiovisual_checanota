@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import "./globals.css";
 import { StudioShell } from "@/components/layout/StudioShell";
+import {
+  DEMO_SESSION_COOKIE,
+  DEMO_USER,
+  isDemoSessionValue,
+} from "@/lib/demo-auth";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import {
   fetchAuthenticatedProfile,
@@ -46,6 +52,15 @@ export default async function RootLayout({
     // Allow unauthenticated /login or build-time checks to render cleanly
   }
 
+  // Sesión demo (cookie de presentación): perfil ficticio para renderizar el shell.
+  const cookieStore = await cookies();
+  const demoSession = isDemoSessionValue(
+    cookieStore.get(DEMO_SESSION_COOKIE)?.value,
+  );
+  if (!userProfile && demoSession) {
+    userProfile = DEMO_USER;
+  }
+
   const initialDateLabel = formatOperationalDateLongCST();
 
   return (
@@ -56,6 +71,7 @@ export default async function RootLayout({
           initialPendingApprovals={pendingApprovals}
           initialDateLabel={initialDateLabel}
           initialSchedule={initialSchedule}
+          demoSession={demoSession}
         >
           {children}
         </StudioShell>

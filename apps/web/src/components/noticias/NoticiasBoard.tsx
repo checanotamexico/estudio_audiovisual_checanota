@@ -12,6 +12,8 @@ import {
   Clock,
   ExternalLink,
   Newspaper,
+  Pencil,
+  Plus,
   RefreshCw,
   Search,
   ShieldAlert,
@@ -36,10 +38,30 @@ import {
   type NewsItemRecord,
   type NoticiasSnapshot,
 } from "@/lib/supabase/noticias";
+import { NewsManualModal } from "./NewsManualModal";
+import {
+  demoActions,
+  getDemoState,
+  useDemoNoticias,
+} from "@/data/demo/demoStore";
+import {
+  applyNewsAction,
+  createDemoNoticiasSnapshot,
+  newsActionMessage,
+  type DemoNewsAction,
+  type ManualNewsFields,
+} from "@/data/demo/noticiasDemo";
 
 interface NoticiasBoardProps {
   initialSnapshot: NoticiasSnapshot;
+  /** Supabase vacío/no disponible: todas las acciones operan en el store local. */
+  demoMode?: boolean;
 }
+
+type NewsModalState =
+  | { mode: "add" }
+  | { mode: "edit"; item: NewsItemRecord }
+  | null;
 
 interface FeedbackBanner {
   tone: "success" | "error";
@@ -68,7 +90,10 @@ const STATUS_BADGE: Record<
   },
 };
 
-export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
+export function NoticiasBoard({
+  initialSnapshot,
+  demoMode = false,
+}: NoticiasBoardProps) {
   const router = useRouter();
   const [snapshot, setSnapshot] = useState<NoticiasSnapshot>(initialSnapshot);
   const [selectedDate, setSelectedDate] = useState<string>(
@@ -83,9 +108,23 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
   const [rejectReason, setRejectReason] = useState("");
   const [feedback, setFeedback] = useState<FeedbackBanner | null>(null);
   const [nowTick, setNowTick] = useState<Date>(() => new Date());
+  const [modalState, setModalState] = useState<NewsModalState>(null);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Hidratación desde el store demo (localStorage) tras el primer render.
+  const storedNoticias = useDemoNoticias(initialSnapshot.operationalDate);
+  const [hydratedDate, setHydratedDate] = useState<string | null>(null);
+  if (
+    demoMode &&
+    storedNoticias &&
+    hydratedDate !== storedNoticias.operationalDate
+  ) {
+    setHydratedDate(storedNoticias.operationalDate);
+    setSnapshot(storedNoticias);
+    setSelectedDate(storedNoticias.operationalDate);
+  }
 
   const supabase = useMemo(() => {
     try {
@@ -105,6 +144,16 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
 
   const loadForDate = useCallback(
     async (dateStr: string) => {
+      // Modo demo: la fecha se resuelve con el store local (o una semilla nueva).
+      if (demoMode) {
+        setRefreshing(true);
+        const existing = getDemoState().noticiasByDate[dateStr];
+        const next = existing ?? createDemoNoticiasSnapshot(dateStr);
+        if (!existing) demoActions.saveNoticias(dateStr, next);
+        setSnapshot(next);
+        setRefreshing(false);
+        return;
+      }
       if (!supabase) return;
       setRefreshing(true);
       try {
@@ -121,7 +170,7 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
         setRefreshing(false);
       }
     },
-    [supabase, showFeedback],
+    [supabase, showFeedback, demoMode],
   );
 
   const scheduleRefresh = useCallback(() => {
@@ -131,9 +180,9 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
     }, 300);
   }, [loadForDate, selectedDate]);
 
-  // Realtime subscription to news_items and episodes
+  // Realtime subscription to news_items and episodes (desactivada en demo).
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || demoMode) return;
 
     const channel = supabase
       .channel(`noticias-board-${selectedDate}`)
@@ -157,7 +206,7 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
       if (debounceRef.current) clearTimeout(debounceRef.current);
       void supabase.removeChannel(channel);
     };
-  }, [supabase, selectedDate, scheduleRefresh]);
+  }, [supabase, selectedDate, scheduleRefresh, demoMode]);
 
   // Update CST countdown clock every 30s
   useEffect(() => {
@@ -219,24 +268,127 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
     });
   }, [snapshot.items, activeTab, onlyTragic, searchQuery]);
 
-  const runAction = async (
-    key: string,
-    fn: () => Promise<{ ok: boolean; message: string }>,
-  ) => {
-    setBusyKey(key);
-    try {
-      const result = await fn();
-      showFeedback("success", result.message);
-      await loadForDate(selectedDate);
-    } catch (err) {
-      showFeedback(
-        "error",
-        err instanceof Error ? err.message : "No se pudo aplicar el cambio.",
-      );
-    } finally {
-      setBusyKey(null);
-    }
-  };
+  const runAction = useCallback(
+    async (
+      key: string,
+      fn: () => Promise<{ ok: boolean; message: string }>,
+    ) => {
+      setBusyKey(key);
+      try {
+        const result = await fn();
+        showFeedback("success", result.message);
+        await loadForDate(selectedDate);
+      } catch (err) {
+        showFeedback(
+          "error",
+          err instanceof Error ? err.message : "No se pudo aplicar el cambio.",
+        );
+      } finally {
+        setBusyKey(null);
+      }
+    },
+    [showFeedback, loadForDate, selectedDate],
+  );
+
+  const persistDemoSnapshot = useCallback((next: NoticiasSnapshot) => {
+    setSnapshot(next);
+    demoActions.saveNoticias(next.operationalDate, next);
+  }, []);
+
+  /**
+   * Punto único para acciones editoriales de las tarjetas.
+   * Demo: reducer local + localStorage. Conectado: endpoint /api/noticias.
+   */
+  const handleNewsAction = useCallback(
+    async (key: string, action: DemoNewsAction) => {
+      if (demoMode) {
+        setBusyKey(key);
+        await new Promise((resolve) => setTimeout(resolve, 160));
+        const next = applyNewsAction(snapshot, action);
+        persistDemoSnapshot(next);
+        setBusyKey(null);
+        showFeedback("success", newsActionMessage(action.action));
+        return;
+      }
+
+      const episodeId = snapshot.episode?.id;
+      if (!episodeId) return;
+
+      await runAction(key, () => {
+        switch (action.action) {
+          case "select":
+            return mutateNoticias({
+              action: "select",
+              episodeId,
+              newsId: action.newsId,
+            });
+          case "unselect":
+            return mutateNoticias({
+              action: "unselect",
+              episodeId,
+              newsId: action.newsId,
+            });
+          case "reject":
+            return mutateNoticias({
+              action: "reject",
+              episodeId,
+              newsId: action.newsId,
+              reason: action.reason,
+            });
+          case "reorder":
+            return mutateNoticias({
+              action: "reorder",
+              episodeId,
+              newsId: action.newsId,
+              direction: action.direction,
+            });
+          case "toggle_tragic":
+            return mutateNoticias({
+              action: "toggle_tragic",
+              episodeId,
+              newsId: action.newsId,
+              isTragic: action.isTragic,
+            });
+          case "confirm_selection":
+            return mutateNoticias({
+              action: "confirm_selection",
+              episodeId,
+            });
+          default:
+            return Promise.resolve({
+              ok: true,
+              message: "Cambio manual aplicado solo en esta vista.",
+            });
+        }
+      });
+    },
+    [
+      demoMode,
+      snapshot,
+      persistDemoSnapshot,
+      showFeedback,
+      runAction,
+    ],
+  );
+
+  const handleModalSubmit = useCallback(
+    (fields: ManualNewsFields) => {
+      if (modalState?.mode === "edit") {
+        void handleNewsAction(`edit:${modalState.item.id}`, {
+          action: "update_manual",
+          newsId: modalState.item.id,
+          fields,
+        });
+      } else {
+        void handleNewsAction("add-manual", {
+          action: "add_manual",
+          fields,
+        });
+      }
+      setModalState(null);
+    },
+    [modalState, handleNewsAction],
+  );
 
   const ep = snapshot.episode;
   const isPublished = ep?.status === "published";
@@ -309,8 +461,27 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
             />
             {refreshing ? "Sincronizando..." : "Actualizar"}
           </button>
+
+          {demoMode && (
+            <button
+              type="button"
+              onClick={() => setModalState({ mode: "add" })}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF6B2B] px-3.5 py-2 text-xs font-extrabold text-[#132238] shadow-md shadow-[#FF6B2B]/20 transition hover:bg-[#ff7d44] active:scale-[0.98]"
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.75} />
+              Agregar Noticia Manual
+            </button>
+          )}
         </div>
       </div>
+
+      {demoMode && (
+        <div className="-mt-3 flex items-center gap-2 text-[11px] font-semibold text-emerald-300/90">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          Modo demo: agrega, edita, descarta y selecciona notas; los cambios se
+          guardan en este navegador y alimentan a Guiones.
+        </div>
+      )}
 
       {/* Inline Toast / Save Notification */}
       {feedback && (
@@ -439,12 +610,9 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                   busyKey !== null
                 }
                 onClick={() =>
-                  void runAction("confirm-selection", () =>
-                    mutateNoticias({
-                      action: "confirm_selection",
-                      episodeId: ep.id,
-                    }),
-                  )
+                  void handleNewsAction("confirm-selection", {
+                    action: "confirm_selection",
+                  })
                 }
                 className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -637,6 +805,13 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                         {statusStyle.label}
                       </span>
 
+                      {item.rawMetadata?.manual === true && (
+                        <span className="inline-flex items-center gap-1 rounded-md border border-[#FF6B2B]/45 bg-[#FF6B2B]/12 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FF8A50]">
+                          <Pencil className="h-2.5 w-2.5" />
+                          Manual
+                        </span>
+                      )}
+
                       {/* Reliability / Verification Indicator */}
                       <span className="inline-flex items-center gap-1 rounded-md border border-slate-700/80 bg-slate-900/90 px-2 py-0.5 text-[11px] text-slate-300">
                         <ShieldCheck className="h-3 w-3 text-sky-400" />
@@ -724,14 +899,11 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                             (item.segmentOrder ?? 1) <= 1
                           }
                           onClick={() =>
-                            void runAction(`${item.id}:up`, () =>
-                              mutateNoticias({
-                                action: "reorder",
-                                episodeId: ep.id,
-                                newsId: item.id,
-                                direction: "up",
-                              }),
-                            )
+                            void handleNewsAction(`${item.id}:up`, {
+                              action: "reorder",
+                              newsId: item.id,
+                              direction: "up",
+                            })
                           }
                           className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-35"
                         >
@@ -748,14 +920,11 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                               snapshot.selectedCount
                           }
                           onClick={() =>
-                            void runAction(`${item.id}:down`, () =>
-                              mutateNoticias({
-                                action: "reorder",
-                                episodeId: ep.id,
-                                newsId: item.id,
-                                direction: "down",
-                              }),
-                            )
+                            void handleNewsAction(`${item.id}:down`, {
+                              action: "reorder",
+                              newsId: item.id,
+                              direction: "down",
+                            })
                           }
                           className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-35"
                         >
@@ -772,13 +941,10 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                           type="button"
                           disabled={isPublished || isRowBusy}
                           onClick={() =>
-                            void runAction(`${item.id}:unselect`, () =>
-                              mutateNoticias({
-                                action: "unselect",
-                                episodeId: ep.id,
-                                newsId: item.id,
-                              }),
-                            )
+                            void handleNewsAction(`${item.id}:unselect`, {
+                              action: "unselect",
+                              newsId: item.id,
+                            })
                           }
                           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/90 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
                         >
@@ -794,18 +960,30 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                             snapshot.selectedCount >= MAX_ESCALETA_SEGMENTS
                           }
                           onClick={() =>
-                            void runAction(`${item.id}:select`, () =>
-                              mutateNoticias({
-                                action: "select",
-                                episodeId: ep.id,
-                                newsId: item.id,
-                              }),
-                            )
+                            void handleNewsAction(`${item.id}:select`, {
+                              action: "select",
+                              newsId: item.id,
+                            })
                           }
                           className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           <Check className="h-3.5 w-3.5" />
                           Seleccionar
+                        </button>
+                      )}
+
+                      {demoMode && (
+                        <button
+                          type="button"
+                          disabled={isPublished || isRowBusy}
+                          onClick={() =>
+                            setModalState({ mode: "edit", item })
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/20 disabled:opacity-50"
+                          title="Editar esta noticia"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Editar
                         </button>
                       )}
 
@@ -825,7 +1003,7 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                           className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 disabled:opacity-50"
                         >
                           <XCircle className="h-3.5 w-3.5" />
-                          Rechazar
+                          Descartar
                         </button>
                       )}
 
@@ -833,14 +1011,11 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                         type="button"
                         disabled={isPublished || isRowBusy}
                         onClick={() =>
-                          void runAction(`${item.id}:tragic`, () =>
-                            mutateNoticias({
-                              action: "toggle_tragic",
-                              episodeId: ep.id,
-                              newsId: item.id,
-                              isTragic: !item.isTragic,
-                            }),
-                          )
+                          void handleNewsAction(`${item.id}:tragic`, {
+                            action: "toggle_tragic",
+                            newsId: item.id,
+                            isTragic: !item.isTragic,
+                          })
                         }
                         title={
                           item.isTragic
@@ -877,14 +1052,11 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
                         const reasonText = rejectReason.trim();
                         setRejectingId(null);
                         setRejectReason("");
-                        void runAction(`${item.id}:reject`, () =>
-                          mutateNoticias({
-                            action: "reject",
-                            episodeId: ep.id,
-                            newsId: item.id,
-                            reason: reasonText || undefined,
-                          }),
-                        );
+                        void handleNewsAction(`${item.id}:reject`, {
+                          action: "reject",
+                          newsId: item.id,
+                          reason: reasonText || undefined,
+                        });
                       }}
                       className="rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-rose-400 disabled:opacity-50"
                     >
@@ -906,6 +1078,15 @@ export function NoticiasBoard({ initialSnapshot }: NoticiasBoardProps) {
             );
           })}
         </div>
+      )}
+
+      {modalState && (
+        <NewsManualModal
+          key={modalState.mode === "edit" ? modalState.item.id : "new-manual"}
+          initial={modalState.mode === "edit" ? modalState.item : null}
+          onClose={() => setModalState(null)}
+          onSubmit={handleModalSubmit}
+        />
       )}
     </div>
   );
