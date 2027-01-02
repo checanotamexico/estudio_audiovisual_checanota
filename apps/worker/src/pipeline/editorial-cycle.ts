@@ -1,3 +1,4 @@
+import {loadCast,castForScript} from "./cast.js";
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createRequestLogger } from "../observability/logger.js";
@@ -553,7 +554,9 @@ export async function runResearchTask(
       maxAttempts: Math.max(1, limits.maximo_reintentos_capsula),
     });
 
+    const cast = castForScript(await loadCast(db));
     const generated = await generator.generateEditorial(verified, {
+      cast,
       episodeDate,
       selectionMode: "recommended",
     });
@@ -597,6 +600,7 @@ export async function runResearchTask(
       inputHash: generated.inputHash,
       outputHash: generated.outputHash,
       metadata: {
+        castVersions: Object.fromEntries(cast.map(c=>[c.cat,c.revision])),
         promptId: generated.promptId,
         requestId,
         usage: generated.usage,
@@ -845,7 +849,9 @@ export async function recordHumanSelection(
     maxAttempts: Math.max(1, limits.maximo_reintentos_capsula),
   });
 
+  const cast = castForScript(await loadCast(db));
   const generated = await generator.generateEditorial(selectedProposals, {
+      cast,
     episodeDate: params.episodeDate,
     selectionMode: "human",
   });
@@ -878,7 +884,8 @@ export async function recordHumanSelection(
     inputHash: generated.inputHash,
     outputHash: generated.outputHash,
     metadata: {
-      promptId: generated.promptId,
+      castVersions: Object.fromEntries(cast.map(c=>[c.cat,c.revision])),
+        promptId: generated.promptId,
       requestId,
       decidedBy: params.adminUserId,
       decisionReason: params.decisionReason,

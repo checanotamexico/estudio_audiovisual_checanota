@@ -1,3 +1,4 @@
+import {productionCast} from "./cast.js";
 import { loadProviderRuntimeConfig, assertProviderEnabled } from "./runtime-config.js";
 import type { EpisodeScript } from "./script.js";
 import { join } from "node:path";
@@ -15,7 +16,7 @@ export async function scheduledRender(db: SupabaseClient, date: string, time: st
   if (error) throw new Error(error.message);
   if (ep?.status !== "scripted") return "not_ready_or_started";
   const {data: script, error: scriptError} = await db.from("episode_scripts")
-    .select("content,version").eq("episode_id",ep.id).eq("is_current",true).single();
+    .select("content,version,metadata").eq("episode_id",ep.id).eq("is_current",true).single();
   if (scriptError) throw new Error(scriptError.message);
   const {data: active,error: queryError} = await db.from("render_jobs").select("id")
     .eq("episode_id",ep.id).eq("panel_version",ep.panel_version)
@@ -24,6 +25,8 @@ export async function scheduledRender(db: SupabaseClient, date: string, time: st
   if (active.length) return "already_started";
   for (const key of ["R2_ENDPOINT","R2_BUCKET_NAME","R2_ACCESS_KEY_ID","R2_SECRET_ACCESS_KEY"])
     if (!process.env[key]) throw new Error("RENDER_CONFIG_MISSING: "+key);
+  if(!script.metadata?.castVersions) throw Error("CAST_VERSION_MISSING: regenerar guion");
+  const approvedStudioAssets=await productionCast(db,script.metadata.castVersions,join(process.cwd(),"dist","cast",ep.id));
   const provider = await loadProviderRuntimeConfig(db, "elevenlabs");
   assertProviderEnabled(provider);
   const apiKey = provider.customSecret || process.env.ELEVENLABS_API_KEY;
@@ -46,6 +49,7 @@ export async function scheduledRender(db: SupabaseClient, date: string, time: st
     store: createR2ObjectStore(), workDir: join(process.cwd(),"dist","scheduled",date,ep.panel_version),
     idempotencyKey: "scheduled:720p:"+ep.id+":"+ep.panel_version+":v"+script.version,
     scheduledPanel: ep.panel_version,
+    approvedStudioAssets,
     audioGenerator: (text,voiceId,modelId) => synthesizeSpeech({text,voiceId,modelId,db,episodeId:ep.id}),
   });
   if (!result.ok) throw new Error(result.failureReason ?? "RENDER_FAILED");

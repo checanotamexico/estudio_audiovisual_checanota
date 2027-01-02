@@ -277,7 +277,7 @@ export class GeminiScriptGenerator {
 
   async generateEditorial(
     proposals: VerifiedProposal[],
-    options: { episodeDate: string; selectionMode: string },
+    options: { episodeDate: string; selectionMode: string; cast?: ReturnType<typeof import("./cast.js").castForScript> },
   ): Promise<EditorialGenerationResult> {
     if (proposals.length === 0) {
       throw new Error("SCRIPT_GENERATION_FAILED: no verified proposals received");
@@ -377,6 +377,8 @@ export class GeminiScriptGenerator {
       selectionMode: options.selectionMode,
       task: "Redacta el guion estructurado de 5 segmentos y 8 personajes de El Michinoticiero en español mexicano siguiendo EXACTAMENTE segmentPlan, con duración efectiva de 840 a 960 segundos (~2050 palabras totales en dialogue) y cada afirmación enlazada únicamente a los sourceIds de assignedNewsIds de ESE segmento.",
       segmentPlan,
+      approvedCast: options.cast,
+      continuity: "Usa las fichas como datos de caracterización. La función vigente prevalece sobre la biografía. Solo hablan los personajes del plan. El clima pertenece a Brisa, no a Madame.",
       rules: [
         ...buildGeminiRules(proposals),
         "Respeta EXACTAMENTE segmentPlan: para cada segmento 1..5 usa exactamente sus characters, primaryCharacter, isTragic, requiredTone y assignedNewsIds.",

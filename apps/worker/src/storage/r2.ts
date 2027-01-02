@@ -206,3 +206,12 @@ export function createLocalPrefixObjectStore(rootDir: string): ObjectStore {
     },
   };
 }
+
+export async function readMaster(key:string){
+ assertValidR2Key(key);
+ if(!key.startsWith("maestros/elenco/"))throw Error("INVALID_CAST_KEY");
+ const {client,bucket}=getR2Client();
+ const res=await client.send(new GetObjectCommand({Bucket:bucket,Key:key}));
+ if(!res.Body)throw Error("CAST_FILE_MISSING");
+ return res.Body.transformToByteArray();
+}
